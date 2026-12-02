@@ -22,6 +22,8 @@ entrypoint
 !entrypoint/01-install-base.sh
 !entrypoint/02-install-graphics.sh
 !entrypoint/03-install-emacs.sh
+!entrypoint/install-mdformat.sh
+!entrypoint/mdformat-requirements.txt
 
 # Task docs.
 tasks
