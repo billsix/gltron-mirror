@@ -122,6 +122,7 @@ format: image ## Format all C/C++ with clang-format in the container (reproducib
 		$(FILES_TO_MOUNT) \
 		$(CONTAINER_NAME) \
 		/usr/local/bin/format.sh
+	$(MAKE) format-markdown
 
 .PHONY: image-export
 image-export: ## Export the OCI image to a timestamped tar in the repo root
@@ -156,3 +157,9 @@ update-emacs-packages: ## USE_EMACS=1: rebuild image, wipe+reinstall elpa, strip
 .PHONY: help
 help:
 	@grep --extended-regexp '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
+
+.PHONY: format-markdown
+format-markdown: image ## Rewrap the repo's Markdown to 88 columns (mdformat in the image; .mdformat.toml)
+	$(CONTAINER_CMD) run $(PODMAN_RUN_FLAGS) --rm --entrypoint /bin/bash \
+		-v $(CURDIR):/markdown:z -w /markdown $(CONTAINER_NAME) \
+		entrypoint/format-markdown.sh
