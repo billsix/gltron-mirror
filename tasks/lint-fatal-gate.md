@@ -1,9 +1,13 @@
 # Promote static analysis (clang-tidy + Cppcheck) to a fatal gate
 
 **Status:** proposed — needs go-ahead
+
 **Priority:** 8
+
 **Difficulty:** 7
+
 **Created:** 2026-10-17 (William Emerison Six <billsix@gmail.com>)
+
 **Depends on / follows:** `tasks/archive/2026/10/17/c-modernization-sweep.md` (the sweep that
 made the *compiler* warning level a `-Werror` gate and left static analysis advisory).
 

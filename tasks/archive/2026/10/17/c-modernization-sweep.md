@@ -1,6 +1,7 @@
 # Behavior-preserving C modernization sweep — DONE
 
 **Status:** done 2026-10-17 (William Emerison Six <billsix@gmail.com>)
+
 **Priority:** 6 · **Difficulty:** 5
 
 ## BLUF

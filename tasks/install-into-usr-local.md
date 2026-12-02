@@ -3,7 +3,9 @@
 **Status:** proposed — needs go-ahead (William Emerison Six <billsix@gmail.com>, 2026-09-23,
 while giving smc the same layout: "I want the same thing for smc, but in /usr/local/bin,
 actually, make a task in gltron to do the same if it installs somewhere else")
+
 **Priority:** 5 · **Difficulty:** 2 (one `CMAKE_INSTALL_PREFIX`, one `run` path, the docs)
+
 **Started:** —
 
 ## BLUF

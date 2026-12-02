@@ -1,7 +1,9 @@
 # Add image-export / image-import Makefile targets (Dockerfile/Makefile contract)
 
 **Status:** proposed — needs go-ahead. Created 2026-08-16 (William Emerison Six <billsix@gmail.com>).
+
 **Priority:** 5
+
 **Difficulty:** 2
 
 ## Goal

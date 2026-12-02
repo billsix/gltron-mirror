@@ -4,8 +4,11 @@
 the maintainer: open a C file in an interactive `make shell` emacs and confirm clangd resolves a
 symbol (needs a GUI session; everything it depends on — `clang-tools-extra`, the vendored `.emacs.d`
 with `--compile-commands-dir=/gltron/bld`, a prior `make build` — is in place).
+
 **Priority:** 7
+
 **Difficulty:** 4
+
 **Created:** 2026-10-17 (William Emerison Six <billsix@gmail.com>)
 
 ## BLUF

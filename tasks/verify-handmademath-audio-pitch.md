@@ -1,9 +1,13 @@
 # Verify HandmadeMath audio pitch effect (SourceEngine pitch)
 
 **Status:** blocked
+
 **Priority:** 7
+
 **Difficulty:** 2
+
 **Blocked on:** a host listen-test only Bill can run (no display/audio in the sandbox).
+
 **Recheck:** ask Bill whether he has run the listen-test; when he confirms the SourceEngine
 pitch effect sounds correct, close this task.
 

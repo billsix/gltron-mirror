@@ -6,7 +6,9 @@ runClaudeInContainer `tasks/minimal-image-for-nested-podman-standard.md` (the co
 `NESTED_PODMAN=1`); the fleet-wide findings table is runClaudeInContainer `tasks/reference/minimal-nested-images.md`. Created 2026-09-10 at the maintainer's
 request (William Emerison Six <billsix@gmail.com>: "go through all of my projects with CLAUDE.md …
 research what a minimal nested podman container would be for them").
+
 **Priority:** 5
+
 **Difficulty:** 3
 
 ## BLUF

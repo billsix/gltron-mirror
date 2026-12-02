@@ -3,9 +3,13 @@
 **Status:** DONE 2026-10-17 — Bug 1 fixed (e0ce0fb8, safety) and Bug 2 fixed (58a9361c, Option A,
 gameplay). One maintainer visual check remains: play a round and confirm crash/wall handling looks
 right (Bug 2 changed that logic; it builds clean but gameplay is visual).
+
 **Priority:** 5
+
 **Difficulty:** 3
+
 **Created:** 2026-10-17 (William Emerison Six <billsix@gmail.com>)
+
 **Source:** `tasks/archive/2026/10/17/c-modernization-sweep.md` (Findings & follow-ups) —
 these are **pre-existing** bugs the sweep *surfaced* (via `-Wshadow`/`-Wunused`) and deliberately
 **preserved behavior-identically**; it did not fix them (changing behavior wasn't that task's job).

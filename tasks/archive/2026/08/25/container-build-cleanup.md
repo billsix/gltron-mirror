@@ -6,8 +6,11 @@
 from `Makefile.docker`. Fixed `format.sh` to `find nebu src/` (was `lib3ds/ nebutest/ nebu src/`, the
 first two gone) — runs clean now (rc=0). The optional `lint.sh` (4th item) is **left as an open
 decision** ("decide whether in scope"), not done, per the repo's don't-add-abstractions convention.
+
 **Priority:** 4
+
 **Difficulty:** 2
+
 **Created:** 2026-06-13
 
 ## Goal

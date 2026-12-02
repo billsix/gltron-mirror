@@ -1,8 +1,11 @@
 # Verify the post-round camera fix at runtime
 
 **Status:** proposed — needs a runtime/GUI run to confirm
+
 **Priority:** 3
+
 **Difficulty:** 3
+
 **Created:** 2026-08-03
 
 ## Goal

@@ -1,6 +1,7 @@
 # ASan + UBSan(trap) build gate
 
 **Status:** DONE 2026-10-17 (William Emerison Six <billsix@gmail.com>)
+
 **Created:** 2026-06-16
 
 ## What was done

@@ -1,8 +1,11 @@
 # Finish top-level `const` on pointers: the 4 file-scope tables and the 37 missed locals
 
 **Status:** proposed — needs go-ahead (open questions 1 and 2)
+
 **Priority:** 6
+
 **Difficulty:** 2
+
 **Created:** 2026-11-05 (William Emerison Six <billsix@gmail.com>)
 
 ## BLUF
