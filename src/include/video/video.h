@@ -164,8 +164,15 @@ extern float shadow_matrix[16];
 
 /* pixel stuff */
 extern unsigned char* loadPixels(const char* filename, Visual* d);
-extern unsigned char* scalePixels(const unsigned char* source, int sw, int sh,
-                                  int x, int y, int w, int h, int dw, int dh,
+extern unsigned char* scalePixels(const unsigned char* source,
+                                  int sw,
+                                  int sh,
+                                  int x,
+                                  int y,
+                                  int w,
+                                  int h,
+                                  int dw,
+                                  int dh,
                                   int bytes);
 
 /* font stuff ->fonts.c */

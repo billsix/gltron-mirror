@@ -45,7 +45,8 @@ png_texture* load_png_texture(const char* filename) {
 
   info_ptr = png_create_info_struct(png_ptr);
   if (!info_ptr) {
-    png_destroy_read_struct(&png_ptr, (png_infopp) nullptr,
+    png_destroy_read_struct(&png_ptr,
+                            (png_infopp) nullptr,
                             (png_infopp) nullptr);
     return nullptr;
   }
@@ -59,7 +60,14 @@ png_texture* load_png_texture(const char* filename) {
 
   png_read_info(png_ptr, info_ptr);
   /* fprintf(stderr, "png, after read info \n"); */
-  png_get_IHDR(png_ptr, info_ptr, &x, &y, &bpc, &color_type, nullptr, nullptr,
+  png_get_IHDR(png_ptr,
+               info_ptr,
+               &x,
+               &y,
+               &bpc,
+               &color_type,
+               nullptr,
+               nullptr,
                nullptr);
 
   if (color_type != PNG_COLOR_TYPE_RGB &&
@@ -117,8 +125,10 @@ void unload_png_texture(png_texture* tex) {
 #define SOURCE(X, Y, I) \
   (source->data + I + source->channels * (X + Y * source->width))
 
-png_texture* mipmap_png_texture(const png_texture* source, int level,
-                                int clamp_u, int clamp_v) {
+png_texture* mipmap_png_texture(const png_texture* source,
+                                int level,
+                                int clamp_u,
+                                int clamp_v) {
   int i;
   int x, y;
   int fx, fy;

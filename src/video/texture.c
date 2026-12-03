@@ -27,7 +27,8 @@ void initTexture(Visual* d) {
     default:
       min_filter = GL_LINEAR_MIPMAP_LINEAR;
   }
-  printf("using min_filter: %d (setting: %d)\n", min_filter,
+  printf("using min_filter: %d (setting: %d)\n",
+         min_filter,
          getSettingi("mipmap_filter"));
 
   nebu_Video_CheckErrors("texture.c initTexture - start");

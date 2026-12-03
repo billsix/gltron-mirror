@@ -37,7 +37,9 @@ static int segment2_findT(float* t, const segment2* s, vec2 v) {
   return 0;
 }
 
-static vec2* segment2_IntersectParallel(vec2* pOut, float* t1, float* t2,
+static vec2* segment2_IntersectParallel(vec2* pOut,
+                                        float* t1,
+                                        float* t2,
                                         const segment2* s1,
                                         const segment2* s2) {
   // if the lines don't overlap, return nullptr
@@ -76,18 +78,22 @@ static vec2* segment2_IntersectParallel(vec2* pOut, float* t1, float* t2,
   return pOut;
 }
 
-static vec2* segment2_IntersectNonParallel(vec2* pOut, float* t1, float* t2,
+static vec2* segment2_IntersectNonParallel(vec2* pOut,
+                                           float* t1,
+                                           float* t2,
                                            const segment2* s1,
                                            const segment2* s2) {
   // homogeneous-coordinates line/line intersection
   vec3 tmp1 = HMM_V3(s1->vStart.X, s1->vStart.Y, 1.0f);
   vec3 tmp2 = HMM_V3(s1->vStart.X + s1->vDirection.X,
-                     s1->vStart.Y + s1->vDirection.Y, 1.0f);
+                     s1->vStart.Y + s1->vDirection.Y,
+                     1.0f);
   vec3 v1 = HMM_Cross(tmp1, tmp2);
 
   tmp1 = HMM_V3(s2->vStart.X, s2->vStart.Y, 1.0f);
   tmp2 = HMM_V3(s2->vStart.X + s2->vDirection.X,
-                s2->vStart.Y + s2->vDirection.Y, 1.0f);
+                s2->vStart.Y + s2->vDirection.Y,
+                1.0f);
   vec3 v2 = HMM_Cross(tmp1, tmp2);
 
   vec3 vIntersection = HMM_Cross(v1, v2);
@@ -106,7 +112,10 @@ static vec2* segment2_IntersectNonParallel(vec2* pOut, float* t1, float* t2,
   return pOut;
 }
 
-vec2* segment2_Intersect(vec2* pOut, float* t1, float* t2, const segment2* s1,
+vec2* segment2_Intersect(vec2* pOut,
+                         float* t1,
+                         float* t2,
+                         const segment2* s1,
                          const segment2* s2) {
   // check if s1, s2 are parallel — orthogonal-of-s2 dotted with s1 ~ 0
   vec2 perp = vec2_Orthogonal(s2->vDirection);

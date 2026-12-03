@@ -190,7 +190,9 @@ void Audio_Init(void) {
   sound = new Sound::System(spec);
 
   audio_stream = SDL_OpenAudioDeviceStream(SDL_AUDIO_DEVICE_DEFAULT_PLAYBACK,
-                                           spec, sound->GetCallback(), sound);
+                                           spec,
+                                           sound->GetCallback(),
+                                           sound);
   if (audio_stream == nullptr) {
     fprintf(stderr, "[error] %s\n", SDL_GetError());
     sound->SetStatus(Sound::eUninitialized);

@@ -40,7 +40,9 @@ void video_Shader_Cleanup(const video_level_shader* shader) {
 int level_LoadTexture() {
   int id;
   char* filename;
-  int filter[] = {GL_NEAREST, GL_LINEAR, GL_LINEAR_MIPMAP_NEAREST,
+  int filter[] = {GL_NEAREST,
+                  GL_LINEAR,
+                  GL_LINEAR_MIPMAP_NEAREST,
                   GL_LINEAR_MIPMAP_LINEAR};
   int wrap[] = {GL_CLAMP, GL_CLAMP_TO_EDGE, GL_REPEAT};
   int result;

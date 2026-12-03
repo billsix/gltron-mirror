@@ -7,7 +7,10 @@
 void rasonly(const Visual* d);
 void doPerspective(float fov, float ratio, float znear, float zfar);
 void doLookAt(const float* cam, const float* target, const float* up);
-void drawText(const nebu_Font* ftx, float x, float y, float size,
+void drawText(const nebu_Font* ftx,
+              float x,
+              float y,
+              float size,
               const char* text);
 
 #endif

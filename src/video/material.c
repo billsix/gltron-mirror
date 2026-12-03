@@ -62,16 +62,20 @@ void readMaterialLibraryFromFile(const char* filename, gltron_Mesh* pMesh) {
 
         break;
       default:
-        if (sscanf(buf, " Ka %f %f %f ", pMaterials[iMaterial].ambient + 0,
+        if (sscanf(buf,
+                   " Ka %f %f %f ",
+                   pMaterials[iMaterial].ambient + 0,
                    pMaterials[iMaterial].ambient + 1,
                    pMaterials[iMaterial].ambient + 2) == 3) {
           // nothing
-        } else if (sscanf(buf, " Kd %f %f %f ",
+        } else if (sscanf(buf,
+                          " Kd %f %f %f ",
                           pMaterials[iMaterial].diffuse + 0,
                           pMaterials[iMaterial].diffuse + 1,
                           pMaterials[iMaterial].diffuse + 2) == 3) {
           // nothing
-        } else if (sscanf(buf, " Ks %f %f %f ",
+        } else if (sscanf(buf,
+                          " Ks %f %f %f ",
                           pMaterials[iMaterial].specular + 0,
                           pMaterials[iMaterial].specular + 1,
                           pMaterials[iMaterial].specular + 2) == 3) {
@@ -131,8 +135,10 @@ void gltron_Mesh_SetMaterialAlpha(gltron_Mesh* pMesh, float fAlpha) {
   }
 }
 
-void gltron_Mesh_SetMaterialColor(gltron_Mesh* pMesh, const char* name,
-                                  ColorType eType, const float pColor[4]) {
+void gltron_Mesh_SetMaterialColor(gltron_Mesh* pMesh,
+                                  const char* name,
+                                  ColorType eType,
+                                  const float pColor[4]) {
   int i;
 
   for (i = 0; i < pMesh->nMaterials; i++) {

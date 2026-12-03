@@ -12,9 +12,14 @@
 
 #include "base/nebu_debug_memory.h"
 
-unsigned char irc_color_codes[][3] = {
-    {255, 255, 255}, {0, 0, 0},     {255, 0, 0}, {255, 128, 0},
-    {255, 255, 0},   {128, 255, 0}, {0, 255, 0}, {0, 255, 128}};
+unsigned char irc_color_codes[][3] = {{255, 255, 255},
+                                      {0, 0, 0},
+                                      {255, 0, 0},
+                                      {255, 128, 0},
+                                      {255, 255, 0},
+                                      {128, 255, 0},
+                                      {0, 255, 0},
+                                      {0, 255, 128}};
 
 /*
 0     48    white       65535  65536  65535  FFFFFF
@@ -126,8 +131,15 @@ nebu_Font* nebu_Font_Load(const char* filename, int fs_tag) {
       nebu_Surface* const p2d = nebu_Surface_LoadPNG(path);
       // TODO: add mipmapping
       // TODO: assert that p2d->w, p2d->h are valid texture dimensions
-      glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, p2d->w, p2d->h, 0, GL_RGBA,
-                   GL_UNSIGNED_BYTE, p2d->data);
+      glTexImage2D(GL_TEXTURE_2D,
+                   0,
+                   GL_RGBA,
+                   p2d->w,
+                   p2d->h,
+                   0,
+                   GL_RGBA,
+                   GL_UNSIGNED_BYTE,
+                   p2d->data);
       nebu_Surface_Free(p2d);
     }
 
@@ -249,8 +261,11 @@ void nebu_Font_RenderFormatted(const nebu_Font* font,
   glPopMatrix();
 }
 
-void nebu_Font_RenderToBox(const nebu_Font* font, const char* text, int len,
-                           const box2* box, int flags) {
+void nebu_Font_RenderToBox(const nebu_Font* font,
+                           const char* text,
+                           int len,
+                           const box2* box,
+                           int flags) {
   float width, height, scalew, scaleh;
   int textLength;
   glPushMatrix();
@@ -294,4 +309,5 @@ void nebu_Font_RenderToBox(const nebu_Font* font, const char* text, int len,
 
 void nebu_Font_RenderToBoxFormatted(const nebu_Font* font,
                                     const nebu_Font_Format* format,
-                                    const char* text, const box2* box) {}
+                                    const char* text,
+                                    const box2* box) {}

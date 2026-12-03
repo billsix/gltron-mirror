@@ -24,10 +24,13 @@ SourceSample::~SourceSample() {
 }
 
 void SourceSample::Load(const char* filename) {
-  Sound_Sample* const sample = Sound_NewSampleFromFile(
-      filename, _system->GetAudioInfo(), (Uint32)_buffersize);
+  Sound_Sample* const sample = Sound_NewSampleFromFile(filename,
+                                                       _system->GetAudioInfo(),
+                                                       (Uint32)_buffersize);
   if (sample == nullptr) {
-    fprintf(stderr, "[error] failed loading sample from '%s': %s\n", filename,
+    fprintf(stderr,
+            "[error] failed loading sample from '%s': %s\n",
+            filename,
             Sound_GetError());
     return;
   }
@@ -49,19 +52,28 @@ int SourceSample::Mix(Uint8* data, int len) {
   assert(len < _buffersize);
 
   if (len < _buffersize - _position) {
-    SDL_MixAudio(data, _buffer + _position, SDL_AUDIO_S16, (Uint32)len,
+    SDL_MixAudio(data,
+                 _buffer + _position,
+                 SDL_AUDIO_S16,
+                 (Uint32)len,
                  _volume);
     _position += len;
   } else {
-    SDL_MixAudio(data, _buffer + _position, SDL_AUDIO_S16,
-                 (Uint32)(_buffersize - _position), _volume);
+    SDL_MixAudio(data,
+                 _buffer + _position,
+                 SDL_AUDIO_S16,
+                 (Uint32)(_buffersize - _position),
+                 _volume);
     len -= _buffersize - _position;
 
     if (_loop) {
       if (_loop != 255) _loop--;
 
       _position = 0;
-      SDL_MixAudio(data, _buffer + _position, SDL_AUDIO_S16, (Uint32)len,
+      SDL_MixAudio(data,
+                   _buffer + _position,
+                   SDL_AUDIO_S16,
+                   (Uint32)len,
                    _volume);
       _position += len;
     } else {

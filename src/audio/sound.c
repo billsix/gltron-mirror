@@ -12,9 +12,13 @@
 static const char* game_fx_names[] = {
 
 #if 1
-    "game_engine.wav", "game_crash.wav", "game_recognizer.wav"
+    "game_engine.wav",
+    "game_crash.wav",
+    "game_recognizer.wav"
 #else
-    "game_engine.ogg", "game_crash.ogg", "game_recognizer.ogg"
+    "game_engine.ogg",
+    "game_crash.ogg",
+    "game_recognizer.ogg"
 #endif
 };
 
@@ -28,7 +32,8 @@ void Sound_loadFX(void) {
       Audio_LoadSample(path, i);
       free(path);
     } else {
-      fprintf(stderr, "[error] can't load sound fx file %s\n",
+      fprintf(stderr,
+              "[error] can't load sound fx file %s\n",
               game_fx_names[i]);
       exit(1);  // FIXME: handle missing fx somewhere else
     }

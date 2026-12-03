@@ -64,8 +64,11 @@ void displayConfigure(void) {
 
   rasonly(gScreen);
   glColor3f(1.0, 1.0, 1.0);
-  drawText(pFont, gScreen->vp_w / 6.0f, 20,
-           gScreen->vp_w / (6.0f / 4.0f * strlen(message)), message);
+  drawText(pFont,
+           gScreen->vp_w / 6.0f,
+           20,
+           gScreen->vp_w / (6.0f / 4.0f * strlen(message)),
+           message);
   nebu_System_SwapBuffers();
 }
 
@@ -181,7 +184,11 @@ void initGui(void) {
 
 void gui_LoadResources(void) {
   char font_path[PATH_MAX];
-  snprintf(font_path, sizeof font_path, "%s%c%s", DATA_DIR, SEPARATOR,
+  snprintf(font_path,
+           sizeof font_path,
+           "%s%c%s",
+           DATA_DIR,
+           SEPARATOR,
            "data/babbage.ftx");
   pFont = nebu_Font_Load(font_path, PATH_ART);
   {
@@ -210,8 +217,12 @@ void exitGui(void) {
 }
 
 void guiMouse(int buttons, int mouseState, int x, int y) {
-  fprintf(stderr, "Mouse buttons: %d, State %d, Position (%d, %d)\n", buttons,
-          mouseState, x, y);
+  fprintf(stderr,
+          "Mouse buttons: %d, State %d, Position (%d, %d)\n",
+          buttons,
+          mouseState,
+          x,
+          y);
 
   /* fprintf(stderr, "testing for state == %d\n", SYSTEM_MOUSEPRESSED); */
 }
@@ -258,11 +269,13 @@ void drawMenu(const Visual* d) {
     int len_data = 0;
 
     scripting_RunFormat("return string.len( Menu[Menu.%s.items[%d]].caption )",
-                        pMenuName, i + 1);
+                        pMenuName,
+                        i + 1);
     scripting_GetIntegerResult(&len_label);
     len_label += 2; /* add ': ' */
     scripting_RunFormat("return GetMenuValueWidth( Menu.%s.items[%d] )",
-                        pMenuName, i + 1);
+                        pMenuName,
+                        i + 1);
     scripting_GetIntegerResult(&len_data);
 
     if (len_label > max_label) max_label = len_label;
@@ -321,24 +334,30 @@ void drawMenu(const Visual* d) {
       scripting_RunFormat(
           "return "
           "GetMenuValueString( Menu.%s.items[%d] )",
-          pMenuName, i + 1);
+          pMenuName,
+          i + 1);
       scripting_CopyStringResult(line_data, sizeof(line_data));
 
       if (line_data[0] != 0)
         scripting_RunFormat(
             "return "
             "Menu[Menu.%s.items[%d]].caption .. ': '",
-            pMenuName, i + 1);
+            pMenuName,
+            i + 1);
       else
         scripting_RunFormat(
             "return "
             "Menu[Menu.%s.items[%d]].caption",
-            pMenuName, i + 1);
+            pMenuName,
+            i + 1);
 
       scripting_CopyStringResult(line_label, sizeof(line_label));
 
       drawText(pFont, (float)x, (float)y, (float)size, line_label);
-      drawText(pFont, (float)x + max_label * size, (float)y, (float)size,
+      drawText(pFont,
+               (float)x + max_label * size,
+               (float)y,
+               (float)size,
                line_data);
     }
 
@@ -353,11 +372,20 @@ void drawMenu(const Visual* d) {
   glDisable(GL_BLEND);
 }
 
-Callbacks configureCallbacks = {
-    displayConfigure,           idleGui,
-    keyboardConfigure,          initGui,
-    nullptr /* exit */,         nullptr /* mouse button */,
-    nullptr /* mouse motion */, "configure"};
+Callbacks configureCallbacks = {displayConfigure,
+                                idleGui,
+                                keyboardConfigure,
+                                initGui,
+                                nullptr /* exit */,
+                                nullptr /* mouse button */,
+                                nullptr /* mouse motion */,
+                                "configure"};
 
-Callbacks guiCallbacks = {displayGui, idleGui,  keyboardGui,    initGui,
-                          exitGui,    guiMouse, guiMouseMotion, "gui"};
+Callbacks guiCallbacks = {displayGui,
+                          idleGui,
+                          keyboardGui,
+                          initGui,
+                          exitGui,
+                          guiMouse,
+                          guiMouseMotion,
+                          "gui"};

@@ -37,8 +37,10 @@ static float SpokeColor[4] = {1.0, 1.0, 1.0, 1.0};
 static float NoSpokeColor[4] = {0.0, 0.0, 0.0, 1.0};
 
 void clearScreen() {
-  glClearColor(gSettingsCache.clear_color[0], gSettingsCache.clear_color[1],
-               gSettingsCache.clear_color[2], 0);
+  glClearColor(gSettingsCache.clear_color[0],
+               gSettingsCache.clear_color[1],
+               gSettingsCache.clear_color[2],
+               0);
 
   if (gSettingsCache.use_stencil) {
     glClearStencil(0);
@@ -119,13 +121,17 @@ void doCycleTurnRotation(const PlayerVisual* pV, const Player* p) {
     else if ((p->data->last_dir == 3 && p->data->dir == 2) ||
              (p->data->last_dir == 0 && p->data->dir == 3))
       axis = -1.0;
-    glRotated(neigung * sin(PI * time / TURN_LENGTH), 0.0, axis * neigung_dir,
+    glRotated(neigung * sin(PI * time / TURN_LENGTH),
+              0.0,
+              axis * neigung_dir,
               0.0);
   }
 #undef neigung
 }
 
-void drawCycleShadow(const PlayerVisual* pV, const Player* p, int lod,
+void drawCycleShadow(const PlayerVisual* pV,
+                     const Player* p,
+                     int lod,
                      int drawTurn) {
   const gltron_Mesh* cycle;
   int turn_time = (int)(game2->time.current - p->data->turn_time);
@@ -404,9 +410,15 @@ void drawWorld(int player) {
         int vOffset = 0;
         int iOffset = 0;
         mesh.iUsed = 0;
-        trailGeometry(game->player + i, gPlayerVisuals + i, &mesh, &vOffset,
+        trailGeometry(game->player + i,
+                      gPlayerVisuals + i,
+                      &mesh,
+                      &vOffset,
                       &iOffset);
-        bowGeometry(game->player + i, gPlayerVisuals + i, &mesh, &vOffset,
+        bowGeometry(game->player + i,
+                    gPlayerVisuals + i,
+                    &mesh,
+                    &vOffset,
                     &iOffset);
         trailStatesNormal(game->player + i, (int)gScreen->textures[TEX_DECAL]);
         trailRender(&mesh);
@@ -450,7 +462,8 @@ void drawCam(int player) {
 
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
-  doPerspective(gSettingsCache.fov, (float)d->vp_w / (float)d->vp_h,
+  doPerspective(gSettingsCache.fov,
+                (float)d->vp_w / (float)d->vp_h,
                 gSettingsCache.znear,
                 box2_Diameter(&game2->level->boundingBox) * 6.5f);
 
@@ -601,8 +614,11 @@ void drawCam(int player) {
 
     for (i = 0; i < game->players; i++) {
       if (i != player && PLAYER_IS_ACTIVE(game->player + i)) {
-        drawGlow(&gPlayerVisuals[player].camera, game->player + i,
-                 gPlayerVisuals + i, d, TRAIL_HEIGHT * 4);
+        drawGlow(&gPlayerVisuals[player].camera,
+                 game->player + i,
+                 gPlayerVisuals + i,
+                 d,
+                 TRAIL_HEIGHT * 4);
       }
     }
     glDisable(GL_BLEND);

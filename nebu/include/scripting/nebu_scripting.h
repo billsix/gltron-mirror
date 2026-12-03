@@ -10,8 +10,11 @@ extern void Scripting_Idle();
 extern int scripting_GetGlobal(const char* global, const char* s, ...);
 extern int scripting_GetValue(const char* name);
 
-extern int scripting_SetFloat(float f, const char* name, const char* global,
-                              const char* s, ...);
+extern int scripting_SetFloat(float f,
+                              const char* name,
+                              const char* global,
+                              const char* s,
+                              ...);
 
 extern int scripting_IsNil();
 extern int scripting_IsTable();

@@ -1,0 +1,5 @@
+# Third-party code (HandmadeMath, github.com/HandmadeMath/HandmadeMath): never reformat it, so it stays diffable
+# against upstream. clang-format reads the nearest .clang-format, so this
+# also covers an editor or a by-hand run.
+DisableFormat: true
+SortIncludes: Never

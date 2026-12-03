@@ -65,7 +65,11 @@ enum {
 
 extern void q_setColor4fv(Quad* q, int index, float color[4]);
 extern void q_setColor3f(Quad* q, int index, float r, float g, float b);
-extern void q_setColor4f(Quad* q, int index, float r, float g, float b,
+extern void q_setColor4f(Quad* q,
+                         int index,
+                         float r,
+                         float g,
+                         float b,
                          float a);
 extern void q_setTexCoord2f(Quad* q, int index, float u, float v);
 extern void q_setVertex3f(Quad* q, int index, float x, float y, float z);

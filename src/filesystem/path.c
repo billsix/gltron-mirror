@@ -29,22 +29,40 @@ void initDirectories(void) {
   if (PREF_DIR[0] != '~')
     snprintf(preferences_dir, sizeof preferences_dir, "%s", PREF_DIR);
   else
-    snprintf(preferences_dir, sizeof preferences_dir, "%s%s", getHome(),
+    snprintf(preferences_dir,
+             sizeof preferences_dir,
+             "%s%s",
+             getHome(),
              &PREF_DIR[1]);
 
   if (SNAP_DIR[0] != '~')
     snprintf(snapshots_dir, sizeof snapshots_dir, "%s", SNAP_DIR);
   else
-    snprintf(snapshots_dir, sizeof snapshots_dir, "%s%s", getHome(),
+    snprintf(snapshots_dir,
+             sizeof snapshots_dir,
+             "%s%s",
+             getHome(),
              &SNAP_DIR[1]);
 
   snprintf(data_dir, sizeof data_dir, "%s%c%s", DATA_DIR, SEPARATOR, "data");
-  snprintf(art_dir, sizeof art_dir, "%s%c%s", DATA_DIR, SEPARATOR,
+  snprintf(art_dir,
+           sizeof art_dir,
+           "%s%c%s",
+           DATA_DIR,
+           SEPARATOR,
            "art/default");
-  snprintf(scripts_dir, sizeof scripts_dir, "%s%c%s", DATA_DIR, SEPARATOR,
+  snprintf(scripts_dir,
+           sizeof scripts_dir,
+           "%s%c%s",
+           DATA_DIR,
+           SEPARATOR,
            "scripts");
   snprintf(music_dir, sizeof music_dir, "%s%c%s", DATA_DIR, SEPARATOR, "music");
-  snprintf(level_dir, sizeof level_dir, "%s%c%s", DATA_DIR, SEPARATOR,
+  snprintf(level_dir,
+           sizeof level_dir,
+           "%s%c%s",
+           DATA_DIR,
+           SEPARATOR,
            "levels");
 
   /*
@@ -69,8 +87,11 @@ char* getPath(ePathLocation eLocation, const char* filename) {
   if (path == nullptr) return nullptr;
   if (nebu_FS_Test(path)) return path;
 
-  fprintf(stderr, "*** failed to locate file '%s' at '%s' (type %d)\n",
-          filename, path, eLocation);
+  fprintf(stderr,
+          "*** failed to locate file '%s' at '%s' (type %d)\n",
+          filename,
+          path,
+          eLocation);
   assert(0);
 
   free(path);
@@ -83,7 +104,11 @@ char* getPath(ePathLocation eLocation, const char* filename) {
                                     const char* filename) {
   char* const path = malloc(PATH_MAX);
   if (path == nullptr) return nullptr;
-  snprintf(path, PATH_MAX, "%s%c%s", getDirectory(eLocation), SEPARATOR,
+  snprintf(path,
+           PATH_MAX,
+           "%s%c%s",
+           getDirectory(eLocation),
+           SEPARATOR,
            filename);
   return path;
 }

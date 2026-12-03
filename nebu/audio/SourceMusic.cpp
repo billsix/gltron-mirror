@@ -45,11 +45,14 @@ SourceMusic::~SourceMusic() {
 
 void SourceMusic::CreateSample(void) {
   /* SDL3_sound's Sound_NewSampleFromFile detects the extension itself. */
-  _sample = Sound_NewSampleFromFile(_filename, _system->GetAudioInfo(),
+  _sample = Sound_NewSampleFromFile(_filename,
+                                    _system->GetAudioInfo(),
                                     (Uint32)_sample_buffersize);
 
   if (_sample == nullptr) {
-    fprintf(stderr, "[error] failed loading sample from %s: %s\n", _filename,
+    fprintf(stderr,
+            "[error] failed loading sample from %s: %s\n",
+            _filename,
             Sound_GetError());
     return;
   }
@@ -88,14 +91,23 @@ int SourceMusic::Mix(Uint8* data, int len) {
       SDL_MixAudio(data, _buffer + _read, SDL_AUDIO_S16, (Uint32)len, _volume);
       _read = (_read + len) % _buffersize;
     } else {
-      fprintf(stderr, "wrap around in buffer (%d, %d, %d)\n", len, _read,
+      fprintf(stderr,
+              "wrap around in buffer (%d, %d, %d)\n",
+              len,
+              _read,
               _buffersize);
 
-      SDL_MixAudio(data, _buffer + _read, SDL_AUDIO_S16,
-                   (Uint32)(_buffersize - _read), _volume);
+      SDL_MixAudio(data,
+                   _buffer + _read,
+                   SDL_AUDIO_S16,
+                   (Uint32)(_buffersize - _read),
+                   _volume);
       len -= _buffersize - _read;
-      SDL_MixAudio(data + _buffersize - _read, _buffer, SDL_AUDIO_S16,
-                   (Uint32)len, _volume);
+      SDL_MixAudio(data + _buffersize - _read,
+                   _buffer,
+                   SDL_AUDIO_S16,
+                   (Uint32)len,
+                   _volume);
       _read = len;
     }
   } else {
@@ -123,9 +135,11 @@ void SourceMusic::Idle(void) {
       // wrapping around end of buffer (usually doesn't happen when
       // _buffersize is a multiple of _sample_buffersize)
       // printf("wrapping around end of buffer\n");
-      memcpy(_buffer + _decoded, _sample->buffer,
+      memcpy(_buffer + _decoded,
+             _sample->buffer,
              (size_t)(_buffersize - _decoded));
-      memcpy(_buffer, (Uint8*)_sample->buffer + _buffersize - _decoded,
+      memcpy(_buffer,
+             (Uint8*)_sample->buffer + _buffersize - _decoded,
              (size_t)(count - (_buffersize - _decoded)));
     }
     _decoded = (_decoded + count) % _buffersize;

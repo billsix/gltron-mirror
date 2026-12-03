@@ -22,9 +22,13 @@ void game_Callbacks_InitCurrent(void) {
 }
 
 #define N_CALLBACKS 7
-Callbacks* callbackList[N_CALLBACKS] = {
-    &gameCallbacks,   &guiCallbacks,     &pauseCallbacks,   &configureCallbacks,
-    &promptCallbacks, &creditsCallbacks, &timedemoCallbacks};
+Callbacks* callbackList[N_CALLBACKS] = {&gameCallbacks,
+                                        &guiCallbacks,
+                                        &pauseCallbacks,
+                                        &configureCallbacks,
+                                        &promptCallbacks,
+                                        &creditsCallbacks,
+                                        &timedemoCallbacks};
 
 void setCallback(const char* name) {
   int i;

@@ -169,8 +169,10 @@ void keyGame(int state, int k, int x, int y) {
     }
   }
   if (state == NEBU_INPUT_KEYSTATE_DOWN) {
-    displayMessage(TO_STDERR, "key '%s' (%d) is not bound",
-                   nebu_Input_GetKeyname(k), k);
+    displayMessage(TO_STDERR,
+                   "key '%s' (%d) is not bound",
+                   nebu_Input_GetKeyname(k),
+                   k);
   }
 }
 

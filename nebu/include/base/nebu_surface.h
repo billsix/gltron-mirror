@@ -25,7 +25,8 @@ nebu_Surface* nebu_Surface_LoadPNG(const char* filename);
 int nebu_Surface_SavePNG(const nebu_Surface* pSurface, const char* filename);
 int nebu_Surface_SaveBMP(const nebu_Surface* pSurface, const char* filename);
 void nebu_Surface_Blit(const nebu_Surface* pSrcSurface,
-                       const nebu_Rect* pSrcRect, nebu_Surface* pDstSurface,
+                       const nebu_Rect* pSrcRect,
+                       nebu_Surface* pDstSurface,
                        const nebu_Rect* pDstRect);
 void nebu_Surface_Free(nebu_Surface* pSurface);
 #endif

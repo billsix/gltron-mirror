@@ -33,9 +33,13 @@ void readVector(const char* buf, vec3* pVertex) {
 
 void readTriFace(const char* buf, face* pFace, int* iFace, int iGroup) {
   // assumes model in "f %d//%d %d//%d %d//%d\n" format
-  if (sscanf(buf, "f %d//%d %d//%d %d//%d ", pFace[*iFace].vertex + 0,
-             pFace[*iFace].normal + 0, pFace[*iFace].vertex + 1,
-             pFace[*iFace].normal + 1, pFace[*iFace].vertex + 2,
+  if (sscanf(buf,
+             "f %d//%d %d//%d %d//%d ",
+             pFace[*iFace].vertex + 0,
+             pFace[*iFace].normal + 0,
+             pFace[*iFace].vertex + 1,
+             pFace[*iFace].normal + 1,
+             pFace[*iFace].vertex + 2,
              pFace[*iFace].normal + 2) == 6) {
     pFace[*iFace].material = iGroup;
     (*iFace)++;
@@ -46,10 +50,15 @@ void readTriFace(const char* buf, face* pFace, int* iFace, int iGroup) {
 
 void readQuadFace(const char* buf, quadFace* pFace, int* iFace, int iGroup) {
   // assumes model in "f %d//%d %d//%d %d//%d %d//%d\n" format
-  if (sscanf(buf, "f %d//%d %d//%d %d//%d %d//%d", pFace[*iFace].vertex + 0,
-             pFace[*iFace].normal + 0, pFace[*iFace].vertex + 1,
-             pFace[*iFace].normal + 1, pFace[*iFace].vertex + 2,
-             pFace[*iFace].normal + 2, pFace[*iFace].vertex + 3,
+  if (sscanf(buf,
+             "f %d//%d %d//%d %d//%d %d//%d",
+             pFace[*iFace].vertex + 0,
+             pFace[*iFace].normal + 0,
+             pFace[*iFace].vertex + 1,
+             pFace[*iFace].normal + 1,
+             pFace[*iFace].vertex + 2,
+             pFace[*iFace].normal + 2,
+             pFace[*iFace].vertex + 3,
              pFace[*iFace].normal + 3) == 8) {
     pFace[*iFace].material = iGroup;
     (*iFace)++;
@@ -319,10 +328,13 @@ void gltron_Mesh_Draw(const gltron_Mesh* pMesh, gltron_MeshType iType) {
     glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, pMesh->pMaterials[i].ambient);
     glMaterialfv(GL_FRONT_AND_BACK, GL_DIFFUSE, pMesh->pMaterials[i].diffuse);
     glMaterialfv(GL_FRONT_AND_BACK, GL_SPECULAR, pMesh->pMaterials[i].specular);
-    glMaterialf(GL_FRONT_AND_BACK, GL_SHININESS,
+    glMaterialf(GL_FRONT_AND_BACK,
+                GL_SHININESS,
                 pMesh->pMaterials[i].shininess);
 
-    glDrawElements(primitive, iFaceSize * pMesh->pnFaces[i], GL_UNSIGNED_SHORT,
+    glDrawElements(primitive,
+                   iFaceSize * pMesh->pnFaces[i],
+                   GL_UNSIGNED_SHORT,
                    pMesh->ppIndices[i]);
   }
   glDisableClientState(GL_VERTEX_ARRAY);
@@ -332,11 +344,16 @@ void gltron_Mesh_Draw(const gltron_Mesh* pMesh, gltron_MeshType iType) {
 void gltron_Mesh_DrawExplosion(const gltron_Mesh* pMesh, float fRadius) {
   int i, j, k;
 #define EXP_VECTORS 10
-  float vectors[][3] = {{0.03f, -0.06f, -0.07f}, {0.04f, 0.08f, -0.03f},
-                        {0.10f, -0.04f, -0.07f}, {0.06f, -0.09f, -0.10f},
-                        {-0.03f, -0.05f, 0.02f}, {0.07f, 0.08f, -0.00f},
-                        {0.01f, -0.04f, 0.10f},  {-0.01f, -0.07f, 0.09f},
-                        {0.01f, -0.01f, -0.09f}, {-0.04f, 0.04f, 0.02f}};
+  float vectors[][3] = {{0.03f, -0.06f, -0.07f},
+                        {0.04f, 0.08f, -0.03f},
+                        {0.10f, -0.04f, -0.07f},
+                        {0.06f, -0.09f, -0.10f},
+                        {-0.03f, -0.05f, 0.02f},
+                        {0.07f, 0.08f, -0.00f},
+                        {0.01f, -0.04f, 0.10f},
+                        {-0.01f, -0.07f, 0.09f},
+                        {0.01f, -0.01f, -0.09f},
+                        {-0.04f, 0.04f, 0.02f}};
 
   for (i = 0; i < pMesh->nMaterials; i++) {
     glMaterialfv(GL_FRONT_AND_BACK, GL_AMBIENT, pMesh->pMaterials[i].ambient);

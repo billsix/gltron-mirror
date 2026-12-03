@@ -51,7 +51,8 @@ OSStatus GetApplicationDirectory(short* vRefNum, long* dirID) {
   return err;
 }
 
-pascal void iterateProc(const CInfoPBRec* const cpb_ptr, Boolean* quit_flag,
+pascal void iterateProc(const CInfoPBRec* const cpb_ptr,
+                        Boolean* quit_flag,
                         void* user_data) {
   StringPtr filename;
   int len;

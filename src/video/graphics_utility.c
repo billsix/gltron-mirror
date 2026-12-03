@@ -45,7 +45,10 @@ void doLookAt(const float* cam, const float* target, const float* up) {
   glTranslatef(-cam[0], -cam[1], -cam[2]);
 }
 
-void drawText(const nebu_Font* ftx, float x, float y, float size,
+void drawText(const nebu_Font* ftx,
+              float x,
+              float y,
+              float size,
               const char* text) {
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

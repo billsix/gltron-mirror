@@ -58,13 +58,21 @@ nebu_2d* nebu_2d_Create(const nebu_Surface* pSurface, int flags) {
   memset(pixels, 0, (size_t)(p2d->tex_w * p2d->tex_h * bpp / 8));
   for (y = 0; y < p2d->h; y++) {
     memcpy(pixels + y * bpp / 8 * p2d->tex_w,
-           pSurface->data + y * bpp / 8 * p2d->w, (size_t)(bpp / 8 * p2d->w));
+           pSurface->data + y * bpp / 8 * p2d->w,
+           (size_t)(bpp / 8 * p2d->w));
   }
 
   glGenTextures(1, (GLuint*)&p2d->tex_id);
   glBindTexture(GL_TEXTURE_2D, (GLuint)p2d->tex_id);
-  glTexImage2D(GL_TEXTURE_2D, 0, target_format, p2d->tex_w, p2d->tex_h, 0,
-               (GLenum)source_format, GL_UNSIGNED_BYTE, pixels);
+  glTexImage2D(GL_TEXTURE_2D,
+               0,
+               target_format,
+               p2d->tex_w,
+               p2d->tex_h,
+               0,
+               (GLenum)source_format,
+               GL_UNSIGNED_BYTE,
+               pixels);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP);
   glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);

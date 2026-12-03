@@ -68,7 +68,10 @@ char* nebu_FS_GetPath(int tag, const char* filename) {
         int length = (int)(strlen(pConfig->directories[i]) + 1 /* seperator */ +
                            strlen(filename) + 1 /* terminator */);
         char* const path = (char*)malloc((size_t)length);
-        sprintf(path, "%s%c%s", pConfig->directories[i], PATH_SEPARATOR,
+        sprintf(path,
+                "%s%c%s",
+                pConfig->directories[i],
+                PATH_SEPARATOR,
                 filename);
         printf("trying %s\n", path);
         if (nebu_FS_Test(path))

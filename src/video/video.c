@@ -124,7 +124,8 @@ static void loadModels(void) {
     path = getPath(PATH_DATA, lc_lod_names[i]);
     gpTokenLightcycles[i] = resource_GetToken(path, eRT_GLtronTriMesh);
     if (!gpTokenLightcycles[i]) {
-      fprintf(stderr, "fatal: could not load model %s - exiting...\n",
+      fprintf(stderr,
+              "fatal: could not load model %s - exiting...\n",
               lc_lod_names[i]);
       exit(1); /* OK: critical, installation corrupt */
     }

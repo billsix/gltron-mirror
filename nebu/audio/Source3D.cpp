@@ -179,9 +179,11 @@ int Source3D::Mix(Uint8* data, int len) {
       if (clen <= _source->_buffersize - _position) {
         memcpy(tmp, _source->_buffer + _position, (size_t)clen);
       } else {
-        memcpy(tmp, _source->_buffer + _position,
+        memcpy(tmp,
+               _source->_buffer + _position,
                (size_t)(_source->_buffersize - _position));
-        memcpy(tmp + _source->_buffersize - _position, _source->_buffer,
+        memcpy(tmp + _source->_buffersize - _position,
+               _source->_buffer,
                (size_t)(clen - (_source->_buffersize - _position)));
       }
 

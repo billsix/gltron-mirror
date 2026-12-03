@@ -55,10 +55,19 @@ void loadTexture(const char* filename, int format) {
     int level = 0;
     while (tex->width > 1 || tex->height > 1) {
       if (tex->width <= maxSize && tex->height <= maxSize) {
-        glTexImage2D(GL_TEXTURE_2D, level, format, tex->width, tex->height, 0,
-                     (GLenum)internal, GL_UNSIGNED_BYTE, tex->data);
+        glTexImage2D(GL_TEXTURE_2D,
+                     level,
+                     format,
+                     tex->width,
+                     tex->height,
+                     0,
+                     (GLenum)internal,
+                     GL_UNSIGNED_BYTE,
+                     tex->data);
 #ifdef PRINTF_VERBOSE
-        printf("uploading level %d, %dx%d texture\n", level, tex->width,
+        printf("uploading level %d, %dx%d texture\n",
+               level,
+               tex->width,
                tex->height);
 #endif
         level++;
@@ -68,10 +77,19 @@ void loadTexture(const char* filename, int format) {
       tex = newtex;
     }
     /* upload 1x1 mip level */
-    glTexImage2D(GL_TEXTURE_2D, level, format, tex->width, tex->height, 0,
-                 (GLenum)internal, GL_UNSIGNED_BYTE, tex->data);
+    glTexImage2D(GL_TEXTURE_2D,
+                 level,
+                 format,
+                 tex->width,
+                 tex->height,
+                 0,
+                 (GLenum)internal,
+                 GL_UNSIGNED_BYTE,
+                 tex->data);
 #ifdef PRINTF_VERBOSE
-    printf("uploading level %d, %dx%d texture\n", level, tex->width,
+    printf("uploading level %d, %dx%d texture\n",
+           level,
+           tex->width,
            tex->height);
 #endif
     freeTextureData(tex);
