@@ -6,3 +6,6 @@
 
 # Markdown: rewrap to 88 columns with mdformat
 9ef047c300c5f46f25302b91bb191a2bae0ab67b
+
+# Reformat src/ and nebu/ with the one-argument-per-line clang-format (2026-12-03)
+77b6708e6f4b2536172e327e74755abe5dd38396
