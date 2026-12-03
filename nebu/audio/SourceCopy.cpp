@@ -17,8 +17,11 @@ int SourceCopy::Mix(Uint8* data, int len) {
     SDL_MixAudio(data, buffer + _position, SDL_AUDIO_S16, (Uint32)len, volume);
     _position += len;
   } else {
-    SDL_MixAudio(data, buffer + _position, SDL_AUDIO_S16,
-                 (Uint32)(buffersize - _position), volume);
+    SDL_MixAudio(data,
+                 buffer + _position,
+                 SDL_AUDIO_S16,
+                 (Uint32)(buffersize - _position),
+                 volume);
     len -= buffersize - _position;
 
     printf("end of sample reached!\n");
@@ -26,7 +29,10 @@ int SourceCopy::Mix(Uint8* data, int len) {
       if (_loop != 255) _loop--;
 
       _position = 0;
-      SDL_MixAudio(data, buffer + _position, SDL_AUDIO_S16, (Uint32)len,
+      SDL_MixAudio(data,
+                   buffer + _position,
+                   SDL_AUDIO_S16,
+                   (Uint32)len,
                    volume);
       _position += len;
     } else {

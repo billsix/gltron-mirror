@@ -13,7 +13,9 @@ static SDL_GLContext gContext = nullptr;
 
 static int width = 0;
 static int height = 0;
-/* vestigial after the SDL3 port: set in nebu_Video_SetDisplay but no longer read; [[maybe_unused]] silences clang 23 -Wunused-but-set-global under the sanitizer gate -Werror */
+/* vestigial after the SDL3 port: set in nebu_Video_SetDisplay but no longer
+ * read; [[maybe_unused]] silences clang 23 -Wunused-but-set-global under the
+ * sanitizer gate -Werror */
 [[maybe_unused]] static int bitdepth = 0;
 static int flags = 0;
 static int video_initialized = 0;
@@ -109,7 +111,8 @@ void createWindow(void) {
 
   gContext = SDL_GL_CreateContext(gWindow);
   if (gContext == nullptr) {
-    fprintf(stderr, "[system] Couldn't create GL context: %s\n",
+    fprintf(stderr,
+            "[system] Couldn't create GL context: %s\n",
             SDL_GetError());
     exit(1);
   }

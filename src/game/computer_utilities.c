@@ -133,9 +133,11 @@ void ai_getDistances(int player, AI_Distances* distances) {
 void ai_getConfig(int player, int target, AI_Configuration* config) {
   const Data* data;
 
-  getPositionFromIndex(&config->player.vStart.X, &config->player.vStart.Y,
+  getPositionFromIndex(&config->player.vStart.X,
+                       &config->player.vStart.Y,
                        player);
-  getPositionFromIndex(&config->opponent.vStart.X, &config->opponent.vStart.Y,
+  getPositionFromIndex(&config->opponent.vStart.X,
+                       &config->opponent.vStart.Y,
                        target);
 
   data = game->player[player].data;
@@ -156,7 +158,8 @@ void ai_getConfig(int player, int target, AI_Configuration* config) {
     vec2 diff = HMM_SubV2(config->player.vStart, config->opponent.vStart);
     vec3 v1 = HMM_NormV3(HMM_V3(diff.X, diff.Y, 0));
     vec3 v2 = HMM_NormV3(HMM_V3(config->opponent.vDirection.X,
-                                config->opponent.vDirection.Y, 0));
+                                config->opponent.vDirection.Y,
+                                0));
     vec3 v3 = HMM_NormV3(HMM_Cross(v1, v2));
 
     cosphi = HMM_DotV3(v1, v2);
@@ -183,13 +186,17 @@ void ai_getConfig(int player, int target, AI_Configuration* config) {
         HMM_MulV2F(HMM_NormV2(vec2_Orthogonal(config->opponent.vDirection)),
                    HMM_LenV2(config->player.vDirection));
 
-    segment2_Intersect(&config->intersection, &config->t_opponent,
-                       &config->t_player, &seg1, &seg2);
+    segment2_Intersect(&config->intersection,
+                       &config->t_opponent,
+                       &config->t_player,
+                       &seg1,
+                       &seg2);
     if (config->t_player < 0) config->t_player *= -1;
   }
 }
 
-void ai_left(int player, const AI_Distances* distances,
+void ai_left(int player,
+             const AI_Distances* distances,
              const AI_Parameters* pAIParameters) {
   // printf("trying left turn...");
   AI* ai = game->player[player].ai;
@@ -209,7 +216,8 @@ void ai_left(int player, const AI_Distances* distances,
   }
 }
 
-void ai_right(int player, const AI_Distances* distances,
+void ai_right(int player,
+              const AI_Distances* distances,
               const AI_Parameters* pAIParameters) {
   // printf("trying right turn...");
   AI* ai = game->player[player].ai;
@@ -229,15 +237,27 @@ void ai_right(int player, const AI_Distances* distances,
   }
 }
 
-static int agressive_action[8][4] = {{2, 0, 2, 2}, {0, 1, 1, 2}, {0, 1, 1, 2},
-                                     {0, 1, 1, 2}, {0, 2, 2, 1}, {0, 2, 2, 1},
-                                     {0, 2, 2, 1}, {1, 1, 1, 0}};
+static int agressive_action[8][4] = {{2, 0, 2, 2},
+                                     {0, 1, 1, 2},
+                                     {0, 1, 1, 2},
+                                     {0, 1, 1, 2},
+                                     {0, 2, 2, 1},
+                                     {0, 2, 2, 1},
+                                     {0, 2, 2, 1},
+                                     {1, 1, 1, 0}};
 
-static int evasive_action[8][4] = {{1, 1, 2, 2}, {1, 1, 2, 0}, {1, 1, 2, 0},
-                                   {1, 1, 2, 0}, {2, 0, 1, 1}, {2, 0, 1, 1},
-                                   {2, 0, 1, 1}, {2, 2, 1, 1}};
+static int evasive_action[8][4] = {{1, 1, 2, 2},
+                                   {1, 1, 2, 0},
+                                   {1, 1, 2, 0},
+                                   {1, 1, 2, 0},
+                                   {2, 0, 1, 1},
+                                   {2, 0, 1, 1},
+                                   {2, 0, 1, 1},
+                                   {2, 2, 1, 1}};
 
-void ai_action(int action, int player, const AI_Distances* distances,
+void ai_action(int action,
+               int player,
+               const AI_Distances* distances,
                const AI_Parameters* pAIParameters) {
   switch (action) {
     case 0:
@@ -251,7 +271,9 @@ void ai_action(int action, int player, const AI_Distances* distances,
   }
 }
 
-void ai_aggressive(int player, int target, int location,
+void ai_aggressive(int player,
+                   int target,
+                   int location,
                    const AI_Distances* distances,
                    const AI_Parameters* pAIParameters) {
   int dirdiff =
@@ -259,17 +281,23 @@ void ai_aggressive(int player, int target, int location,
 
   // printf("aggressive mode (%d, %d)\n", player, target, location, dirdiff);
 
-  ai_action(agressive_action[location][dirdiff], player, distances,
+  ai_action(agressive_action[location][dirdiff],
+            player,
+            distances,
             pAIParameters);
 }
 
-void ai_evasive(int player, int target, int location,
+void ai_evasive(int player,
+                int target,
+                int location,
                 const AI_Distances* distances,
                 const AI_Parameters* pAIParameters) {
   int dirdiff =
       (4 + game->player[player].data->dir - game->player[target].data->dir) % 4;
   // printf("evasive mode (%d,%d,%d)\n", player, target, location);
 
-  ai_action(evasive_action[location][dirdiff], player, distances,
+  ai_action(evasive_action[location][dirdiff],
+            player,
+            distances,
             pAIParameters);
 }

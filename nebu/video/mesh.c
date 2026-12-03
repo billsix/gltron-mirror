@@ -37,7 +37,9 @@ void nebu_Mesh_DrawGeometry(const nebu_Mesh* pMesh) {
     glEnableClientState(GL_NORMAL_ARRAY);
     glNormalPointer(GL_FLOAT, 0, pMesh->pNormals);
   }
-  glDrawElements(GL_TRIANGLES, 3 * pMesh->nTriangles, GL_UNSIGNED_INT,
+  glDrawElements(GL_TRIANGLES,
+                 3 * pMesh->nTriangles,
+                 GL_UNSIGNED_INT,
                  pMesh->pTriangles);
 
   glDisableClientState(GL_VERTEX_ARRAY);
@@ -51,7 +53,8 @@ void nebu_Mesh_DrawGeometry(const nebu_Mesh* pMesh) {
   glClientActiveTextureARB(GL_TEXTURE0_ARB);
 }
 
-void nebu_Mesh_ComputeTriangleNormal(const nebu_Mesh* pMesh, int triangle,
+void nebu_Mesh_ComputeTriangleNormal(const nebu_Mesh* pMesh,
+                                     int triangle,
                                      float* normal) {
   float v1[3], v2[3];
   int a, b, c, i;

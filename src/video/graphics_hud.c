@@ -98,15 +98,22 @@ void drawHUD(const Player* p, const PlayerVisual* pV) {
   */
 
   snprintf(
-      temp, sizeof temp,
+      temp,
+      sizeof temp,
       "drawHUD(%d, %d, %d, \"%s\", %f, %f, %f, %f, %d, \"%s\", %f, %f, %f)",
-      pV->display.vp_w, pV->display.vp_h,
+      pV->display.vp_w,
+      pV->display.vp_h,
       gSettingsCache.show_scores ? p->data->score : -1,
       gSettingsCache.show_ai_status ? (p->ai->active ? "AI_COMPUTER" : "") : "",
-      p->data->speed, p->data->speed / (2 * game2->rules.speed),
+      p->data->speed,
+      p->data->speed / (2 * game2->rules.speed),
       p->data->energy / getSettingf("energy"),
       0.0f,  // formerly wallbuster
-      getFPS(), pause_message, pause_color[0], pause_color[1], pause_color[2]);
+      getFPS(),
+      pause_message,
+      pause_color[0],
+      pause_color[1],
+      pause_color[2]);
 
   glScalef(pV->display.vp_w / 1024.0f, pV->display.vp_w / 1024.0f, 1.0f);
   // fprintf(stderr, "%s\n", temp);
@@ -178,8 +185,14 @@ void getPauseString(char* buf, size_t bufsize, float* color) {
 
 /* new hud stuff starts here */
 
-void drawCircle(float phiStart, float phiEnd, int nSegments, float r1, float r2,
-                const float* c1, const float* c2, const float* c3,
+void drawCircle(float phiStart,
+                float phiEnd,
+                int nSegments,
+                float r1,
+                float r2,
+                const float* c1,
+                const float* c2,
+                const float* c3,
                 const float* c4);
 void drawRect(float width, float height, const float* colors);
 
@@ -313,7 +326,10 @@ int c_drawTextFitIntoRect(lua_State* l) {
   box.vMax.X = width;
   box.vMax.Y = height;
   nebu_Font_RenderToBox((nebu_Font*)resource_Get(gTokenGameFont, eRT_Font),
-                        text, (int)strlen(text), &box, flags);
+                        text,
+                        (int)strlen(text),
+                        &box,
+                        flags);
   free(text);
 
   return 0;
@@ -358,8 +374,14 @@ void rgb_interpolate(float* color, float t, const float* c1, const float* c2) {
   }
 }
 
-void drawCircle(float phiStart, float phiEnd, int nSegments, float r1, float r2,
-                const float* c1, const float* c2, const float* c3,
+void drawCircle(float phiStart,
+                float phiEnd,
+                int nSegments,
+                float r1,
+                float r2,
+                const float* c1,
+                const float* c2,
+                const float* c3,
                 const float* c4) {
   float* pVertices;
   float* pColors;

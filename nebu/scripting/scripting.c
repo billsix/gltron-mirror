@@ -89,8 +89,11 @@ int scripting_GetGlobal(const char* global, const char* s, ...) {
   return 0;
 }
 
-int scripting_SetFloat(float f, const char* name, const char* global,
-                       const char* s, ...) {
+int scripting_SetFloat(float f,
+                       const char* name,
+                       const char* global,
+                       const char* s,
+                       ...) {
   va_list ap;
 
   if (global == nullptr) {

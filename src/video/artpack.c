@@ -37,10 +37,15 @@ void initArtpacks(void) {
 
 void artpack_LoadSurfaces(void) {
   // char *pHUDNames[eHUDElementCount] = {
-  const char* pHUDNames[] = {
-      "hud-speed.png", "hud-mask-speed.png", "hud-mask-turbo.png",
-      "hud-ai.png",    "hud-map.png",        "hud-scores.png",
-      "hud-fps.png",   "hud-buster.png",     "hud-mask-buster.png"};
+  const char* pHUDNames[] = {"hud-speed.png",
+                             "hud-mask-speed.png",
+                             "hud-mask-turbo.png",
+                             "hud-ai.png",
+                             "hud-map.png",
+                             "hud-scores.png",
+                             "hud-fps.png",
+                             "hud-buster.png",
+                             "hud-mask-buster.png"};
   int i;
   for (i = 0; i < eHUDElementCount; i++) {
     char* path = nebu_FS_GetPath(PATH_ART, pHUDNames[i]);
@@ -48,7 +53,8 @@ void artpack_LoadSurfaces(void) {
 
     gpTokenHUD[i] = resource_GetToken(path, eRT_2d);
     if (!gpTokenHUD[i]) {
-      fprintf(stderr, "fatal: failed loading art %s, exiting...\n",
+      fprintf(stderr,
+              "fatal: failed loading art %s, exiting...\n",
               pHUDNames[i]);
       exit(1); /* OK: critical, installation corrupt */
     }

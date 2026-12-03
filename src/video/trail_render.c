@@ -64,7 +64,9 @@ void trailRender(TrailMesh* pMesh) {
 
   nebu_Video_CheckErrors("after trail va setup");
 
-  glDrawElements(GL_TRIANGLES, (GLsizei)pMesh->iUsed, GL_UNSIGNED_SHORT,
+  glDrawElements(GL_TRIANGLES,
+                 (GLsizei)pMesh->iUsed,
+                 GL_UNSIGNED_SHORT,
                  pMesh->pIndices);
   glDisableClientState(GL_VERTEX_ARRAY);
   glDisableClientState(GL_NORMAL_ARRAY);

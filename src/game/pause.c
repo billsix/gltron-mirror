@@ -112,8 +112,14 @@ void initPause(void) {
 
 void exitPause(void) {}
 
-Callbacks pauseCallbacks = {displayGame, idlePause, keyboardPause, initPause,
-                            exitPause,   gameMouse, nullptr,       "pause"};
+Callbacks pauseCallbacks = {displayGame,
+                            idlePause,
+                            keyboardPause,
+                            initPause,
+                            exitPause,
+                            gameMouse,
+                            nullptr,
+                            "pause"};
 
 void keyboardPrompt(int state, int key, int x, int y) {
   if (state == NEBU_INPUT_KEYSTATE_UP) return;

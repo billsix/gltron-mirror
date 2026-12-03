@@ -21,7 +21,9 @@ void float2ubyte(unsigned char* pubColor, const float* pfColor) {
   pubColor[3] = (unsigned char)(pfColor[3] * 255.0f);
 }
 
-void storeColor(TrailMesh* pMesh, int offset, const PlayerVisual* pV,
+void storeColor(TrailMesh* pMesh,
+                int offset,
+                const PlayerVisual* pV,
                 int type) {
   float color[] = {0, 0, 0, 1};
   float white[] = {1, 1, 1, 1};
@@ -44,15 +46,21 @@ void storeColor(TrailMesh* pMesh, int offset, const PlayerVisual* pV,
   float2ubyte(pMesh->pColors + 4 * (offset + 1), color);
 }
 
-void storeVertex(TrailMesh* pMesh, int offset, const segment2* s,
+void storeVertex(TrailMesh* pMesh,
+                 int offset,
+                 const segment2* s,
                  float t, /* 0: start, 1: end */
-                 float fFloor, float fTop, float fSegLength,
+                 float fFloor,
+                 float fTop,
+                 float fSegLength,
                  float fTotalLength) {
   vec3* pVertices = pMesh->pVertices + offset;
   vec3* pNormals = pMesh->pNormals + offset;
   vec2* pTexCoords = pMesh->pTexCoords + offset;
   float fUStart;
-  vec3 pvNormals[] = {HMM_V3(1, 0, 0), HMM_V3(-1, 0, 0), HMM_V3(0, 1, 0),
+  vec3 pvNormals[] = {HMM_V3(1, 0, 0),
+                      HMM_V3(-1, 0, 0),
+                      HMM_V3(0, 1, 0),
                       HMM_V3(0, -1, 0)};
 
   int iNormal;
@@ -64,7 +72,8 @@ void storeVertex(TrailMesh* pMesh, int offset, const segment2* s,
   fUStart = (fTotalLength / DECAL_WIDTH) - floorf(fTotalLength / DECAL_WIDTH);
 
   vec3 v = HMM_V3(s->vStart.X + t * s->vDirection.X,
-                  s->vStart.Y + t * s->vDirection.Y, fFloor);
+                  s->vStart.Y + t * s->vDirection.Y,
+                  fFloor);
   vec2 uv = HMM_V2(fUStart + t * fSegLength / DECAL_WIDTH, 0);
 
   pVertices[0] = v;
@@ -107,8 +116,11 @@ int cmpdir(const segment2* s1, const segment2* s2) {
   return 1;
 }
 
-void trailGeometry(const Player* pPlayer, const PlayerVisual* pV,
-                   TrailMesh* pMesh, int* pvOffset, int* piOffset) {
+void trailGeometry(const Player* pPlayer,
+                   const PlayerVisual* pV,
+                   TrailMesh* pMesh,
+                   int* pvOffset,
+                   int* piOffset) {
   const Data* pData = pPlayer->data;
   int curVertex = *pvOffset, curIndex = *piOffset;
   int i;
@@ -117,14 +129,26 @@ void trailGeometry(const Player* pPlayer, const PlayerVisual* pV,
   for (i = 0; i < pData->trailOffset; i++) {
     fSegLength = segment2_Length(pData->trails + i);
     if (i == 0 || cmpdir(pData->trails + i - 1, pData->trails + i)) {
-      storeVertex(pMesh, curVertex, pData->trails + i, 0, 0,
-                  pData->trail_height, fSegLength, fTotalLength);
+      storeVertex(pMesh,
+                  curVertex,
+                  pData->trails + i,
+                  0,
+                  0,
+                  pData->trail_height,
+                  fSegLength,
+                  fTotalLength);
       storeColor(pMesh, curVertex, pV, COLOR_TRAIL);
       curVertex += 2;
     }
 
-    storeVertex(pMesh, curVertex, pData->trails + i, 1, 0, pData->trail_height,
-                fSegLength, fTotalLength);
+    storeVertex(pMesh,
+                curVertex,
+                pData->trails + i,
+                1,
+                0,
+                pData->trail_height,
+                fSegLength,
+                fTotalLength);
     storeColor(pMesh, curVertex, pV, COLOR_TRAIL);
     curVertex += 2;
 
@@ -141,12 +165,24 @@ void trailGeometry(const Player* pPlayer, const PlayerVisual* pV,
 
     fSegLength = segment2_Length(&s);
 
-    storeVertex(pMesh, curVertex, &s, 0, 0, pData->trail_height, fSegLength,
+    storeVertex(pMesh,
+                curVertex,
+                &s,
+                0,
+                0,
+                pData->trail_height,
+                fSegLength,
                 fTotalLength);
     storeColor(pMesh, curVertex, pV, COLOR_TRAIL);
     curVertex += 2;
 
-    storeVertex(pMesh, curVertex, &s, 1, 0, pData->trail_height, fSegLength,
+    storeVertex(pMesh,
+                curVertex,
+                &s,
+                1,
+                0,
+                pData->trail_height,
+                fSegLength,
                 fTotalLength);
     storeColor(pMesh, curVertex, pV, COLOR_TRAIL);
     curVertex += 2;
@@ -161,12 +197,24 @@ void trailGeometry(const Player* pPlayer, const PlayerVisual* pV,
                           getSegmentEndY(pData, 0) - s.vStart.Y);
     fSegLength = segment2_Length(&s);
 
-    storeVertex(pMesh, curVertex, &s, 0, 0, pData->trail_height, fSegLength,
+    storeVertex(pMesh,
+                curVertex,
+                &s,
+                0,
+                0,
+                pData->trail_height,
+                fSegLength,
                 fTotalLength);
     storeColor(pMesh, curVertex, pV, COLOR_TRAIL);
     curVertex += 2;
 
-    storeVertex(pMesh, curVertex, &s, 1, 0, pData->trail_height, fSegLength,
+    storeVertex(pMesh,
+                curVertex,
+                &s,
+                1,
+                0,
+                pData->trail_height,
+                fSegLength,
                 fTotalLength);
     storeColor(pMesh, curVertex, pV, COLOR_BRIGHT);
     curVertex += 2;
@@ -180,8 +228,11 @@ void trailGeometry(const Player* pPlayer, const PlayerVisual* pV,
   *pvOffset = curVertex;
 }
 
-void bowGeometry(const Player* pPlayer, const PlayerVisual* pV,
-                 TrailMesh* pMesh, int* pvOffset, int* piOffset) {
+void bowGeometry(const Player* pPlayer,
+                 const PlayerVisual* pV,
+                 TrailMesh* pMesh,
+                 int* pvOffset,
+                 int* piOffset) {
   const Data* pData = pPlayer->data;
   segment2 s;
   int bdist = PLAYER_IS_ACTIVE(pPlayer) ? 2 : 3;
@@ -199,8 +250,14 @@ void bowGeometry(const Player* pPlayer, const PlayerVisual* pV,
     float fFloor = (t < 0.6f) ? 0 : 0.5f * (t - 0.6f);
     if (fTop < 0.3f) fTop = 0.3f;
 
-    storeVertex(pMesh, vOffset, &s, t, fFloor * pPlayer->data->trail_height,
-                fTop * pPlayer->data->trail_height, DECAL_WIDTH, 0);
+    storeVertex(pMesh,
+                vOffset,
+                &s,
+                t,
+                fFloor * pPlayer->data->trail_height,
+                fTop * pPlayer->data->trail_height,
+                DECAL_WIDTH,
+                0);
     storeColor(pMesh, vOffset, pV, COLOR_BRIGHT);
     vOffset += 2;
     if (i) {
@@ -208,8 +265,14 @@ void bowGeometry(const Player* pPlayer, const PlayerVisual* pV,
       iOffset += 6;
     }
   }
-  storeVertex(pMesh, vOffset, &s, 1, 0.2f * pData->trail_height,
-              0.3f * pData->trail_height, DECAL_WIDTH, 0);
+  storeVertex(pMesh,
+              vOffset,
+              &s,
+              1,
+              0.2f * pData->trail_height,
+              0.3f * pData->trail_height,
+              DECAL_WIDTH,
+              0);
   storeColor(pMesh, vOffset, pV, COLOR_CYCLE);
   vOffset += 2;
   storeIndices(pMesh, iOffset, vOffset - 4);

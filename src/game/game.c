@@ -95,5 +95,11 @@ void gameMouse(int buttons, int state, int x, int y) {
   /* fprintf(stderr, "new cam_r: %.2f\n", cam_r); */
 }
 
-Callbacks gameCallbacks = {displayGame, GameMode_Idle, keyGame, enterGame,
-                           exitGame,    gameMouse,     nullptr, "game"};
+Callbacks gameCallbacks = {displayGame,
+                           GameMode_Idle,
+                           keyGame,
+                           enterGame,
+                           exitGame,
+                           gameMouse,
+                           nullptr,
+                           "game"};

@@ -127,7 +127,8 @@ void initTimedemo(void) {
 void exitTimedemo(void) {
   int dt = (int)(nebu_Time_GetElapsed() - (unsigned int)startTime);
   if (dt) {
-    displayMessage(TO_STDERR | TO_CONSOLE, "timedemo FPS: %.2f\n",
+    displayMessage(TO_STDERR | TO_CONSOLE,
+                   "timedemo FPS: %.2f\n",
                    (float)frames / dt * 1000.0f);
     // displayMessage(TO_STDERR | TO_CONSOLE, "timedemo FPS: %.2f (%d frames in
     // %f seconds)\n", (float) frames / dt * 1000.0f, frames, dt / 1000.0f);

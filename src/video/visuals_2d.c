@@ -53,7 +53,9 @@ void draw2D(const nebu_Rect* pRect) {
       */
       glBlendFunc(GL_SRC_ALPHA, GL_ONE);
 
-      glColor4f(pV->pColorAlpha[0], pV->pColorAlpha[1], pV->pColorAlpha[2],
+      glColor4f(pV->pColorAlpha[0],
+                pV->pColorAlpha[1],
+                pV->pColorAlpha[2],
                 p->data->trail_height / TRAIL_HEIGHT);
     } else {
       glBlendFunc(GL_ONE, GL_ONE);
@@ -67,7 +69,8 @@ void draw2D(const nebu_Rect* pRect) {
 
     glBegin(GL_LINES);
     for (trail = p->data->trails;
-         trail != p->data->trails + p->data->trailOffset; trail++) {
+         trail != p->data->trails + p->data->trailOffset;
+         trail++) {
       glVertex2f(trail->vStart.X, trail->vStart.Y);
       glVertex2f(trail->vStart.X + trail->vDirection.X,
                  trail->vStart.Y + trail->vDirection.Y);

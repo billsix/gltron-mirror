@@ -54,7 +54,8 @@ nebu_Surface* nebu_Surface_LoadPNG(const char* filename) {
 
 static FILE* fp;
 
-static void user_write_data(png_structp png_ptr, png_bytep data,
+static void user_write_data(png_structp png_ptr,
+                            png_bytep data,
                             png_size_t length) {
   fwrite(data, length, 1, fp);
 }
@@ -77,7 +78,8 @@ int nebu_Surface_SaveBMP(const nebu_Surface* pSurface, const char* filename) {
 
     for (i = 0; i < y; i++)
       memcpy(((char*)temp->pixels) + temp->pitch * i,
-             pixels + 3 * x * (y - i - 1), (size_t)(x * 3));
+             pixels + 3 * x * (y - i - 1),
+             (size_t)(x * 3));
 
     SDL_SaveBMP(temp, filename);
     SDL_DestroySurface(temp);
@@ -115,8 +117,10 @@ int nebu_Surface_SavePNG(const nebu_Surface* pSurface, const char* filename) {
     return -1;
   }
 
-  if (!(png_ptr = png_create_write_struct(PNG_LIBPNG_VER_STRING, nullptr,
-                                          nullptr, nullptr))) {
+  if (!(png_ptr = png_create_write_struct(PNG_LIBPNG_VER_STRING,
+                                          nullptr,
+                                          nullptr,
+                                          nullptr))) {
     return -1;
   }
 
@@ -128,9 +132,14 @@ int nebu_Surface_SavePNG(const nebu_Surface* pSurface, const char* filename) {
   png_set_write_fn(png_ptr, nullptr, user_write_data, user_flush_data);
   /* png_init_io(png_ptr, fp); */
 
-  png_set_IHDR(png_ptr, info_ptr, (png_uint_32)pSurface->w,
-               (png_uint_32)pSurface->h, bitdepth, png_format,
-               PNG_INTERLACE_NONE, PNG_COMPRESSION_TYPE_DEFAULT,
+  png_set_IHDR(png_ptr,
+               info_ptr,
+               (png_uint_32)pSurface->w,
+               (png_uint_32)pSurface->h,
+               bitdepth,
+               png_format,
+               PNG_INTERLACE_NONE,
+               PNG_COMPRESSION_TYPE_DEFAULT,
                PNG_FILTER_TYPE_DEFAULT);
   png_write_info(png_ptr, info_ptr);
 
@@ -157,7 +166,8 @@ int nebu_Surface_SavePNG(const nebu_Surface* pSurface, const char* filename) {
 }
 
 void nebu_Surface_Blit(const nebu_Surface* pSrcSurface,
-                       const nebu_Rect* pSrcRect, nebu_Surface* pDstSurface,
+                       const nebu_Rect* pSrcRect,
+                       nebu_Surface* pDstSurface,
                        const nebu_Rect* pDstRect) {
   nebu_Rect src, dst;
   int v, srcBpp, srcPitch, dstBpp, dstPitch;

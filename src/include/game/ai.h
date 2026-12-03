@@ -28,10 +28,14 @@ extern AI_Parameters ai_params;
 void ai_getDistances(int player, AI_Distances* distances);
 void ai_getClosestOpponent(int player, int* opponent, float* distance);
 void ai_getConfig(int player, int opponent, AI_Configuration* config);
-void ai_aggressive(int player, int opponent, int location,
+void ai_aggressive(int player,
+                   int opponent,
+                   int location,
                    const AI_Distances* distances,
                    const AI_Parameters* pAIParameters);
-void ai_evasive(int player, int opponent, int location,
+void ai_evasive(int player,
+                int opponent,
+                int location,
                 const AI_Distances* distances,
                 const AI_Parameters* pAIParameters);
 

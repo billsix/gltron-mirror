@@ -30,7 +30,10 @@ typedef struct {
 vec3 vec3_TriNormalDirection(vec3 v1, vec3 v2, vec3 v3);
 unsigned int uintFromVec3(vec3 v);
 
-vec2* segment2_Intersect(vec2* pOut, float* t1, float* t2, const segment2* s1,
+vec2* segment2_Intersect(vec2* pOut,
+                         float* t1,
+                         float* t2,
+                         const segment2* s1,
                          const segment2* s2);
 float segment2_Length(const segment2* s);
 

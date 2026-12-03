@@ -328,16 +328,22 @@ void doMovement(int dt) {
           crash = crashTestPlayers(i, &movement);
           if (crash) {
             printf("player %d crashed into other players \n", i);
-            printf("%f %f %f %f\n", movement.vStart.X, movement.vStart.Y,
-                   movement.vDirection.X, movement.vDirection.Y);
+            printf("%f %f %f %f\n",
+                   movement.vStart.X,
+                   movement.vStart.Y,
+                   movement.vDirection.X,
+                   movement.vDirection.Y);
           }  // crash debug output
         }  // collision detection against players
         if (!crash) {  // collision detection against walls
           crash = crashTestWalls(i, &movement);
           if (crash) {
             printf("player %d crashed into the walls\n", i);
-            printf("%f %f %f %f\n", movement.vStart.X, movement.vStart.Y,
-                   movement.vDirection.X, movement.vDirection.Y);
+            printf("%f %f %f %f\n",
+                   movement.vStart.X,
+                   movement.vStart.Y,
+                   movement.vDirection.X,
+                   movement.vDirection.Y);
           }  // crash debut output
         }  // collision detection against walls
       }  // movement

@@ -22,12 +22,16 @@ void _32bit_warning_Display(void) {
   // drawGuiBackground();
   // draw warning
   if (1) {
-    nebu_Font* ppFont[5] = {pInfoFont, pInfoFont, pInfoFont, pInfoFont,
+    nebu_Font* ppFont[5] = {pInfoFont,
+                            pInfoFont,
+                            pInfoFont,
+                            pInfoFont,
                             pInfoFont};
-    char text[5][100] = {
-        "Warning - 32bit color depth", "not available - Please set ",
-        "your desktop bitdepth to   ", "32bit (high color) to      ",
-        "prevent visual artefacts   "};
+    char text[5][100] = {"Warning - 32bit color depth",
+                         "not available - Please set ",
+                         "your desktop bitdepth to   ",
+                         "32bit (high color) to      ",
+                         "prevent visual artefacts   "};
     box2 box;
     int xoff = 20;
     int yoff = 20;

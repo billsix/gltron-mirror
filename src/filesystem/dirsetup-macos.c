@@ -26,8 +26,11 @@ static char* getStandardDirectory(UInt32 directoryType) {
   short len;
   Handle path;
 
-  if (noErr != FindFolder(kOnSystemDisk, directoryType, kDontCreateFolder,
-                          &volume_ref_number, &directory_id)) {
+  if (noErr != FindFolder(kOnSystemDisk,
+                          directoryType,
+                          kDontCreateFolder,
+                          &volume_ref_number,
+                          &directory_id)) {
     return NULL;
   }
 
@@ -35,7 +38,8 @@ static char* getStandardDirectory(UInt32 directoryType) {
       GetFullPath(volume_ref_number, directory_id, "\p", &len, &path)) {
     char* findDir = (char*)malloc(sizeof(*findDir) * len + 1);
     assert(findDir != NULL);
-    memcpy(findDir, *path,
+    memcpy(findDir,
+           *path,
            len - 1); /* we want to remove the terminating ':' (hence len-1)*/
     findDir[len - 1] = '\0';
     return findDir;

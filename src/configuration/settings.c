@@ -18,10 +18,12 @@
 void checkSettings(void) {
   /* sanity check: speed */
   if (getSettingf("speed") <= 0) {
-    fprintf(stderr, "[gltron] sanity check failed: speed = %.2ff\n",
+    fprintf(stderr,
+            "[gltron] sanity check failed: speed = %.2ff\n",
             getSettingf("speed"));
     setSettingf("speed", 6.0);
-    fprintf(stderr, "[gltron] reset speed: speed = %.2f\n",
+    fprintf(stderr,
+            "[gltron] reset speed: speed = %.2f\n",
             getSettingf("speed"));
   }
 #ifndef NEW_LEVEL
@@ -31,7 +33,8 @@ void checkSettings(void) {
             "grid_size = %d\n",
             getSettingi("grid_size"));
     setSettingi("grid_size", 240);
-    fprintf(stderr, "[gltron] reset grid_size: grid_size = %d\n",
+    fprintf(stderr,
+            "[gltron] reset grid_size: grid_size = %d\n",
             getSettingi("grid_size"));
   }
 #endif

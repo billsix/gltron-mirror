@@ -107,7 +107,8 @@ void initConfiguration(int argc, const char* argv[]) {
       printf(
           "[warning] old config file version %f found, app version is %f, "
           "overriding using defaults\n",
-          ini_version, app_version);
+          ini_version,
+          app_version);
       setSettingf("version", app_version);
     }
     // check if config is valid

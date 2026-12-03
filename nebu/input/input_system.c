@@ -261,7 +261,8 @@ void nebu_Intern_HandleInput(const SDL_Event* event) {
       SystemMouse(
           event->button.button,
           event->button.down ? SYSTEM_MOUSEPRESSED : SYSTEM_MOUSERELEASED,
-          (int)event->button.x, (int)event->button.y);
+          (int)event->button.x,
+          (int)event->button.y);
       break;
     case SDL_EVENT_MOUSE_MOTION:
       SystemMouseMotion((int)event->motion.x, (int)event->motion.y);

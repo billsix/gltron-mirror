@@ -6,8 +6,11 @@
 #include "base/nebu_math.h"
 #include "video/nebu_renderer_gl.h"
 
-void drawGlow(const Camera* pCam, const Player* pTarget, const PlayerVisual* pV,
-              const Visual* d, float dim) {
+void drawGlow(const Camera* pCam,
+              const Player* pTarget,
+              const PlayerVisual* pV,
+              const Visual* d,
+              float dim) {
   float mat[4 * 4];
   float alpha, dist;
   float x, y;
@@ -46,40 +49,54 @@ void drawGlow(const Camera* pCam, const Player* pTarget, const PlayerVisual* pV,
     // printf("dist: %.2f, alpha: %.2f\n", dist, alpha);
   }
   glBegin(GL_TRIANGLE_FAN);
-  glColor4f(pV->pColorDiffuse[0], pV->pColorDiffuse[1], pV->pColorDiffuse[2],
+  glColor4f(pV->pColorDiffuse[0],
+            pV->pColorDiffuse[1],
+            pV->pColorDiffuse[2],
             alpha);
 
   glVertex3f(0, TRAIL_HEIGHT / 2, 0);
   glColor4f(0, 0, 0, 0.0);
   glVertex3d(dim * cos(-0.2 * 3.1415 / 5.0),
-             TRAIL_HEIGHT / 2 + dim * sin(-0.2 * 3.1415 / 5.0), 0);
+             TRAIL_HEIGHT / 2 + dim * sin(-0.2 * 3.1415 / 5.0),
+             0);
   glVertex3d(dim * cos(1.0 * 3.1415 / 5.0),
-             TRAIL_HEIGHT / 2 + dim * sin(1.0 * 3.1415 / 5.0), 0);
+             TRAIL_HEIGHT / 2 + dim * sin(1.0 * 3.1415 / 5.0),
+             0);
   glVertex3d(dim * cos(2.0 * 3.1415 / 5.0),
-             TRAIL_HEIGHT / 2 + dim * sin(2.0 * 3.1415 / 5.0), 0);
+             TRAIL_HEIGHT / 2 + dim * sin(2.0 * 3.1415 / 5.0),
+             0);
   glVertex3d(dim * cos(3.0 * 3.1415 / 5.0),
-             TRAIL_HEIGHT / 2 + dim * sin(3.0 * 3.1415 / 5.0), 0);
+             TRAIL_HEIGHT / 2 + dim * sin(3.0 * 3.1415 / 5.0),
+             0);
   glVertex3d(dim * cos(4.0 * 3.1415 / 5.0),
-             TRAIL_HEIGHT / 2 + dim * sin(4.0 * 3.1415 / 5.0), 0);
+             TRAIL_HEIGHT / 2 + dim * sin(4.0 * 3.1415 / 5.0),
+             0);
   glVertex3d(dim * cos(5.2 * 3.1415 / 5.0),
-             TRAIL_HEIGHT / 2 + dim * sin(5.2 * 3.1415 / 5.0), 0);
+             TRAIL_HEIGHT / 2 + dim * sin(5.2 * 3.1415 / 5.0),
+             0);
   glEnd();
 
   glBegin(GL_TRIANGLES);
-  glColor4f(pV->pColorDiffuse[0], pV->pColorDiffuse[1], pV->pColorDiffuse[2],
+  glColor4f(pV->pColorDiffuse[0],
+            pV->pColorDiffuse[1],
+            pV->pColorDiffuse[2],
             alpha);
   glVertex3f(0, TRAIL_HEIGHT / 2, 0);
   glColor4f(0, 0, 0, 0.0);
   glVertex3f(0, -TRAIL_HEIGHT / 4, 0);
   glVertex3d(dim * cos(-0.2f * 3.1415 / 5.0),
-             TRAIL_HEIGHT / 2 + dim * sin(-0.2 * 3.1415 / 5.0), 0);
+             TRAIL_HEIGHT / 2 + dim * sin(-0.2 * 3.1415 / 5.0),
+             0);
 
-  glColor4f(pV->pColorDiffuse[0], pV->pColorDiffuse[1], pV->pColorDiffuse[2],
+  glColor4f(pV->pColorDiffuse[0],
+            pV->pColorDiffuse[1],
+            pV->pColorDiffuse[2],
             alpha);
   glVertex3f(0, TRAIL_HEIGHT / 2, 0);
   glColor4f(0, 0, 0, 0.0);
   glVertex3d(dim * cos(5.2 * 3.1415 / 5.0),
-             TRAIL_HEIGHT / 2 + dim * sin(5.2 * 3.1415 / 5.0), 0);
+             TRAIL_HEIGHT / 2 + dim * sin(5.2 * 3.1415 / 5.0),
+             0);
   glVertex3f(0, -TRAIL_HEIGHT / 4, 0);
   glEnd();
 
