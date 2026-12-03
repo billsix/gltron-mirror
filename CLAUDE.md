@@ -27,7 +27,9 @@ abstraction unless explicitly asked.**
   Makefile/Dockerfile contract 2026-10-17.) clangd reads `bld/compile_commands.json`
   (named by the committed `.clangd`); `make shell` configures `bld` for `/gltron` when
   it is missing, was configured elsewhere, or has no database. `clang-tidy` and
-  `clang-format` are configured (`.clang-tidy`, `.clang-format`).
+  `clang-format` are configured (`.clang-tidy`, `.clang-format`: Google style plus one
+  argument per line when a call does not fit). `third_party/` is never formatted
+  (`third_party/HandmadeMath/.clang-format` holds `DisableFormat: true`).
 - **Sanitizer gate** at image-build time: `make image` (`RUN_SANITIZERS=1`, the default;
   `RUN_SANITIZERS=0` skips) also compiles gltron under **UBSan-trap** and **ASan** and
   runs it headless (Xvfb + Mesa llvmpipe, in timedemo mode), failing the image on any UB
