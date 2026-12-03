@@ -24,9 +24,10 @@ abstraction unless explicitly asked.**
   holds only the Emacs binary (`entrypoint/03-install-emacs.sh`); `make shell` mounts
   the vendored `entrypoint/dotfiles/.emacs.d/`, and `init.el` byte-compiles its `elpa/`
   on Emacs's first start. (Renamed from `Makefile.docker` onto the fleet
-  Makefile/Dockerfile contract 2026-10-17.) CMake natively emits
-  `compile_commands.json`. `clang-tidy` and `clang-format` are configured
-  (`.clang-tidy`, `.clang-format`).
+  Makefile/Dockerfile contract 2026-10-17.) clangd reads `bld/compile_commands.json`
+  (named by the committed `.clangd`); `make shell` configures `bld` for `/gltron` when
+  it is missing, was configured elsewhere, or has no database. `clang-tidy` and
+  `clang-format` are configured (`.clang-tidy`, `.clang-format`).
 - **Sanitizer gate** at image-build time: `make image` (`RUN_SANITIZERS=1`, the default;
   `RUN_SANITIZERS=0` skips) also compiles gltron under **UBSan-trap** and **ASan** and
   runs it headless (Xvfb + Mesa llvmpipe, in timedemo mode), failing the image on any UB

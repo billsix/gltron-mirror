@@ -12,3 +12,5 @@
 *.elc
 *.eln
 eln-cache/
+# clangd's background index
+.cache/

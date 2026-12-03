@@ -1,0 +1,5 @@
+# clangd: the compile database is in the cmake build directory,
+# not the repo root. entrypoint/shell.sh configures bld for the
+# container's /gltron.
+CompileFlags:
+  CompilationDatabase: bld
