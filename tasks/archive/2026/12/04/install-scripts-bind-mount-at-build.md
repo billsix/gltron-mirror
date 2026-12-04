@@ -17,8 +17,10 @@ where its forms fit, by hand otherwise, then read line by line.
 
 - **Converted:** `entrypoint/01-install-base.sh`, `entrypoint/02-install-graphics.sh`
   and `entrypoint/03-install-emacs.sh`, mounted into the package-install `RUN`.
-- **Kept:** the `.dockerignore` re-includes of those scripts. A bind mount reads its
-  source from the build context, so the context must still carry them.
+- **Kept:** the `.dockerignore` re-includes of those scripts. Under podman a mount works
+  even when `.dockerignore` filters its source (the reference doc's measurements), but
+  those cover podman only; whether Docker's mount sees a filtered file was not tested,
+  so the re-includes stay.
 
 ## Check
 
