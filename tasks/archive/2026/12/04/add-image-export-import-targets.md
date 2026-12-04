@@ -1,13 +1,9 @@
 # Add image-export / image-import Makefile targets (Dockerfile/Makefile contract)
 
-**Status:** proposed — needs go-ahead. Created 2026-08-16 (William Emerison Six
-<billsix@gmail.com>).
+Created 2026-08-16 (William Emerison Six <billsix@gmail.com>). **Done:** 2026-12-04,
+closed in the overnight batch, branch `overnight-2026-12-04`.
 
-**Priority:** 5
-
-**Difficulty:** 2
-
-## Goal
+## What it was
 
 gltron's container Makefile (**`Makefile.docker`**) is missing the standard
 **`image-export` / `image-import`** target pair from my container-per-project Makefile
@@ -40,3 +36,15 @@ spimulator, hanoi, texExpToPng, modelviewprojection).
 - gltron's `image-export` roundtrip should then be smoke-tested
   (`make -f Makefile.docker image-export`, `rmi`, `image-import`) — optionally with the
   offline export test (per "Self-contained images + live source › Verifying it").
+
+## What was done
+
+- The work was already in the tree when the batch picked this task up: commit `0662016`
+  ("makefile and dockerfile contract", 2026-10-17) folded `Makefile.docker` into
+  `Makefile` with `image-export` and `image-import` in it, and `.gitignore` holds
+  `/gltron-*.tar`. Nothing in the build files changed.
+- Round trip, nested, 2026-12-04: `make image-export` wrote a 2.8 GB tar that
+  `git status` did not list, and `make image-import FILE=<that tar>` loaded image ID
+  `3e210fce05a7` into the sandbox's store, the same ID as the host-built copy. That copy
+  is read-only in the sandbox, so it could not be removed first. The tar was deleted
+  afterwards.
