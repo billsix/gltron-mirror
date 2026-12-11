@@ -65,9 +65,11 @@ Active work lives under `tasks/` and completed work is moved to
 
 **Reference docs:** `tasks/reference/camera-and-observer-pipeline.md` (added 2026-08-27)
 — the per-frame camera dispatch + the post-round observer/recognizer switch; read it
-before the camera code (it grounds `post-round-camera-bug.md`). Note: the
-`modernization-survey` was reconciled + archived 2026-08-27 (its deletions were already
-executed).
+before the camera code (it grounds `post-round-camera-bug.md`).
+`tasks/reference/window-size-and-display.md` (added 2026-12-11) — the resizable window,
+fullscreen keys, the one resize path, and how the 3D views, split screen, HUD and menu
+backdrop follow the viewport. Note: the `modernization-survey` was reconciled + archived
+2026-08-27 (its deletions were already executed).
 
 Active:
 
@@ -81,10 +83,6 @@ Active:
   memory) + 37 locals the `63ceb1ee` sweep missed; parameters stay out.
 - [OpenGL fixed-function → 3.3 core profile port](tasks/opengl-core-profile-port.md) —
   **not started**, surface at session start and ask Bill before beginning.
-- [Display follows the window size; runtime fullscreen](tasks/display-modes-aspect-ratio.md)
-  — resizable HiDPI window, resize events drive viewport/split-screen/HUD, borderless
-  fullscreen on F11 / Alt+Enter / the desktop's own control, the resolution setting
-  removed.
 - [SDL2 → SDL3 port](tasks/sdl3-port.md) — **shipped 2026-05-08** on Linux; macOS not
   retested (work remains).
 - [Post-round camera bug](tasks/post-round-camera-bug.md) — **fix applied (staged),
@@ -126,6 +124,9 @@ alternatives, deletions) live in the archived task docs:
   2: `crashTestPlayers` always-0 → gameplay fix, Option A) —
   `tasks/archive/2026/10/17/latent-bugs-from-c-sweep.md` (one maintainer visual check
   pending: a round looks right)
+- Display follows the window size; runtime fullscreen (resolution setting removed,
+  anchored HUD) — `tasks/archive/2026/12/11/display-modes-aspect-ratio.md` (one
+  maintainer real-display check pending: resize, F11, the desktop's fullscreen)
 
 When starting a new task, add a one-line entry under "Active" here pointing at a
 `tasks/<slug>.md` file, and keep the task file updated with status, approach, and open
