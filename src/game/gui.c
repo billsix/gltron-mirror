@@ -164,11 +164,12 @@ void keyboardGui(int keyState, int key, int x, int y) {
     case SYSTEM_JOY_LEFT + SYSTEM_JOY_OFFSET:
       scripting_Run("MenuFunctions.Left()");
       break;
-    case SYSTEM_KEY_F11:
-      doBmpScreenShot(gScreen);
-      break;
     case SYSTEM_KEY_F12:
-      doPngScreenShot(gScreen);
+      /* F11 toggles fullscreen (nebu_System_MainLoop) */
+      if (nebu_Input_IsShiftDown())
+        doBmpScreenShot(gScreen);
+      else
+        doPngScreenShot(gScreen);
       break;
     default:
       // printf("got key %d\n", key);

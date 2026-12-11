@@ -414,98 +414,39 @@ MainGameMenu = {
    },
 
    -- Screen
-	Resolution = {
-		type = MenuC.type.list, caption = "Resolution",
-		init = function(menu)
-			io.write("[resolution] running init\n")
-			-- check if matching resolution is found
-			tmp.resolution = 0
-			local i
-			local n = #Menu[menu].widths
-			for i = 1,n do
-				if (settings.width == Menu[menu].widths[i]) and (settings.height == Menu[menu].heights[i]) then
-					tmp.resolution = i
-				end
-			end
-			if(tmp.resolution == 0) then
-				Menu[menu].widths[n] = settings.width
-				Menu[menu].heights[n] = settings.height
-				-- Menu[menu].labels[n] = string.format(Menu[menu].labels[n], settings.width, settings.height)
-				tmp.resolution = n
-			end
-			io.write(string.format("[resolution] resolution: %d\n", tmp.resolution))
-		end,	
-			
-		labels = {
-			"320 x 240", "512 x 384", "640 x 400",
-			"640 x 480", "800 x 600", "1024 x 768",
-			"1280 x 800",
-			"1280 x 960", "1280 x 1024", "1400 x 1050",
-			"1600 x 1024", "1600 x 1200", "1680 x 1050",
-			"1920 x 1200", -- "custom" -- "custom(%d, %d)"
-			},
-		values = {
-			1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14
-		},
-		widths = {
-			320, 512, 640, 640, 800, 1024,
-			1280,
-			1280, 1280, 1400, 1600, 1600, 1680,
-			1920, 0
-		},
-		heights = {
-			240, 384, 400, 480, 600, 768,
-			800,
-			960, 1024, 1050, 1024, 1200, 1050,
-			1200, 0
-		},
-		read = function() return tmp.resolution; end,
-		store = function(value) tmp.resolution = value; end
-	},	
-
 	Apply = {
 		type = MenuC.type.action, caption = "Apply Changes",
 		action = function()
-			local restart = 0
 			local reload_art = 0
 			local reload_level = 0
-			
-			if settings.windowMode ~= tmp.windowMode then restart = 1; end
-			if settings.width ~= Menu.Resolution.widths[tmp.resolution] then restart = 1; end
-			if settings.height ~= Menu.Resolution.heights[tmp.resolution] then restart = 1; end
-			settings.width = Menu.Resolution.widths[tmp.resolution]
-			settings.height = Menu.Resolution.heights[tmp.resolution]
-			settings.windowMode = tmp.windowMode
-			
+
 			if settings.current_level ~= tmp.current_level then reload_level = 1; end
 			settings.current_level = tmp.current_level
 			
 			if settings.current_artpack ~= tmp.current_artpack then reload_art = 1; end
 			settings.current_artpack = tmp.current_artpack
 			
-			if restart == 1 then
-				c_video_restart()
-			else 
-				if reload_art == 1 then
-					c_setArtPath()
-					c_reloadArtpack()
-				end
-				if reload_level == 1 then
-					c_reloadLevel()
-				end
+			if reload_art == 1 then
+				c_setArtPath()
+				c_reloadArtpack()
+			end
+			if reload_level == 1 then
+				c_reloadLevel()
 			end
 		end
 	},
 		
+	-- settings.windowMode is 0 for fullscreen, 1 for a window. The change is
+	-- made at once; F11, Alt+Enter and the desktop's own control do the same.
 	WindowMode = {
-		type = MenuC.type.list, caption = "Windowed",
-		init = function()
-			tmp.windowMode = settings.windowMode
-		end,
+		type = MenuC.type.list, caption = "Fullscreen",
 		labels = { "off", "on" },
-		values = { 0, 1 },
-		read = function() return tmp.windowMode; end,
-		store = function(value) tmp.windowMode = value; end
+		values = { 1, 0 },
+		read = function() return settings.windowMode; end,
+		store = function(value)
+			settings.windowMode = value
+			c_setFullscreen(value == 0)
+		end
 	},
 
 	 TimeDemo = {
@@ -614,7 +555,7 @@ MainGameMenu.VideoMenu.items = {
    	 "HudMenu",
 	 "DetailsMenu",
 	 "Level", "Artpack", 
-	 "Resolution", "WindowMode", "Apply",
+	 "WindowMode", "Apply",
 	 --, "TimeDemo" 
 }
 

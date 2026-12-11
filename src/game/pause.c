@@ -63,11 +63,12 @@ void keyboardPause(int state, int key, int x, int y) {
       nextCameraType();
       break;
 
-    case SYSTEM_KEY_F11:
-      doBmpScreenShot(gScreen);
-      break;
     case SYSTEM_KEY_F12:
-      doPngScreenShot(gScreen);
+      /* F11 toggles fullscreen (nebu_System_MainLoop) */
+      if (nebu_Input_IsShiftDown())
+        doBmpScreenShot(gScreen);
+      else
+        doPngScreenShot(gScreen);
       break;
 
     case SYSTEM_KEY_UP:

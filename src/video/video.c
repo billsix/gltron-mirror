@@ -68,12 +68,34 @@ SKIP:
   return win_id;
 }
 
+/* Called by nebu with the window's size in pixels whenever it changes. The
+   screen's viewport is the whole window, and the split-screen views are laid
+   out over it again. The fullscreen setting follows the window, whichever
+   way it changed (the menu, a key, or the desktop), and a windowed size is
+   remembered for the next start. */
 void reshape(int x, int y) {
-  if (x < getSettingi("height") || x < getSettingi("width")) initGameScreen();
-  if (x > getSettingi("width")) gScreen->vp_x = (x - getSettingi("width")) / 2;
-  if (y > getSettingi("height"))
-    gScreen->vp_y = (y - getSettingi("height")) / 2;
+  int fullscreen = nebu_Video_IsFullscreen();
+
+  gScreen->w = x;
+  gScreen->h = y;
+  gScreen->vp_x = 0;
+  gScreen->vp_y = 0;
+  gScreen->vp_w = x;
+  gScreen->vp_h = y;
   changeDisplay(-1);
+
+  setSettingi("windowMode", fullscreen ? 0 : 1);
+  if (!fullscreen) {
+    int window_w, window_h;
+    nebu_Video_GetDimension(&window_w, &window_h);
+    setSettingi("width", window_w);
+    setSettingi("height", window_h);
+  }
+  if (fullscreen || getSettingi("mouse_warp") == 1) {
+    nebu_Input_Grab();
+  } else {
+    nebu_Input_Ungrab();
+  }
 }
 
 void shutdownDisplay() {
@@ -96,6 +118,8 @@ void setupDisplay() {
   loadArt();
 
   SystemReshapeFunc(reshape);
+  /* the window's real size in pixels; no resize event reports it */
+  nebu_Video_Reshape();
 }
 
 static void loadModels(void) {
@@ -165,17 +189,6 @@ void initVideoData(void) {
     gpTokenHUD[i] = 0;
   }
   changeDisplay(-1);
-}
-
-void initGameScreen(void) {
-  Visual* d;
-  d = gScreen;
-  d->w = getSettingi("width");
-  d->h = getSettingi("height");
-  d->vp_x = 0;
-  d->vp_y = 0;
-  d->vp_w = d->w;
-  d->vp_h = d->h;
 }
 
 void video_LoadLevel(void) {

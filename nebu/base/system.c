@@ -55,15 +55,50 @@ void nebu_Time_FrameDelay(unsigned int delay) {
   // nebu_Time_SetCurrentFrameTime( nebu_Time_GetElapsed() );
 }
 
+/* The keys that toggle fullscreen in other programs: F11, Alt+Enter (Linux
+   and Windows), and Cmd+Ctrl+F (macOS). */
+static int isFullscreenKey(const SDL_KeyboardEvent* key) {
+  if (key->key == SDLK_F11) return 1;
+  if ((key->key == SDLK_RETURN || key->key == SDLK_KP_ENTER) &&
+      (key->mod & SDL_KMOD_ALT))
+    return 1;
+  if (key->key == SDLK_F && (key->mod & SDL_KMOD_GUI) &&
+      (key->mod & SDL_KMOD_CTRL))
+    return 1;
+  return 0;
+}
+
 int nebu_System_MainLoop() {
   SDL_Event event;
+  /* The key that toggled fullscreen: its release is not passed on either,
+     so the game never sees half of the key press. */
+  SDL_Keycode swallowed_key = SDLK_UNKNOWN;
 
   return_code = -1;
   while (return_code == -1) {
     while (SDL_PollEvent(&event)) {
       switch (event.type) {
+        case SDL_EVENT_WINDOW_PIXEL_SIZE_CHANGED:
+        case SDL_EVENT_WINDOW_ENTER_FULLSCREEN:
+        case SDL_EVENT_WINDOW_LEAVE_FULLSCREEN:
+          nebu_Video_Reshape();
+          redisplay = 1;
+          break;
         case SDL_EVENT_KEY_DOWN:
+          if (isFullscreenKey(&event.key)) {
+            if (!event.key.repeat) nebu_Video_ToggleFullscreen();
+            swallowed_key = event.key.key;
+            break;
+          }
+          nebu_Intern_HandleInput(&event);
+          break;
         case SDL_EVENT_KEY_UP:
+          if (event.key.key == swallowed_key) {
+            swallowed_key = SDLK_UNKNOWN;
+            break;
+          }
+          nebu_Intern_HandleInput(&event);
+          break;
         case SDL_EVENT_JOYSTICK_AXIS_MOTION:
         case SDL_EVENT_JOYSTICK_BUTTON_DOWN:
         case SDL_EVENT_JOYSTICK_BUTTON_UP:
