@@ -462,10 +462,23 @@ void drawCam(int player) {
 
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
-  doPerspective(gSettingsCache.fov,
-                (float)d->vp_w / (float)d->vp_h,
-                gSettingsCache.znear,
-                box2_Diameter(&game2->level->boundingBox) * 6.5f);
+  {
+    /* fov is the vertical field of view of a 4:3 view, so a wider view sees
+       more to the sides. A narrower view keeps the 4:3 view's horizontal
+       field of view and sees more above and below instead: its vertical
+       field of view grows until tan(fov_y/2) * ratio = tan(fov/2) * 4/3. */
+    const float ratio = (float)d->vp_w / (float)d->vp_h;
+    float fov_y = gSettingsCache.fov;
+    if (ratio < 4.0f / 3.0f) {
+      fov_y = atanf(tanf(gSettingsCache.fov * PI / 360.0f) * (4.0f / 3.0f) /
+                    ratio) *
+              360.0f / PI;
+    }
+    doPerspective(fov_y,
+                  ratio,
+                  gSettingsCache.znear,
+                  box2_Diameter(&game2->level->boundingBox) * 6.5f);
+  }
 
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
