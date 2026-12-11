@@ -81,6 +81,10 @@ Active:
   memory) + 37 locals the `63ceb1ee` sweep missed; parameters stay out.
 - [OpenGL fixed-function → 3.3 core profile port](tasks/opengl-core-profile-port.md) —
   **not started**, surface at session start and ask Bill before beginning.
+- [Display follows the window size; runtime fullscreen](tasks/display-modes-aspect-ratio.md)
+  — resizable HiDPI window, resize events drive viewport/split-screen/HUD, borderless
+  fullscreen on F11 / Alt+Enter / the desktop's own control, the resolution setting
+  removed.
 - [SDL2 → SDL3 port](tasks/sdl3-port.md) — **shipped 2026-05-08** on Linux; macOS not
   retested (work remains).
 - [Post-round camera bug](tasks/post-round-camera-bug.md) — **fix applied (staged),
