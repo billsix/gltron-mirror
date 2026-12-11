@@ -1,6 +1,6 @@
 # Display: follow the window's size, and toggle fullscreen like a modern game
 
-**Status:** proposed — needs go-ahead (six open questions)
+**Status:** in progress (decisions recorded 2026-12-11)
 
 **Priority:** 5
 
@@ -112,34 +112,27 @@ needs a new abstraction.
 1. Window flags, the pixel-size viewport, and `SystemReshapeFunc` storing its callback
    (suggestions 1 and 2). Prove it under Xvfb by resizing the window with `xdotool` and
    comparing screenshots against the expected viewport.
-2. Fullscreen toggle, keys and window-manager events (suggestions 3 and 4), with the
-   screenshot key moved per open question 1.
+2. Fullscreen toggle, keys and window-manager events (suggestions 3 and 4), with the BMP
+   screenshot moved to Shift+F12 (decision 1).
 3. Remove resolution from settings, menu and flags (suggestion 5); load an old
    `~/.gltronrc` that still sets them.
 4. HUD scaling and anchoring (suggestion 6), checked at 4:3, 16:9, 21:9, 32:9 and a
    portrait window, single and split screen.
-5. Tall-window field of view (suggestion 7), if open question 4 says yes.
+5. Tall-window field of view (suggestion 7), below 4:3 (decision 4).
 6. The gates: `make image` (warnings as errors, the sanitizer gate's headless timedemo),
    `make format`. Then a maintainer check on a real display: drag-resize, F11,
    Alt+Enter, and the desktop's own fullscreen control.
 
-## Open questions
+## Decisions
 
-1. **F11 takes a BMP screenshot today.** To free it for fullscreen: (a) move the BMP
-   screenshot to Shift+F12, or (b) drop the BMP screenshot and keep only the PNG one on
-   F12? Recommended: (a).
-2. **Fullscreen kind:** borderless fullscreen on the desktop's own mode only, with no
-   exclusive mode switch? Recommended: yes. A mode switch is the part of the old model
-   that forces the restart, and compositors scale borderless fullscreen with no visible
-   cost.
-3. **Starting size:** (a) remember the last window size and fullscreen state in
-   `~/.gltronrc`, or (b) always open at a fixed fraction of the desktop, such as 75%?
-   Recommended: (a), with (b) for the first run.
-4. **Tall windows:** hold the horizontal field of view below some aspect ratio
-   (suggestion 7)? Recommended: yes, below 4:3.
-5. **HUD:** (a) one height-scaled, corner-anchored layout replacing the four per-aspect
-   tables, or (b) keep the tables and only change the scale from width to height?
-   Recommended: (a). The tables are another fixed-resolution leftover, and (b) still
-   misplaces elements between the four listed ratios.
-6. **Vsync and anti-aliasing (suggestion 8):** include them in this task? Recommended:
-   no; a separate task, so this one stays about the window size.
+William Emerison Six <billsix@gmail.com>, 2026-12-11: "go with your recommendations".
+
+1. **F11 becomes fullscreen; the BMP screenshot moves to Shift+F12.** The PNG screenshot
+   stays on F12.
+2. **Borderless fullscreen on the desktop's own mode only**; no exclusive mode switch.
+3. **Starting size:** the last window size and fullscreen state are remembered in
+   `~/.gltronrc`; the first run opens at 75% of the desktop.
+4. **Tall windows hold the horizontal field of view** below a 4:3 aspect ratio.
+5. **The HUD gets one height-scaled, corner-anchored layout**, replacing the four
+   per-aspect tables in `scripts/hud-config.lua`.
+6. **Vsync and anti-aliasing stay out** of this task (a separate task if wanted).
