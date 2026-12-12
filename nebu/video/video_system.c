@@ -97,17 +97,43 @@ void SystemSetGamma(float red, float green, float blue) {
   (void)blue;
 }
 
+/* A window size of 0 x 0 (no size remembered yet) opens the window at three
+   quarters of the primary display's usable area. */
+static void chooseFirstWindowSize(void) {
+  SDL_Rect usable;
+  if (width > 0 && height > 0) return;
+  if (!SDL_GetDisplayUsableBounds(SDL_GetPrimaryDisplay(), &usable)) {
+    fprintf(stderr,
+            "[system] no display bounds (%s), using 1024x768\n",
+            SDL_GetError());
+    width = 1024;
+    height = 768;
+    return;
+  }
+  width = usable.w * 3 / 4;
+  height = usable.h * 3 / 4;
+}
+
 void createWindow(void) {
-  /* SDL3: SDL_CreateWindow takes (title, w, h, flags) — no x/y. */
-  SDL_WindowFlags window_flags = SDL_WINDOW_OPENGL;
+  /* SDL3: SDL_CreateWindow takes (title, w, h, flags) — no x/y. The window
+     is resizable, and on a HiDPI display it gets a framebuffer with the
+     display's full pixel density: its size in pixels can be larger than its
+     size in screen units, so the GL viewport is set from
+     nebu_Video_GetPixelDimension. SDL_WINDOW_FULLSCREEN with no fullscreen
+     mode set is borderless fullscreen at the desktop's own resolution; no
+     video mode changes. */
+  SDL_WindowFlags window_flags =
+      SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE | SDL_WINDOW_HIGH_PIXEL_DENSITY;
   if (flags & SYSTEM_FULLSCREEN) window_flags |= SDL_WINDOW_FULLSCREEN;
 
+  chooseFirstWindowSize();
   gWindow = SDL_CreateWindow("GLTron", width, height, window_flags);
 
   if (gWindow == nullptr) {
     fprintf(stderr, "[system] Couldn't create window: %s\n", SDL_GetError());
     exit(1);
   }
+  SDL_GetWindowSize(gWindow, &width, &height);
 
   gContext = SDL_GL_CreateContext(gWindow);
   if (gContext == nullptr) {
@@ -129,7 +155,6 @@ void nebu_Video_GetDisplayDepth(int* r, int* g, int* b, int* a) {
 
 int nebu_Video_Create(const char* name) {
   assert(window_id == 0);
-  assert(width != 0 && height != 0);
 
   createWindow();
   glewInit();
@@ -176,8 +201,43 @@ void nebu_Video_Destroy(int id) {
   window_id = 0;
 }
 
+static void (*reshape_callback)(int w, int h) = nullptr;
+
+/* reshape is called with the window's size in pixels whenever it changes
+   (a resize, entering or leaving fullscreen, a move to a display with a
+   different pixel density). */
 void SystemReshapeFunc(void (*reshape)(int w, int h)) {
-  fprintf(stderr, "reshape feature not supported\n");
+  reshape_callback = reshape;
+}
+
+void nebu_Video_GetPixelDimension(int* w, int* h) {
+  *w = 0;
+  *h = 0;
+  if (gWindow) SDL_GetWindowSizeInPixels(gWindow, w, h);
+}
+
+void nebu_Video_Reshape(void) {
+  int pixel_w, pixel_h;
+  if (gWindow == nullptr) return;
+  SDL_GetWindowSize(gWindow, &width, &height);
+  nebu_Video_GetPixelDimension(&pixel_w, &pixel_h);
+  if (reshape_callback && pixel_w > 0 && pixel_h > 0)
+    reshape_callback(pixel_w, pixel_h);
+}
+
+int nebu_Video_IsFullscreen(void) {
+  if (gWindow == nullptr) return 0;
+  return (SDL_GetWindowFlags(gWindow) & SDL_WINDOW_FULLSCREEN) != 0;
+}
+
+void nebu_Video_SetFullscreen(int fullscreen) {
+  if (gWindow == nullptr) return;
+  if (!SDL_SetWindowFullscreen(gWindow, fullscreen != 0))
+    fprintf(stderr, "[system] can't change fullscreen: %s\n", SDL_GetError());
+}
+
+void nebu_Video_ToggleFullscreen(void) {
+  nebu_Video_SetFullscreen(!nebu_Video_IsFullscreen());
 }
 
 void nebu_Video_WarpPointer(int x, int y) {

@@ -32,7 +32,21 @@ void drawGuiBackground(void) {
   // rasonly(gScreen);
   glMatrixMode(GL_PROJECTION);
   glLoadIdentity();
-  glOrtho(0, pBackground->w, 0, pBackground->h, 0, 1);
+  {
+    /* The whole picture is shown at its own aspect ratio, centered, with
+       empty bars at the sides of a wider screen or above and below a
+       taller one: the projection grows in the one direction. */
+    const double w = pBackground->w;
+    const double h = pBackground->h;
+    const double screen = (double)gScreen->vp_w / (double)gScreen->vp_h;
+    if (screen > w / h) {
+      const double margin = (h * screen - w) / 2;
+      glOrtho(-margin, w + margin, 0, h, 0, 1);
+    } else {
+      const double margin = (w / screen - h) / 2;
+      glOrtho(0, w, -margin, h + margin, 0, 1);
+    }
+  }
   glMatrixMode(GL_MODELVIEW);
   glLoadIdentity();
   glDisable(GL_DEPTH_TEST);
@@ -164,11 +178,12 @@ void keyboardGui(int keyState, int key, int x, int y) {
     case SYSTEM_JOY_LEFT + SYSTEM_JOY_OFFSET:
       scripting_Run("MenuFunctions.Left()");
       break;
-    case SYSTEM_KEY_F11:
-      doBmpScreenShot(gScreen);
-      break;
     case SYSTEM_KEY_F12:
-      doPngScreenShot(gScreen);
+      /* F11 toggles fullscreen (nebu_System_MainLoop) */
+      if (nebu_Input_IsShiftDown())
+        doBmpScreenShot(gScreen);
+      else
+        doPngScreenShot(gScreen);
       break;
     default:
       // printf("got key %d\n", key);

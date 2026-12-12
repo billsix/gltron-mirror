@@ -76,6 +76,16 @@ void drawHUD(const Player* p, const PlayerVisual* pV) {
   char pause_message[128];
   float pause_color[3];
 
+  /* The HUD is laid out for a 1024 x 768 screen. It is scaled by whichever
+     of the viewport's width and height is relatively smaller, so it keeps
+     its proportions and always fits; the HUD script receives the viewport
+     in those scaled units (1024 wide or 768 high, the other dimension
+     larger) and anchors each element to an edge. */
+  const float hud_scale =
+      fminf(pV->display.vp_w / 1024.0f, pV->display.vp_h / 768.0f);
+  const float hud_w = pV->display.vp_w / hud_scale;
+  const float hud_h = pV->display.vp_h / hud_scale;
+
   getPauseString(pause_message, sizeof pause_message, pause_color);
 
   glDisable(GL_DEPTH_TEST);
@@ -85,8 +95,8 @@ void drawHUD(const Player* p, const PlayerVisual* pV) {
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
   /*
           drawHud: parameters
-          - Viewport Width
-          - Viewport Height
+          - HUD width (the viewport width, scaled)
+          - HUD height (the viewport height, scaled)
           - Score (or -1 if disabled)
           - AI status ("computer player" or "")
           - Speed digital (absolute value)
@@ -100,9 +110,9 @@ void drawHUD(const Player* p, const PlayerVisual* pV) {
   snprintf(
       temp,
       sizeof temp,
-      "drawHUD(%d, %d, %d, \"%s\", %f, %f, %f, %f, %d, \"%s\", %f, %f, %f)",
-      pV->display.vp_w,
-      pV->display.vp_h,
+      "drawHUD(%f, %f, %d, \"%s\", %f, %f, %f, %f, %d, \"%s\", %f, %f, %f)",
+      (double)hud_w,
+      (double)hud_h,
       gSettingsCache.show_scores ? p->data->score : -1,
       gSettingsCache.show_ai_status ? (p->ai->active ? "AI_COMPUTER" : "") : "",
       p->data->speed,
@@ -115,7 +125,7 @@ void drawHUD(const Player* p, const PlayerVisual* pV) {
       pause_color[1],
       pause_color[2]);
 
-  glScalef(pV->display.vp_w / 1024.0f, pV->display.vp_w / 1024.0f, 1.0f);
+  glScalef(hud_scale, hud_scale, 1.0f);
   // fprintf(stderr, "%s\n", temp);
   scripting_Run(temp);
 

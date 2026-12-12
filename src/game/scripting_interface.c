@@ -14,6 +14,7 @@
 #include "filesystem/path.h"
 #include "filesystem/nebu_filesystem.h"
 #include "input/nebu_input_system.h"
+#include "video/nebu_video_system.h"
 
 #include "audio/audio.h"
 
@@ -68,13 +69,10 @@ int c_resetCamera(lua_State* L) {
   return 0;
 }
 
-int c_video_restart(lua_State* L) {
-  game_Callbacks_ExitCurrent();
-  initGameScreen();
-  shutdownDisplay();
-  setupDisplay();
-  changeDisplay(-1);
-  game_Callbacks_InitCurrent();
+/* c_setFullscreen(on): the window goes fullscreen or back to a window at
+   once; the reshape callback then updates the windowMode setting. */
+int c_setFullscreen(lua_State* L) {
+  nebu_Video_SetFullscreen(lua_toboolean(L, 1));
   return 0;
 }
 
@@ -249,7 +247,7 @@ void init_c_interface(void) {
   scripting_Register("c_resetGame", c_resetGame);
   scripting_Register("c_resetScores", c_resetScores);
   scripting_Register("c_resetCamera", c_resetCamera);
-  scripting_Register("c_video_restart", c_video_restart);
+  scripting_Register("c_setFullscreen", c_setFullscreen);
   scripting_Register("c_update_settings_cache", c_update_settings_cache);
   scripting_Register("c_update_audio_volume", c_update_audio_volume);
   scripting_Register("c_startGame", c_startGame);

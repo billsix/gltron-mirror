@@ -108,6 +108,10 @@ int nebu_Input_GetKeyState(int key) {
     return keyState[key];
 }
 
+int nebu_Input_IsShiftDown(void) {
+  return (SDL_GetModState() & SDL_KMOD_SHIFT) != 0;
+}
+
 void nebu_Input_Mouse_GetDelta(int* x, int* y) {
   int wx, wy;
 

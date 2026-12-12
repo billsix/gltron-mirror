@@ -85,6 +85,7 @@ void nebu_Input_UnhidePointer(void);
 void nebu_Input_Ungrab(void);
 
 int nebu_Input_GetKeyState(int key);
+int nebu_Input_IsShiftDown(void);
 
 const char* nebu_Input_GetKeyname(int key);
 

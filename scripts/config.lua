@@ -80,10 +80,11 @@ settings.show_ai_status = 1
 settings.show_scores = 1
 settings.show_2d = 1
 
--- screen options
-settings.width = 800
-settings.height = 600
-settings.resolution = 5 -- 800x600
+-- screen options: the last size of the window, in screen units (0 x 0
+-- opens it at three quarters of the desktop), and whether it is a window (1)
+-- or fullscreen (0); both follow the window as it changes
+settings.width = 0
+settings.height = 0
 settings.windowMode = 1
 
 -- other settings (not available via menu)

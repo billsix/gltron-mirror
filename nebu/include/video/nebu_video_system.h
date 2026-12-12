@@ -20,9 +20,17 @@ void nebu_Video_Init(void);  // test ok
 void nebu_Video_SetWindowMode(int x, int y, int w, int h);  // test ok
 void nebu_Video_SetDisplayMode(int flags);                  // test ok
 void nebu_Video_GetDisplayDepth(int* r, int* g, int* b, int* a);
-int nebu_Video_Create(const char* name);  // test ok
-void nebu_Video_Destroy(int id);          // test ok
-void nebu_Video_GetDimension(int* x, int* y);
+int nebu_Video_Create(const char* name);       // test ok
+void nebu_Video_Destroy(int id);               // test ok
+void nebu_Video_GetDimension(int* x, int* y);  // screen units
+void nebu_Video_GetPixelDimension(int* w, int* h);
+
+// Window events: the size changed, or fullscreen was entered or left. Calls
+// the SystemReshapeFunc callback with the size in pixels.
+void nebu_Video_Reshape(void);
+int nebu_Video_IsFullscreen(void);
+void nebu_Video_SetFullscreen(int fullscreen);
+void nebu_Video_ToggleFullscreen(void);
 
 void nebu_Video_WarpPointer(int x, int y);
 void nebu_Video_CheckErrors(const char* where);

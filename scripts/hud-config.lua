@@ -12,89 +12,30 @@ end
 
 -- Configuration of the HUD Layout
 -- HUD Elements themselves can't be scaled in width/height (yet)
--- Numbers are Pixel sizes, assuming a screensize of 1024x768
--- (the optimal resolution, where HUD elements are rendered unscaled)
-
--- There are configs for different aspect ratios, e.g. 4:3 (aspect == 1.33, for example 800x600)
--- or 2.6:1 (e.g. two-player splitscreen with a 4:3 screen size
+-- Numbers are pixel sizes on a 1024x768 screen, where HUD elements are
+-- rendered unscaled. On any other screen the HUD is scaled so that it fits
+-- (by the screen's height on a wide screen, by its width on a tall one), and
+-- the extra width or height goes between the elements: each element is
+-- anchored to the edge of the screen it sits on, given by
+--   ax = "left", "center" or "right", and ay = "bottom", "middle" or "top".
+-- x and y are the element's position on the 1024x768 screen; elements
+-- nested inside one (Speed_Text, Map, Score, Console_Text, FPS_Text) are
+-- relative to it and carry no anchor.
 
 HUDConfig = {
-	{
-		aspect = 1.333, -- aspect ratio
-		Speed = { x = 776, y = 0 }, -- the speed dial graphic starts here
-		Speed_Text = { x = 150, y = 60, w = 44, h = 28 }, -- that's where the digital speed number gets written to
-		Buster = { x = 776, y = 41 }, -- the wall_buster status
-		MapFrame = { x = 10, y = 10 }, -- the 2D map frame
-		Map = { x = 14.5, y = 14, w = 187, h = 187 }, -- the 2D map itself, relative to the frame
-		ScoreFrame = { x = 220, y = 10 }, -- the frame for the score
-		Score = { x = 10, y = 4, w = 30, h = 24 }, -- the player's score number
-		AI_Status = { x = 400, y = 728, w = 228, h = 30 }, -- the 'AI' text when in splitscreen, using computer opponents
-		Console = { x = 10, y = 645, lines = 4 }, -- the Console (with win & crash messages, etc.)
-		Console_Text = { x = 20, y = 5, w = 200, h = 25, space = 2 }, -- the console text relative to the frame, linue size & spacing
-		FPS = { x = 850, y = 692 }, -- the FPS frame
-		FPS_Text = { x = 30, y = 0, w  = 80, h = 60 }, -- the actual FPS number
-		-- Pause = { x = 312, y = 400, w = 400, h = 100 }
-		Pause = { x = 12, y = 600, w = 1000, h = 40 } -- the pause message
-	},
-	{
-		aspect = 1.6,
-		Speed = { x = 776, y = 0 },
-		Speed_Text = { x = 150, y = 60, w = 44, h = 28 },
-		Buster = { x = 776, y = 41 }, -- the wall_buster status
-		MapFrame = { x = 10, y = 10 },
-		Map = { x = 10, y = 10, w = 190, h = 190 },
-		-- Speed = { x = 0, y = 0 },
-		-- MapFrame = { x = 824, y = 10 },
-		-- Map = { x = 824, y = 10, w = 190, h = 190 },
-		ScoreFrame = { x = 220, y = 10 },
-		Score = { x = 10, y = 4, w = 30, h = 24 },
-		AI_Status = { x = 400, y = 610, w = 228, h = 30 },
-		Console = { x = 10, y = 515, lines = 4 },
-		Console_Text = { x = 20, y = 5, w = 200, h = 25, space = 2 },
-		FPS = { x = 850, y = 557 },
-		FPS_Text = { x = 30, y = 0, w  = 80, h = 60 },
-		-- Pause = { x = 312, y = 400, w = 400, h = 100 }
-		Pause = { x = 12, y = 450, w = 1000, h = 40 }
-	},
-	{
-		aspect = 2.6,
-		Speed = { x = 776, y = 0 },
-		Speed_Text = { x = 150, y = 60, w = 44, h = 28 },
-		Buster = { x = 776, y = 41 }, -- the wall_buster status
-		MapFrame = { x = 10, y = 10 },
-		Map = { x = 10, y = 10, w = 190, h = 190 },
-		-- Speed = { x = 0, y = 0 },
-		-- MapFrame = { x = 824, y = 10 },
-		-- Map = { x = 824, y = 10, w = 190, h = 190 },
-		ScoreFrame = { x = 220, y = 10 },
-		Score = { x = 10, y = 4, w = 30, h = 24 },
-		AI_Status = { x = 400, y = 350, w = 228, h = 30 },
-		Console = { x = 10, y = 250, lines = 4 },
-		Console_Text = { x = 20, y = 5, w = 200, h = 25, space = 2 },
-		FPS = { x = 850, y = 300 },
-		FPS_Text = { x = 30, y = 0, w  = 40, h = 40 },
-		Pause = { x = 12, y = 200, w = 1000, h = 40 }
-	},
-	{
-		aspect = 3.13,
-		Speed = { x = 776, y = 0 },
-		Speed_Text = { x = 150, y = 60, w = 44, h = 28 },
-		Buster = { x = 776, y = 41 }, -- the wall_buster status
-		MapFrame = { x = 10, y = 3 },
-		Map = { x = 10, y = 10, w = 190, h = 190 },
-		-- Speed = { x = 0, y = 0 },
-		-- MapFrame = { x = 824, y = 10 },
-		-- Map = { x = 824, y = 10, w = 160, h = 190 },
-		ScoreFrame = { x = 220, y = 10 },
-		Score = { x = 10, y = 4, w = 30, h = 24 },
-		AI_Status = { x = 400, y = 300, w = 228, h = 30 },
-		Console = { x = 10, y = 210, lines = 4 },
-		Console_Text = { x = 20, y = 5, w = 200, h = 25, space = 2 },
-		FPS = { x = 850, y = 245 },
-		FPS_Text = { x = 30, y = 0, w  = 40, h = 40 },
-		Pause = { x = 312, y = 200, w = 400, h = 40 }
-	}
-
+	Speed = { x = 776, y = 0, ax = "right", ay = "bottom" }, -- the speed dial graphic starts here
+	Speed_Text = { x = 150, y = 60, w = 44, h = 28 }, -- that's where the digital speed number gets written to
+	Buster = { x = 776, y = 41, ax = "right", ay = "bottom" }, -- the wall_buster status
+	MapFrame = { x = 10, y = 10, ax = "left", ay = "bottom" }, -- the 2D map frame
+	Map = { x = 14.5, y = 14, w = 187, h = 187 }, -- the 2D map itself, relative to the frame
+	ScoreFrame = { x = 220, y = 10, ax = "left", ay = "bottom" }, -- the frame for the score
+	Score = { x = 10, y = 4, w = 30, h = 24 }, -- the player's score number
+	AI_Status = { x = 400, y = 728, w = 228, h = 30, ax = "center", ay = "top" }, -- the 'AI' text when in splitscreen, using computer opponents
+	Console = { x = 10, y = 645, lines = 4, ax = "left", ay = "top" }, -- the Console (with win & crash messages, etc.)
+	Console_Text = { x = 20, y = 5, w = 200, h = 25, space = 2 }, -- the console text relative to the frame, linue size & spacing
+	FPS = { x = 850, y = 692, ax = "right", ay = "top" }, -- the FPS frame
+	FPS_Text = { x = 30, y = 0, w  = 80, h = 60 }, -- the actual FPS number
+	Pause = { x = 12, y = 600, w = 1000, h = 40, ax = "center", ay = "top" } -- the pause message
 }
 
 HUDColors = {
