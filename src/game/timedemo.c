@@ -80,8 +80,6 @@ struct saveRules {
   int eraseCrashed, grid_size;
 } saveRules;
 
-extern int c_resetCamera();
-
 void initTimedemo(void) {
   int i = 0;
 
@@ -113,6 +111,7 @@ void initTimedemo(void) {
 
   game2->mode = GAME_SINGLE;
   game_ResetData();
+  video_ResetData();
   changeDisplay(-1);
 
   for (i = 0; i < game->players; i++) {
