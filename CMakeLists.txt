@@ -105,7 +105,7 @@ add_subdirectory(nebu)
 add_subdirectory(src)
 
 install(DIRECTORY data/        DESTINATION ${CMAKE_INSTALL_DATADIR}/gltron/data    FILES_MATCHING REGEX "\\.(ftx|txt|ogg|wav|obj|mtl|fbmp)$")
-install(DIRECTORY art/default/ DESTINATION ${CMAKE_INSTALL_DATADIR}/gltron/art/default FILES_MATCHING REGEX "\\.(lua|png)$")
+install(DIRECTORY art/default/ DESTINATION ${CMAKE_INSTALL_DATADIR}/gltron/art/default FILES_MATCHING REGEX "\\.png$")
 install(DIRECTORY music/       DESTINATION ${CMAKE_INSTALL_DATADIR}/gltron/music   FILES_MATCHING REGEX "\\.it$")
 install(DIRECTORY scripts/     DESTINATION ${CMAKE_INSTALL_DATADIR}/gltron/scripts FILES_MATCHING REGEX "\\.lua$")
 install(DIRECTORY sounds/      DESTINATION ${CMAKE_INSTALL_DATADIR}/gltron/sounds  FILES_MATCHING REGEX "\\.wav$")

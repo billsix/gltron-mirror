@@ -325,10 +325,8 @@ void drawMenu(const Visual* d) {
       int time = nebu_Time_GetElapsed() & 4095;
       t = sinf(time * M_PI / 2048.0) / 2.0f + 0.5f;
 
-      scripting_GetGlobal("menu_item_active1", nullptr);
-      scripting_GetFloatArrayResult(active1, 4);
-      scripting_GetGlobal("menu_item_active2", nullptr);
-      scripting_GetFloatArrayResult(active2, 4);
+      memcpy(active1, gArtpackColors.menu_item_active1, sizeof active1);
+      memcpy(active2, gArtpackColors.menu_item_active2, sizeof active2);
 
       for (j = 0; j < 4; j++) {
         color[j] = t * active1[j] + (1 - t) * active2[j];
@@ -338,8 +336,7 @@ void drawMenu(const Visual* d) {
          t, color[0], color[1], color[2]); */
     } else {
       float color[4];
-      scripting_GetGlobal("menu_item", nullptr);
-      scripting_GetFloatArrayResult(color, 4);
+      memcpy(color, gArtpackColors.menu_item, sizeof color);
       glColor4fv(color);
     }
 

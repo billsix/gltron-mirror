@@ -75,7 +75,7 @@ void initScripting(void) {
 void initConfiguration(int argc, const char* argv[]) {
   /* load some more defaults from config file */
   runScript(PATH_SCRIPTS, "config.lua");
-  runScript(PATH_SCRIPTS, "artpack.lua");
+  artpack_LoadDefaults();
 
   /* go for .gltronrc (or whatever is defined in RC_NAME) */
   {
@@ -103,7 +103,7 @@ void initConfiguration(int argc, const char* argv[]) {
     if (ini_version < app_version) {
       /* load some more defaults from config file */
       runScript(PATH_SCRIPTS, "config.lua");
-      runScript(PATH_SCRIPTS, "artpack.lua");
+      artpack_LoadDefaults();
       printf(
           "[warning] old config file version %f found, app version is %f, "
           "overriding using defaults\n",
@@ -129,7 +129,7 @@ void initConfiguration(int argc, const char* argv[]) {
       printf(
           "[warning] defunct config file found, overriding using defaults\n");
       runScript(PATH_SCRIPTS, "config.lua");
-      runScript(PATH_SCRIPTS, "artpack.lua");
+      artpack_LoadDefaults();
     }
   }
 

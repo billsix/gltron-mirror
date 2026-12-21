@@ -9,11 +9,51 @@
 #include "base/util.h"
 #include "game/game.h"
 #include "filesystem/path.h"
+#include "video/video.h"
 
 #include "base/nebu_debug_memory.h"
 
 #define BUFSIZE 100
 #define MAX_VAR_NAME_LEN 64
+
+/* A table of named numbers, in the order they were first set. */
+typedef struct setting_entry {
+  char name[MAX_VAR_NAME_LEN];
+  double number;
+} setting_entry;
+
+typedef struct setting_table {
+  setting_entry* entries;
+  int count;
+  int capacity;
+} setting_table;
+
+static setting_entry* table_Find(const setting_table* table, const char* name) {
+  for (int i = 0; i < table->count; i++) {
+    if (strcmp(table->entries[i].name, name) == 0) return &table->entries[i];
+  }
+  return nullptr;
+}
+
+/* the entry named name, added (as 0) if it is not in the table yet */
+static setting_entry* table_Insert(setting_table* table, const char* name) {
+  setting_entry* entry = table_Find(table, name);
+  if (entry != nullptr) return entry;
+  assert(strlen(name) < MAX_VAR_NAME_LEN);
+  if (table->count == table->capacity) {
+    table->capacity = table->capacity ? 2 * table->capacity : 64;
+    table->entries = realloc(table->entries,
+                             (size_t)table->capacity * sizeof(setting_entry));
+    assert(table->entries != nullptr);
+  }
+  entry = &table->entries[table->count++];
+  memset(entry, 0, sizeof *entry);
+  snprintf(entry->name, sizeof entry->name, "%s", name);
+  return entry;
+}
+
+/* video settings: set by the art pack (src/video/artpack.c), not saved */
+static setting_table video_settings;
 
 void checkSettings(void) {
   /* sanity check: speed */
@@ -84,19 +124,17 @@ float getSettingf(const char* name) {
 }
 
 float getVideoSettingf(const char* name) {
-  float value;
-  if (scripting_GetGlobal("video", "settings", name, nullptr)) {
-    /* does not exit, return default */
+  const setting_entry* const entry = table_Find(&video_settings, name);
+  if (entry == nullptr) {
     fprintf(stderr, "error accessing setting '%s'!\n", name);
     assert(0);
     return 0;
   }
-  if (scripting_GetFloatResult(&value)) {
-    fprintf(stderr, "error reading setting '%s'!\n", name);
-    assert(0);
-    return 0;
-  }
-  return value;
+  return (float)entry->number;
+}
+
+void setVideoSettingf(const char* name, float f) {
+  table_Insert(&video_settings, name)->number = f;
 }
 
 int isSetting(const char* name) {
@@ -163,6 +201,7 @@ void updateSettingsCache(void) {
   gSettingsCache.playEffects = getSettingi("playEffects");
   gSettingsCache.playMusic = getSettingi("playMusic");
 
-  scripting_GetGlobal("clear_color", nullptr);
-  scripting_GetFloatArrayResult(gSettingsCache.clear_color, 4);
+  memcpy(gSettingsCache.clear_color,
+         gArtpackColors.clear_color,
+         sizeof gSettingsCache.clear_color);
 }
