@@ -7,9 +7,8 @@
 # run). Same packages during `podman build`, on a bare Fedora host, or in a guest with
 # no container runtime. Run base first, then any 0N-install-*.sh group you want.
 #
-# `--skip-unavailable` matches the original Dockerfile: skip any package missing from
-# the enabled repos rather than failing the whole install. Multiple dnf calls, so
-# accumulate a non-zero exit if any fails.
+# A package missing from the enabled repos fails the install, so a renamed package is
+# noticed. Multiple dnf calls, so accumulate a non-zero exit if any fails.
 set -uo pipefail
 
 if ! command -v dnf >/dev/null 2>&1; then
@@ -22,7 +21,7 @@ status=0
 
 dnf upgrade -y || status=1
 
-dnf install -y --skip-unavailable \
+dnf install -y \
               SDL3 \
               SDL3-devel \
               SDL3_sound \
