@@ -17,6 +17,7 @@
 #include "video/nebu_video_system.h"
 
 #include "audio/audio.h"
+#include "game/level_data.h"
 
 #include "lua.h"
 #include "lualib.h"
@@ -198,6 +199,16 @@ int c_loadDirectory(lua_State* L) {
   return 1;
 }
 
+int c_getLevelNames(lua_State* L) {
+  int i;
+  lua_newtable(L);
+  for (i = 0; i < gLevelCount; i++) {
+    lua_pushstring(L, gLevels[i].name);
+    lua_rawseti(L, -2, i + 1);
+  }
+  return 1;
+}
+
 #ifndef PATH_MAX
 // #warning PATH_MAX "is not defined in limits.h!"
 #define PATH_MAX 255
@@ -258,6 +269,7 @@ void init_c_interface(void) {
   scripting_Register("c_getKeyName", c_getKeyName);
   scripting_Register("c_timedemo", c_timedemo);
   scripting_Register("c_loadDirectory", c_loadDirectory);
+  scripting_Register("c_getLevelNames", c_getLevelNames);
   scripting_Register("c_mainLoop", c_mainLoop);
   scripting_Register("c_setCallback", c_SetCallback);
   scripting_Register("c_setArtPath", c_setArtPath);

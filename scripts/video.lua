@@ -39,7 +39,9 @@ end
 
 -- copy-paste from setup/next/previous Artpack
 function setupLevels()
-	levels = c_loadDirectory(ePath.LEVEL);
+	levels = c_getLevelNames();
+	-- an older settings file names the level "square.lua"
+	settings.current_level = (string.gsub(settings.current_level, "%.lua$", ""))
 	local i,name
 		for i,name in ipairs(levels) do
 			io.write("found level: ", name)

@@ -109,7 +109,6 @@ install(DIRECTORY art/default/ DESTINATION ${CMAKE_INSTALL_DATADIR}/gltron/art/d
 install(DIRECTORY music/       DESTINATION ${CMAKE_INSTALL_DATADIR}/gltron/music   FILES_MATCHING REGEX "\\.it$")
 install(DIRECTORY scripts/     DESTINATION ${CMAKE_INSTALL_DATADIR}/gltron/scripts FILES_MATCHING REGEX "\\.lua$")
 install(DIRECTORY sounds/      DESTINATION ${CMAKE_INSTALL_DATADIR}/gltron/sounds  FILES_MATCHING REGEX "\\.wav$")
-install(DIRECTORY levels/      DESTINATION ${CMAKE_INSTALL_DATADIR}/gltron/levels  FILES_MATCHING REGEX "\\.lua$")
 
 set_property(TARGET gltron PROPERTY APPIMAGE_DESKTOP_FILE
     "${CMAKE_SOURCE_DIR}/packaging/gltron.desktop")

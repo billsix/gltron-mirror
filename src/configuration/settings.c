@@ -113,6 +113,22 @@ void setSettingf(const char* name, float f) {
 
 void setSettingi(const char* name, int i) { setSettingf(name, (float)i); }
 
+const char* getSettings(const char* name) {
+  static char value[256];
+  scripting_GetGlobal("settings", name, nullptr);
+  if (scripting_CopyStringResult(value, (int)sizeof value)) {
+    fprintf(stderr, "error reading setting '%s'!\n", name);
+    assert(0);
+    value[0] = 0;
+  }
+  value[sizeof value - 1] = 0;
+  return value;
+}
+
+void setSettings(const char* name, const char* value) {
+  scripting_RunFormat("settings.%s = \"%s\"", name, value);
+}
+
 void updateSettingsCache(void) {
   /* cache lua settings that don't change during play */
   gSettingsCache.use_stencil = getSettingi("use_stencil");

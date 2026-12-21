@@ -45,6 +45,11 @@ int getSettingi(const char* name);
 float getVideoSettingf(const char* name);
 int getVideoSettingi(const char* name);
 
+/* a string setting (current_level, current_artpack, current_track); the
+   pointer is valid until the setting next changes */
+const char* getSettings(const char* name);
+void setSettings(const char* name, const char* value);
+
 void setSettingf(const char* name, float f);
 void setSettingi(const char* name, int i);
 

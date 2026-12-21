@@ -1,6 +1,6 @@
 #include "game/game_level.h"
 #include "filesystem/path.h"
-#include "Nebu_scripting.h"
+#include "game/level_data.h"
 
 #include "base/nebu_debug_memory.h"
 
@@ -39,64 +39,30 @@ void computeBoundingBox(game_level* l) {
 game_level* game_CreateLevel(void) {
   int i;
   game_level* l;
+  const level_data* const data = gCurrentLevel;
 
   l = malloc(sizeof(game_level));
-  scripting_GetGlobal("level", nullptr);
-  // get scalability flag
-  scripting_GetValue("scalable");
-  scripting_GetIntegerResult(&l->scalable);
-  // get number of spawnpoints
-  scripting_GetValue("spawn");
-  scripting_GetArraySize(&l->nSpawnPoints);
+  l->scalable = data->scalable;
   // copy spawnpoints into vec2's
+  l->nSpawnPoints = data->nSpawnPoints;
   l->spawnPoints = malloc((size_t)l->nSpawnPoints * sizeof(game_spawnpoint));
 
   // fixme, use scalability
   for (i = 0; i < l->nSpawnPoints; i++) {
-    scripting_GetArrayIndex(i + 1);
-
-    scripting_GetValue("x");
-    scripting_GetFloatResult(&l->spawnPoints[i].v.X);
-    scripting_GetValue("y");
-    scripting_GetFloatResult(&l->spawnPoints[i].v.Y);
-    scripting_GetValue("dir");
-    scripting_GetIntegerResult(&l->spawnPoints[i].dir);
-
-    scripting_Pop();  // index i
+    l->spawnPoints[i].v.X = data->spawnPoints[i].x;
+    l->spawnPoints[i].v.Y = data->spawnPoints[i].y;
+    l->spawnPoints[i].dir = data->spawnPoints[i].dir;
   }
-  scripting_Pop();  // spawn
 
-  // get number of boundary segments
-  scripting_GetValue("boundary");
-  scripting_GetArraySize(&l->nBoundaries);
   // copy boundaries into segments
+  l->nBoundaries = data->nBoundaries;
   l->boundaries = malloc((size_t)l->nBoundaries * sizeof(segment2));
   for (i = 0; i < l->nBoundaries; i++) {
-    scripting_GetArrayIndex(i + 1);
-
-    scripting_GetArrayIndex(1);
-    scripting_GetValue("x");
-    scripting_GetFloatResult(&l->boundaries[i].vStart.X);
-    scripting_GetValue("y");
-    scripting_GetFloatResult(&l->boundaries[i].vStart.Y);
-    scripting_Pop();  // index 0
-
-    scripting_GetArrayIndex(2);
-    {
-      vec2 v;
-      scripting_GetValue("x");
-      scripting_GetFloatResult(&v.X);
-      scripting_GetValue("y");
-      scripting_GetFloatResult(&v.Y);
-      l->boundaries[i].vDirection = HMM_SubV2(v, l->boundaries[i].vStart);
-    }
-    scripting_Pop();  // index 1
-
-    scripting_Pop();  // index i
+    const level_segment* const s = &data->boundaries[i];
+    l->boundaries[i].vStart = HMM_V2(s->start.x, s->start.y);
+    l->boundaries[i].vDirection =
+        HMM_SubV2(HMM_V2(s->end.x, s->end.y), l->boundaries[i].vStart);
   }
-  scripting_Pop();  // boundary
-
-  scripting_Pop();  // level
 
   computeBoundingBox(l);
 

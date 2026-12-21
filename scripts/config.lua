@@ -46,7 +46,7 @@ settings.wall_buster_min = 2.4
 -- settings.wall_buster_regenerate = 0.2
 
 settings.ai_level = 2
-settings.current_level = "square.lua"
+settings.current_level = "square"
 settings.grid_size = 720
 settings.erase_crashed = 1
 settings.map_scale = 1
