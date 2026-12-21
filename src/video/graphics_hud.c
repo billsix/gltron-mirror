@@ -5,14 +5,25 @@
 #include "configuration/settings.h"
 
 #include "base/nebu_math.h"
-#include "scripting/nebu_scripting.h"
+#include "video/nebu_console.h"
 #include "video/nebu_renderer_gl.h"
 
+#include <assert.h>
 #include <string.h>
 
 #include "base/nebu_debug_memory.h"
 
 void getPauseString(char* buf, size_t bufsize, float* color);
+static void hud_Draw(double width,
+                     double height,
+                     int score,
+                     const char* ai,
+                     double speed_digital,
+                     double speed_analog,
+                     double booster,
+                     int fps,
+                     const char* pause_message,
+                     const float* pause_color);
 
 void hud_MaskSetup(int maskId, int maskIndex) {
   glEnable(GL_BLEND);
@@ -72,15 +83,14 @@ int getFPS(void) {
 }
 
 void drawHUD(const Player* p, const PlayerVisual* pV) {
-  char temp[1024];
   char pause_message[128];
   float pause_color[3];
 
   /* The HUD is laid out for a 1024 x 768 screen. It is scaled by whichever
      of the viewport's width and height is relatively smaller, so it keeps
-     its proportions and always fits; the HUD script receives the viewport
-     in those scaled units (1024 wide or 768 high, the other dimension
-     larger) and anchors each element to an edge. */
+     its proportions and always fits; hud_Draw receives the viewport in
+     those scaled units (1024 wide or 768 high, the other dimension larger)
+     and anchors each element to an edge. */
   const float hud_scale =
       fminf(pV->display.vp_w / 1024.0f, pV->display.vp_h / 768.0f);
   const float hud_w = pV->display.vp_w / hud_scale;
@@ -93,41 +103,18 @@ void drawHUD(const Player* p, const PlayerVisual* pV) {
   rasonly(&pV->display);
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-  /*
-          drawHud: parameters
-          - HUD width (the viewport width, scaled)
-          - HUD height (the viewport height, scaled)
-          - Score (or -1 if disabled)
-          - AI status ("computer player" or "")
-          - Speed digital (absolute value)
-          - Speed analog (1 for default speed, > 1 during acceleration)
-          - Booster value (between 0 and 1)
-          - fps
-          - pause message
-          - pause message r,g,b colors
-  */
-
-  snprintf(
-      temp,
-      sizeof temp,
-      "drawHUD(%f, %f, %d, \"%s\", %f, %f, %f, %f, %d, \"%s\", %f, %f, %f)",
-      (double)hud_w,
-      (double)hud_h,
+  glScalef(hud_scale, hud_scale, 1.0f);
+  hud_Draw(
+      hud_w,
+      hud_h,
       gSettingsCache.show_scores ? p->data->score : -1,
       gSettingsCache.show_ai_status ? (p->ai->active ? "AI_COMPUTER" : "") : "",
       p->data->speed,
       p->data->speed / (2 * game2->rules.speed),
       p->data->energy / getSettingf("energy"),
-      0.0f,  // formerly wallbuster
       getFPS(),
       pause_message,
-      pause_color[0],
-      pause_color[1],
-      pause_color[2]);
-
-  glScalef(hud_scale, hud_scale, 1.0f);
-  // fprintf(stderr, "%s\n", temp);
-  scripting_Run(temp);
+      pause_color);
 
   glDisable(GL_BLEND);
   glDepthMask(GL_TRUE);
@@ -205,176 +192,6 @@ void drawCircle(float phiStart,
                 const float* c3,
                 const float* c4);
 void drawRect(float width, float height, const float* colors);
-
-static void getColor(lua_State* l, float* out) {
-  const char* names[] = {"r", "g", "b"};
-  int i;
-  for (i = 0; i < 3; i++) {
-    lua_pushstring(l, names[i]);
-    lua_gettable(l, -2);
-    out[i] = (float)lua_tonumber(l, -1);
-    lua_pop(l, 1);  // result
-  }
-  lua_pop(l, 1);  // table
-}
-
-int c_drawRectangle(lua_State* l) {
-  float width = 0, height = 0;
-  float colors[12];
-
-  getColor(l, colors + 9);
-  getColor(l, colors + 6);
-  getColor(l, colors + 3);
-  getColor(l, colors + 0);
-
-  height = (float)lua_tonumber(l, -1);
-  lua_pop(l, 1);
-  width = (float)lua_tonumber(l, -1);
-  lua_pop(l, 1);
-
-  drawRect(width, height, colors);
-
-  return 0;
-}
-
-int c_drawCircle(lua_State* l) {
-  float phiStart = 0, phiEnd = 0;
-  int nSegments = 0;
-  float r1 = 0, r2 = 0;
-
-  float c1[3] = {0, 0, 0};
-  float c2[3] = {0, 0, 0};
-  float c3[3] = {0, 0, 0};
-  float c4[3] = {0, 0, 0};
-
-  getColor(l, c4);
-  getColor(l, c3);
-  getColor(l, c2);
-  getColor(l, c1);
-
-  r2 = (float)lua_tonumber(l, -1);
-  lua_pop(l, 1);
-  r1 = (float)lua_tonumber(l, -1);
-  lua_pop(l, 1);
-  nSegments = (int)lua_tonumber(l, -1);
-  lua_pop(l, 1);
-  phiEnd = (float)lua_tonumber(l, -1);
-  lua_pop(l, 1);
-  phiStart = (float)lua_tonumber(l, -1);
-  lua_pop(l, 1);
-
-  drawCircle(phiStart, phiEnd, nSegments, r1, r2, c1, c2, c3, c4);
-
-  return 0;
-}
-
-int c_translate(lua_State* l) {
-  float x = 0, y = 0, z = 0;
-  z = (float)lua_tonumber(l, -1);
-  lua_pop(l, 1);
-  y = (float)lua_tonumber(l, -1);
-  lua_pop(l, 1);
-  x = (float)lua_tonumber(l, -1);
-  lua_pop(l, 1);
-  glTranslatef(x, y, z);
-
-  return 0;
-}
-
-int c_scale(lua_State* l) {
-  float x = 0, y = 0, z = 0;
-  z = (float)lua_tonumber(l, -1);
-  lua_pop(l, 1);
-  y = (float)lua_tonumber(l, -1);
-  lua_pop(l, 1);
-  x = (float)lua_tonumber(l, -1);
-  lua_pop(l, 1);
-  glScalef(x, y, z);
-
-  return 0;
-}
-
-int c_pushMatrix(lua_State* l) {
-  glPushMatrix();
-  return 0;
-}
-
-int c_popMatrix(lua_State* l) {
-  glPopMatrix();
-  return 0;
-}
-
-int c_color(lua_State* l) {
-  float r, g, b, a;
-  a = (float)lua_tonumber(l, -1);
-  lua_pop(l, 1);
-  b = (float)lua_tonumber(l, -1);
-  lua_pop(l, 1);
-  g = (float)lua_tonumber(l, -1);
-  lua_pop(l, 1);
-  r = (float)lua_tonumber(l, -1);
-  lua_pop(l, 1);
-  glColor4f(r, g, b, a);
-  return 0;
-}
-
-int c_drawTextFitIntoRect(lua_State* l) {
-  // text, width, height, flags
-  char* text;
-  float width;
-  float height;
-  int flags;
-  box2 box;
-
-  scripting_GetIntegerResult(&flags);
-  scripting_GetFloatResult(&height);
-  scripting_GetFloatResult(&width);
-  scripting_GetStringResult(&text);
-  // these are ignored!
-  box.vMin.X = 0;
-  box.vMin.Y = 0;
-  box.vMax.X = width;
-  box.vMax.Y = height;
-  nebu_Font_RenderToBox((nebu_Font*)resource_Get(gTokenGameFont, eRT_Font),
-                        text,
-                        (int)strlen(text),
-                        &box,
-                        flags);
-  free(text);
-
-  return 0;
-}
-
-int c_draw2D(lua_State* l) {
-  nebu_Rect rect = {0, 0, 0, 0};
-  scripting_GetIntegerResult(&rect.height);
-  scripting_GetIntegerResult(&rect.width);
-  draw2D(&rect);
-  return 0;
-}
-
-int c_drawHUDSurface(lua_State* l) {
-  int surface;
-  scripting_GetIntegerResult(&surface);
-
-  glEnable(GL_BLEND);
-  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-  nebu_2d_Draw((nebu_2d*)resource_Get(gpTokenHUD[surface], eRT_2d));
-  glDisable(GL_BLEND);
-  return 0;
-}
-
-int c_drawHUDMask(lua_State* l) {
-  int maskId, maskIndex;
-  scripting_GetIntegerResult(&maskIndex);
-  scripting_GetIntegerResult(&maskId);
-  if (maskId < 0) {
-    hud_MaskFinish();
-  } else {
-    hud_MaskSetup(maskId, maskIndex);
-  }
-  return 0;
-}
 
 void rgb_interpolate(float* color, float t, const float* c1, const float* c2) {
   int i;
@@ -461,4 +278,447 @@ void drawRect(float width, float height, const float* colors) {
 
   glDisableClientState(GL_VERTEX_ARRAY);
   glDisableClientState(GL_COLOR_ARRAY);
+}
+
+/* The HUD layout. Numbers are pixel sizes on a 1024x768 screen, where HUD
+   elements are rendered unscaled. On any other screen the HUD is scaled so
+   that it fits (by the screen's height on a wide screen, by its width on a
+   tall one), and the extra width or height goes between the elements: each
+   element is anchored to the edge of the screen it sits on (ax: left,
+   center or right; ay: bottom, middle or top), and x and y are its
+   position on the 1024x768 screen. The parts drawn inside an element
+   (hud_rect) are relative to it and carry no anchor. HUD elements can't be
+   scaled in width/height (yet). */
+typedef enum hud_anchor_x { HUD_LEFT, HUD_CENTER, HUD_RIGHT } hud_anchor_x;
+typedef enum hud_anchor_y { HUD_BOTTOM, HUD_MIDDLE, HUD_TOP } hud_anchor_y;
+
+typedef struct hud_element {
+  double x, y, w, h;
+  hud_anchor_x ax;
+  hud_anchor_y ay;
+} hud_element;
+
+typedef struct hud_rect {
+  double x, y, w, h;
+} hud_rect;
+
+typedef struct hud_color {
+  double r, g, b;
+} hud_color;
+
+/* the speed dial graphic starts here */
+static const hud_element hud_speed = {776, 0, 0, 0, HUD_RIGHT, HUD_BOTTOM};
+/* that's where the digital speed number gets written to */
+static const hud_rect hud_speed_text = {150, 60, 44, 28};
+/* the wall_buster status */
+static const hud_element hud_buster = {776, 41, 0, 0, HUD_RIGHT, HUD_BOTTOM};
+/* the 2D map frame */
+static const hud_element hud_map_frame = {10, 10, 0, 0, HUD_LEFT, HUD_BOTTOM};
+/* the 2D map itself, relative to the frame */
+static const hud_rect hud_map = {14.5, 14, 187, 187};
+/* the frame for the score */
+static const hud_element hud_score_frame =
+    {220, 10, 0, 0, HUD_LEFT, HUD_BOTTOM};
+/* the player's score number */
+static const hud_rect hud_score = {10, 4, 30, 24};
+/* the 'AI' text when in splitscreen, using computer opponents */
+static const hud_element hud_ai_status =
+    {400, 728, 228, 30, HUD_CENTER, HUD_TOP};
+/* the console (with win & crash messages, etc.) */
+static const hud_element hud_console = {10, 645, 0, 0, HUD_LEFT, HUD_TOP};
+enum { HUD_CONSOLE_LINES = 4 };
+/* the console text relative to the frame, line size & spacing */
+static const hud_rect hud_console_text = {20, 5, 200, 25};
+static const double hud_console_text_space = 2;
+/* the FPS frame */
+static const hud_element hud_fps = {850, 692, 0, 0, HUD_RIGHT, HUD_TOP};
+/* the actual FPS number */
+static const hud_rect hud_fps_text = {30, 0, 80, 60};
+/* the pause message */
+static const hud_element hud_pause = {12, 600, 1000, 40, HUD_CENTER, HUD_TOP};
+
+/* the text colors of the speed, the score and the AI message; the FPS
+   number is drawn in the color last set */
+static const float hud_text_color[4] = {1, 1, 1, 1};
+
+/* converts an angle from [0..360] clockwise from 'north' to radians
+   counterclockwise from 'east' */
+#define HUD_CLOCK360(angle) \
+  (3.14159265358979323846 / 2 - (angle) * 2 * 3.14159265358979323846 / 360)
+
+/* The analog speed dial is several arc segments, each with a color at its
+   start and end (a gradient, e.g. fading from green to yellow) and the
+   range of the speed (1 is the default speed) it shows. */
+typedef struct hud_arc_end {
+  double angle;
+  hud_color color;
+  double speed;
+} hud_arc_end;
+
+typedef struct hud_arc {
+  hud_arc_end start, end;
+} hud_arc;
+
+static const struct {
+  double center_x, center_y;
+  double inner_radius;
+  double radius;
+} hud_speed_dial = {174, 75, 23, 66};
+
+static const hud_arc hud_speed_arcs[] = {
+    /* green area */
+    {{HUD_CLOCK360(0), {0, .6, 0}, 0}, {HUD_CLOCK360(160), {0, 1, 0}, 0.5}},
+    /* green to yellow fade */
+    {{HUD_CLOCK360(160), {0, 1, 0}, 0.5}, {HUD_CLOCK360(190), {0, 1, 0}, 0.7}},
+    /* yellow area */
+    {{HUD_CLOCK360(190), {.7, .7, 0}, 0.7},
+     {HUD_CLOCK360(270), {1, 1, 0}, 0.8}},
+    /* yellow to red fade */
+    {{HUD_CLOCK360(270), {1, 1, 0}, 0.8}, {HUD_CLOCK360(313), {1, 1, 0}, 0.9}},
+    /* red area */
+    {{HUD_CLOCK360(313), {.6, .1, 0}, 0.9},
+     {HUD_CLOCK360(359), {1, .1, 0}, 1.0}},
+};
+
+/* The turbo booster bar: ranges of the charge (between 0 and 1), each
+   with a color and a width (a fraction of the bar) at its start and end. */
+typedef struct hud_bar_end {
+  hud_color color;
+  double charge;
+  double width;
+} hud_bar_end;
+
+typedef struct hud_bar_range {
+  hud_bar_end start, end;
+} hud_bar_range;
+
+static const struct {
+  double top, left, right, bottom;
+} hud_turbo = {5, 5, 130, 45};
+
+static const hud_bar_range hud_turbo_ranges[] = {
+    /* red area */
+    {{{.3, 0, 0}, 0.0, 0.0}, {{.3, 0, 0}, 0.3, 0.3}},
+    /* red fade */
+    {{{.3, 0, .0}, 0.3, 0.3}, {{1, 0, .0}, 1, 1}},
+};
+
+static double hud_AnchorX(const hud_element* element, double width) {
+  switch (element->ax) {
+    case HUD_RIGHT:
+      return element->x + width - 1024;
+    case HUD_CENTER:
+      return element->x + (width - 1024) / 2;
+    case HUD_LEFT:
+      return element->x;
+    default:
+      assert(0);
+      return element->x;
+  }
+}
+
+static double hud_AnchorY(const hud_element* element, double height) {
+  switch (element->ay) {
+    case HUD_TOP:
+      return element->y + height - 768;
+    case HUD_MIDDLE:
+      return element->y + (height - 768) / 2;
+    case HUD_BOTTOM:
+      return element->y;
+    default:
+      assert(0);
+      return element->y;
+  }
+}
+
+static void hud_Translate(double x, double y) {
+  glTranslatef((float)x, (float)y, 0);
+}
+
+static void hud_TranslateTo(const hud_element* element,
+                            double width,
+                            double height) {
+  hud_Translate(hud_AnchorX(element, width), hud_AnchorY(element, height));
+}
+
+static void hud_DrawSurface(int surface) {
+  glEnable(GL_BLEND);
+  glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+  nebu_2d_Draw((nebu_2d*)resource_Get(gpTokenHUD[surface], eRT_2d));
+  glDisable(GL_BLEND);
+}
+
+static void hud_Text(const char* text, double width, double height, int flags) {
+  box2 box;
+  box.vMin.X = 0;
+  box.vMin.Y = 0;
+  box.vMax.X = (float)width;
+  box.vMax.Y = (float)height;
+  nebu_Font_RenderToBox((nebu_Font*)resource_Get(gTokenGameFont, eRT_Font),
+                        text,
+                        (int)strlen(text),
+                        &box,
+                        flags);
+}
+
+static void hud_ColorInterpolate(float* color,
+                                 double t,
+                                 const hud_color* c1,
+                                 const hud_color* c2) {
+  color[0] = (float)((1 - t) * c1->r + t * c2->r);
+  color[1] = (float)((1 - t) * c1->g + t * c2->g);
+  color[2] = (float)((1 - t) * c1->b + t * c2->b);
+}
+
+static void hud_ColorOf(float* color, const hud_color* c) {
+  color[0] = (float)c->r;
+  color[1] = (float)c->g;
+  color[2] = (float)c->b;
+}
+
+static void hud_DrawCircleSegment(double start_angle,
+                                  const float* start_color,
+                                  double end_angle,
+                                  const float* end_color) {
+  glPushMatrix();
+  hud_Translate(hud_speed_dial.center_x, hud_speed_dial.center_y);
+  drawCircle((float)start_angle,
+             (float)end_angle,
+             20,
+             (float)hud_speed_dial.inner_radius,
+             (float)hud_speed_dial.radius,
+             start_color,
+             end_color,
+             start_color,
+             end_color);
+  glPopMatrix();
+}
+
+/* speed: between 0 and 1 */
+static void hud_DrawSpeedAnalog(double speed) {
+  for (size_t i = 0; i < sizeof hud_speed_arcs / sizeof hud_speed_arcs[0];
+       i++) {
+    const hud_arc* const arc = &hud_speed_arcs[i];
+    float start_color[3], end_color[3];
+    if (speed <= arc->start.speed) continue;
+    hud_ColorOf(start_color, &arc->start.color);
+    if (speed > arc->end.speed) {
+      hud_ColorOf(end_color, &arc->end.color);
+      hud_DrawCircleSegment(arc->start.angle,
+                            start_color,
+                            arc->end.angle,
+                            end_color);
+    } else {
+      const double t =
+          (speed - arc->start.speed) / (arc->end.speed - arc->start.speed);
+      hud_ColorInterpolate(end_color, t, &arc->start.color, &arc->end.color);
+      hud_DrawCircleSegment(arc->start.angle,
+                            start_color,
+                            (1 - t) * arc->start.angle + t * arc->end.angle,
+                            end_color);
+    }
+  }
+}
+
+static void hud_DrawBarRectangle(double start_width,
+                                 const float* start_color,
+                                 double end_width,
+                                 const float* end_color) {
+  float colors[12];
+  // convert the range to pixels
+  const double left =
+      hud_turbo.right + end_width * (hud_turbo.left - hud_turbo.right);
+  const double right =
+      hud_turbo.right + start_width * (hud_turbo.left - hud_turbo.right);
+
+  memcpy(colors + 0, end_color, 3 * sizeof(float));
+  memcpy(colors + 3, end_color, 3 * sizeof(float));
+  memcpy(colors + 6, start_color, 3 * sizeof(float));
+  memcpy(colors + 9, start_color, 3 * sizeof(float));
+
+  glPushMatrix();
+  hud_Translate(left, hud_turbo.top);
+  drawRect((float)(right - left),
+           (float)(hud_turbo.bottom - hud_turbo.top),
+           colors);
+  glPopMatrix();
+}
+
+/* charge: between 0 and 1 */
+static void hud_DrawBar(double charge) {
+  for (size_t i = 0; i < sizeof hud_turbo_ranges / sizeof hud_turbo_ranges[0];
+       i++) {
+    const hud_bar_range* const range = &hud_turbo_ranges[i];
+    float start_color[3], end_color[3];
+    if (charge <= range->start.charge) continue;
+    hud_ColorOf(start_color, &range->start.color);
+    if (charge > range->end.charge) {
+      hud_ColorOf(end_color, &range->end.color);
+      hud_DrawBarRectangle(range->start.width,
+                           start_color,
+                           range->end.width,
+                           end_color);
+    } else {
+      const double t = (charge - range->start.charge) /
+                       (range->end.charge - range->start.charge);
+      hud_ColorInterpolate(end_color,
+                           t,
+                           &range->start.color,
+                           &range->end.color);
+      hud_DrawBarRectangle(range->start.width,
+                           start_color,
+                           (1 - t) * range->start.width + t * range->end.width,
+                           end_color);
+    }
+  }
+}
+
+/* speed: the absolute speed */
+static void hud_DrawSpeedDigital(double speed) {
+  glPushMatrix();
+  hud_Translate(hud_speed_text.x, hud_speed_text.y);
+  if (speed > 0) {
+    char text[32];
+    glColor4fv(hud_text_color);
+    snprintf(text, sizeof text, "%.0f", speed * 10);
+    hud_Text(text,
+             hud_speed_text.w,
+             hud_speed_text.h,
+             eFontFormatScaleFitHorizontally | eFontFormatScaleFitVertically);
+  }
+  glPopMatrix();
+}
+
+static bool hud_SettingIs(const char* name, float value) {
+  return getSettingf(name) == value;
+}
+
+/* Draws the HUD of one viewport, width x height in HUD units (see
+   drawHUD): the speed dial with the turbo bar, the wall buster, the 2D
+   map, the score (score), the AI status (ai), the console, the frame rate
+   (fps) and the pause message, each as its setting says. speed_analog is
+   1 at the default speed, booster between 0 and 1. */
+static void hud_Draw(double width,
+                     double height,
+                     int score,
+                     const char* ai,
+                     double speed_digital,
+                     double speed_analog,
+                     double booster,
+                     int fps,
+                     const char* pause_message,
+                     const float* pause_color) {
+  char text[32];
+
+  /* the speedometer, with the turbo bar */
+  if (hud_SettingIs("show_speed", 1)) {
+    glPushMatrix();
+    hud_TranslateTo(&hud_speed, width, height);
+    hud_DrawSurface(eHUDSpeed);
+    hud_DrawSpeedDigital(speed_digital);
+    hud_MaskSetup(eHUDMaskSpeed, 17);
+    hud_DrawSpeedAnalog(speed_analog);
+    hud_MaskSetup(eHUDMaskTurbo, 18);
+    hud_DrawBar(booster);
+    hud_MaskFinish();
+    glPopMatrix();
+  }
+
+  /* the wall buster */
+  if (hud_SettingIs("show_wall_buster", 1) &&
+      hud_SettingIs("wall_buster_on", 1)) {
+    glPushMatrix();
+    hud_TranslateTo(&hud_buster, width, height);
+    hud_DrawSurface(eHUDBuster);
+    hud_MaskSetup(eHUDMaskBuster, 19);
+    hud_MaskFinish();
+    glPopMatrix();
+  }
+
+  /* the 2D map */
+  if (hud_SettingIs("show_2d", 1)) {
+    const float map_scale = getSettingf("map_scale");
+    nebu_Rect rect = {.width = (int)hud_map.w, .height = (int)hud_map.h};
+
+    glPushMatrix();
+    hud_TranslateTo(&hud_map_frame, width, height);
+    glScalef(map_scale, map_scale, map_scale);
+    hud_DrawSurface(eHUDMap);
+    glPopMatrix();
+
+    glPushMatrix();
+    hud_TranslateTo(&hud_map_frame, width, height);
+    glScalef(map_scale, map_scale, map_scale);
+    hud_Translate(hud_map.x, hud_map.y);
+    draw2D(&rect);
+    glPopMatrix();
+  }
+
+  /* the score, moved right as far as the scaled map grows */
+  if (hud_SettingIs("show_scores", 1)) {
+    const double x_offset =
+        (getSettingf("map_scale") - 1) * (hud_score_frame.x - hud_map_frame.x);
+
+    glPushMatrix();
+    hud_Translate(hud_AnchorX(&hud_score_frame, width) + x_offset,
+                  hud_AnchorY(&hud_score_frame, height));
+    hud_DrawSurface(eHUDScores);
+    hud_Translate(hud_score.x + x_offset, hud_score.y);
+    glColor4fv(hud_text_color);
+    snprintf(text, sizeof text, "%d", score);
+    hud_Text(text, hud_score.w, hud_score.h, eFontFormatScaleFitVertically);
+    glPopMatrix();
+  }
+
+  /* the AI status */
+  if (hud_SettingIs("show_ai_status", 1)) {
+    glPushMatrix();
+    hud_TranslateTo(&hud_ai_status, width, height);
+    glColor4fv(hud_text_color);
+    hud_Text(ai,
+             hud_ai_status.w,
+             hud_ai_status.h,
+             eFontFormatScaleFitHorizontally | eFontFormatScaleFitVertically);
+    glPopMatrix();
+  }
+
+  /* the console, its frame being hud-ai.png */
+  if (hud_SettingIs("show_console", 1)) {
+    glPushMatrix();
+    hud_TranslateTo(&hud_console, width, height);
+    hud_DrawSurface(eHUDAIStatus);
+    hud_Translate(hud_console_text.x, hud_console_text.y);
+    for (int i = 0; i < HUD_CONSOLE_LINES; i++) {
+      hud_Text(console_GetLine(i),
+               hud_console_text.w,
+               hud_console_text.h,
+               eFontFormatScaleFitVertically);
+      hud_Translate(0, hud_console_text.h + hud_console_text_space);
+    }
+    glPopMatrix();
+  }
+
+  /* the frame rate */
+  if (hud_SettingIs("show_fps", 1)) {
+    glPushMatrix();
+    hud_TranslateTo(&hud_fps, width, height);
+    hud_DrawSurface(eHUDFPS);
+    hud_Translate(hud_fps_text.x, hud_fps_text.y);
+    snprintf(text, sizeof text, "%d", fps);
+    hud_Text(text,
+             hud_fps_text.w,
+             hud_fps_text.h,
+             eFontFormatScaleFitVertically);
+    glPopMatrix();
+  }
+
+  /* the pause message, "" while the game runs */
+  glPushMatrix();
+  hud_TranslateTo(&hud_pause, width, height);
+  glColor4f(pause_color[0], pause_color[1], pause_color[2], 1);
+  hud_Text(pause_message,
+           hud_pause.w,
+           hud_pause.h,
+           eFontFormatScaleFitVertically | eFontFormatAlignCenter);
+  glPopMatrix();
 }

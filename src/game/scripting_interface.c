@@ -22,19 +22,6 @@
 #include "lua.h"
 #include "lualib.h"
 
-// some functions defined elsewhere: graphics_hud.c
-int c_drawRectangle(lua_State* l);
-int c_drawCircle(lua_State* l);
-int c_translate(lua_State* l);
-int c_scale(lua_State* l);
-int c_pushMatrix(lua_State* l);
-int c_popMatrix(lua_State* l);
-int c_drawTextFitIntoRect(lua_State* l);
-int c_color(lua_State* l);
-int c_draw2D(lua_State* l);
-int c_drawHUDSurface(lua_State* l);
-int c_drawHUDMask(lua_State* l);
-
 int c_quitGame(lua_State* L) {
   saveSettings();
   nebu_System_ExitLoop(eSRC_Credits);
@@ -273,18 +260,6 @@ void init_c_interface(void) {
   scripting_Register("c_mainLoop", c_mainLoop);
   scripting_Register("c_setCallback", c_SetCallback);
   scripting_Register("c_setArtPath", c_setArtPath);
-
-  scripting_Register("c_drawCircle", c_drawCircle);
-  scripting_Register("c_drawRectangle", c_drawRectangle);
-  scripting_Register("c_translate", c_translate);
-  scripting_Register("c_scale", c_scale);
-  scripting_Register("c_pushMatrix", c_pushMatrix);
-  scripting_Register("c_popMatrix", c_popMatrix);
-  scripting_Register("c_drawTextFitIntoRect", c_drawTextFitIntoRect);
-  scripting_Register("c_color", c_color);
-  scripting_Register("c_draw2D", c_draw2D);
-  scripting_Register("c_drawHUDSurface", c_drawHUDSurface);
-  scripting_Register("c_drawHUDMask", c_drawHUDMask);
 
   scripting_Register("c_game_ComputeTimeDelta", c_game_ComputeTimeDelta);
 }

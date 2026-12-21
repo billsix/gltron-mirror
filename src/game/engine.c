@@ -2,6 +2,7 @@
 #include "video/video.h"
 #include "audio/audio.h"
 #include "scripting/nebu_scripting.h"
+#include "video/nebu_console.h"
 #include "Nebu_base.h"
 #include "game/camera.h"
 #include "game/game_level.h"
@@ -196,7 +197,7 @@ void game_ResetData(void) {
   game2->events.next = nullptr;
   /* TODO: free any old events that might have gotten left */
 
-  scripting_Run("console_Clear()");
+  console_Clear();
 
   resetPlayerData();
 }
