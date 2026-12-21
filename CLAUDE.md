@@ -15,7 +15,7 @@ abstraction unless explicitly asked.**
 - Audio uses **SDL3_sound**.
 - No scripting language: the menus, HUD, main loop, levels, art-pack settings and the
   `~/.gltronrc` reader/writer are C (Lua was removed; see
-  `tasks/replace-nebu-and-lua-with-c.md`).
+  `tasks/archive/2026/12/21/replace-nebu-and-lua-with-c.md`).
 - Build system: **CMake ≥ 3.21** (Ninja recommended). See `INSTALL` for the full dep
   list and option flags. Out-of-tree only.
 - A Fedora-based **podman** dev container is provided (`Makefile`, `Dockerfile`);
@@ -34,9 +34,10 @@ abstraction unless explicitly asked.**
   (`third_party/HandmadeMath/.clang-format` holds `DisableFormat: true`).
 - **Sanitizer gate** at image-build time: `make image` (`RUN_SANITIZERS=1`, the default;
   `RUN_SANITIZERS=0` skips) also compiles gltron under **UBSan-trap** and **ASan** and
-  runs it headless (Xvfb + Mesa llvmpipe, in timedemo mode, which `GLTRON_TIMEDEMO=1`
-  in the environment selects), failing the image on any UB or memory error. Needs
-  `USE_GRAPHICS=1`. Script: `tools/sanitizer-gate.sh`; headless-GL recipe + rationale in `tasks/archive/2026/10/17/add-sanitizer-gate.md`.
+  runs it headless (Xvfb + Mesa llvmpipe, in timedemo mode, which `GLTRON_TIMEDEMO=1` in
+  the environment selects), failing the image on any UB or memory error. Needs
+  `USE_GRAPHICS=1`. Script: `tools/sanitizer-gate.sh`; headless-GL recipe + rationale in
+  `tasks/archive/2026/10/17/add-sanitizer-gate.md`.
 
 ## Layout
 
@@ -46,7 +47,8 @@ abstraction unless explicitly asked.**
   defaults and the rc file), `src/filesystem/` — subsystem code.
 - `src/include/` — public headers; game data structs live in
   `src/include/game/game_data.h`.
-- `nebu/` — small in-tree engine library (Nebu).
+- `nebu/` — small in-tree engine library (Nebu); what could replace each module:
+  `tasks/reference/nebu-replacements.md`.
 - (vendored deps fully removed; lib3ds was dropped as dead code, Lua replaced by C)
 - `data/`, `art/`, `music/`, `sounds/` — assets. The levels are C tables in
   `src/game/level_data.c`, converted once from the old `levels/*.lua`; the C is the
@@ -57,10 +59,9 @@ abstraction unless explicitly asked.**
 ## Runtime config
 
 User config is stored at `~/.gltronrc` (the `RC_NAME` macro), one `name = value` line a
-setting (`src/configuration/settings.c`); the reader also takes the `settings.name =
-value` lines older, Lua-written files hold. Some
-setups also leave a `~/.gltron` directory. Deleting these is the standard "reset to
-defaults" trick.
+setting (`src/configuration/settings.c`); the reader also takes the
+`settings.name = value` lines older, Lua-written files hold. Some setups also leave a
+`~/.gltron` directory. Deleting these is the standard "reset to defaults" trick.
 
 ## Tasks / plans (in-flight)
 
@@ -97,6 +98,12 @@ Active:
 - [Verify HandmadeMath audio pitch](tasks/verify-handmademath-audio-pitch.md) —
   **blocked** on Bill's host listen-test of the SourceEngine pitch effect (the Phase-2
   `Vector3 *` → `HMM_DotV3` rewrite).
+- [Replace three nebu modules with SDL3](tasks/nebu-replace-with-sdl3.md) — **proposed,
+  needs go-ahead**; PNG (SDL3_image), filesystem (SDL3), then audio (SDL3_mixer, after a
+  listen-test), from `tasks/reference/nebu-replacements.md`.
+- [Two bugs found in the Lua removal](tasks/fix-two-bugs-found-in-lua-removal.md) —
+  **proposed, needs go-ahead**; the gcc Release build (`findpath.c` `strncpy`) and an
+  ASan alloc-dealloc mismatch in the sound system when a game starts from the menu.
 
 Completed — one-line pointers; the full post-mortems (rationale, phases, rejected
 alternatives, deletions) live in the archived task docs:
@@ -131,6 +138,9 @@ alternatives, deletions) live in the archived task docs:
 - Display follows the window size; runtime fullscreen (resolution setting removed,
   anchored HUD) — `tasks/archive/2026/12/11/display-modes-aspect-ratio.md` (one
   maintainer real-display check pending: resize, F11, the desktop's fullscreen)
+- Lua removed: menus, main loop, HUD, levels, art packs and the `~/.gltronrc`
+  reader/writer in C — `tasks/archive/2026/12/21/replace-nebu-and-lua-with-c.md` (a
+  maintainer play-test list on a real display is pending)
 
 When starting a new task, add a one-line entry under "Active" here pointing at a
 `tasks/<slug>.md` file, and keep the task file updated with status, approach, and open

@@ -1,23 +1,23 @@
 # What could replace each part of nebu
 
-**Stamp:** written 2026-12-21 by the agent for William Emerison Six
-<billsix@gmail.com>, from a read of `nebu/` at the commit that added this doc and
-the library documentation cited per section. Re-check the cited pages before acting on
-a version-specific claim.
+**Stamp:** written 2026-12-21 by the agent for William Emerison Six <billsix@gmail.com>,
+from a read of `nebu/` at the commit that added this doc and the library documentation
+cited per section. Re-check the cited pages before acting on a version-specific claim.
 
 ## Summary
 
 `nebu/` is the original author's (Andreas Umbach) in-tree engine library: about 3,700
 lines of C and C++ in six static libraries (`nebu_base`, `nebu_video`, `nebu_audio`,
 `nebu_input`, `nebu_filesystem`, and `nebu_scripting` until the Lua removal in
-`tasks/replace-nebu-and-lua-with-c.md`). Its math half was already replaced by
-HandmadeMath (`third_party/HandmadeMath`, `tasks/archive/2026/05/10/handmademath-port.md`).
-Most of what remains is a thin layer over SDL3 and libpng, so the standard
-replacement for most modules is SDL3 itself or one of its satellite libraries. None of
-the replacements below touches the fixed-function OpenGL drawing, which stays as it is.
+`tasks/archive/2026/12/21/replace-nebu-and-lua-with-c.md`). Its math half was already
+replaced by HandmadeMath (`third_party/HandmadeMath`,
+`tasks/archive/2026/05/10/handmademath-port.md`). Most of what remains is a thin layer
+over SDL3 and libpng, so the standard replacement for most modules is SDL3 itself or one
+of its satellite libraries. None of the replacements below touches the fixed-function
+OpenGL drawing, which stays as it is.
 
 | Module | What it is | Replacement | Recommendation |
-|---|---|---|---|
+| -- | -- | -- | -- |
 | base: PNG (`png_texture.c`, `surface.c`) | libpng load/save, BMP save | SDL3_image (`IMG_Load`), or stb_image + stb_image_write | Replace (SDL3_image) |
 | base: random (`random.c`) | Park-Miller LCG, seed 42 | `SDL_rand`/`SDL_srand`/`SDL_randf` | Keep (sequence changes AI and spawns) |
 | base: list, permutation (`util.c`) | singly linked list | a plain array; stb_ds | Keep |
@@ -36,22 +36,21 @@ the replacements below touches the fixed-function OpenGL drawing, which stays as
 
 ### base
 
-- **PNG loading and saving** (`nebu/base/png_texture.c`, `nebu/base/surface.c`):
-  libpng code that loads the textures (`src/video/load_texture.c`) and the 2D
-  surfaces, and saves screenshots as PNG or BMP (`src/video/screenshot.c`).
-  SDL3_image's `IMG_Load` returns an `SDL_Surface` from PNG (libpng or a built-in
-  decoder) and `IMG_SavePNG` writes one
-  (https://wiki.libsdl.org/SDL3_image/IMG_SavePNG,
-  https://wiki.libsdl.org/SDL3_image/QuickReference); SDL3 itself has
-  `SDL_SaveBMP`. stb_image and stb_image_write (public domain or MIT, one header each,
-  https://github.com/nothings/stb) do the same with no library to install. What
-  changes: `png_texture` and `nebu_Surface` would become `SDL_Surface` (or raw stb
-  buffers), libpng and zlib leave the build, and the texture upload code in
-  `src/video/texture.c` stays the same `glTexImage2D` calls. Recommendation: SDL3_image,
-  since the project already depends on SDL3 and Fedora packages it.
-- **Random numbers** (`nebu/base/random.c`): the "minimal standard" LCG
-  (A = 48271), seed 42, used by `src/game/engine.c` and `src/game/timedemo.c` (spawn
-  order, AI). SDL3 has `SDL_srand`, `SDL_rand` and `SDL_randf`
+- **PNG loading and saving** (`nebu/base/png_texture.c`, `nebu/base/surface.c`): libpng
+  code that loads the textures (`src/video/load_texture.c`) and the 2D surfaces, and
+  saves screenshots as PNG or BMP (`src/video/screenshot.c`). SDL3_image's `IMG_Load`
+  returns an `SDL_Surface` from PNG (libpng or a built-in decoder) and `IMG_SavePNG`
+  writes one (https://wiki.libsdl.org/SDL3_image/IMG_SavePNG,
+  https://wiki.libsdl.org/SDL3_image/QuickReference); SDL3 itself has `SDL_SaveBMP`.
+  stb_image and stb_image_write (public domain or MIT, one header each,
+  https://github.com/nothings/stb) do the same with no library to install. What changes:
+  `png_texture` and `nebu_Surface` would become `SDL_Surface` (or raw stb buffers),
+  libpng and zlib leave the build, and the texture upload code in `src/video/texture.c`
+  stays the same `glTexImage2D` calls. Recommendation: SDL3_image, since the project
+  already depends on SDL3 and Fedora packages it.
+- **Random numbers** (`nebu/base/random.c`): the "minimal standard" LCG (A = 48271),
+  seed 42, used by `src/game/engine.c` and `src/game/timedemo.c` (spawn order, AI). SDL3
+  has `SDL_srand`, `SDL_rand` and `SDL_randf`
   (https://manpages.debian.org/trixie/libsdl3-doc/SDL_randf.3.en.html). What changes:
   the sequence, so timedemo runs and seeded spawns differ from today's. Recommendation:
   keep; it is 28 lines and its determinism is a feature.
@@ -75,9 +74,9 @@ the replacements below touches the fixed-function OpenGL drawing, which stays as
   menu, HUD and credits. stb_truetype bakes a TrueType font into a texture atlas that is
   drawn the same way with `glBegin(GL_QUADS)`; stb_easy_font draws text as untextured
   quads (https://github.com/nothings/stb, https://wikis.khronos.org/opengl/Fonts). What
-  changes: the font files (a `.ttf` instead of `.ftx` + PNGs) and the glyph metrics,
-  so every menu and HUD layout would need a real-display check. Recommendation: keep
-  until there is a reason to change the look.
+  changes: the font files (a `.ttf` instead of `.ftx` + PNGs) and the glyph metrics, so
+  every menu and HUD layout would need a real-display check. Recommendation: keep until
+  there is a reason to change the look.
 - **2D images, meshes, pixel scaling, raster helpers** (`2d.c`, `mesh.c`, `pixels.c`,
   `video_utility.c`): the fixed-function drawing itself. Out of scope by the project
   rule; keep.
@@ -88,25 +87,25 @@ the replacements below touches the fixed-function OpenGL drawing, which stays as
 
 `nebu/audio/*.cpp` is a small C++ mixer (a `System` of `Source`s: samples, music, a
 `Source3D` that pans and pitches the engine and recognizer sounds by distance and
-velocity) feeding an `SDL_AudioStream`, with SDL3_sound decoding the `.it` music and
-the `.wav` effects. Callers: `src/audio/sound.c`, `src/audio/sound_glue.cpp`.
-SDL3_mixer 3.x is a rewrite around `MIX_Mixer`, `MIX_Audio` and `MIX_Track`, needs SDL
-3.4, and offers `MIX_SetTrack3DPosition` for distance attenuation and speaker panning,
-while saying it is "not meant to be a full 3D audio engine" and pointing at OpenAL for
-more (https://wiki.libsdl.org/SDL3_mixer/README-migration,
+velocity) feeding an `SDL_AudioStream`, with SDL3_sound decoding the `.it` music and the
+`.wav` effects. Callers: `src/audio/sound.c`, `src/audio/sound_glue.cpp`. SDL3_mixer 3.x
+is a rewrite around `MIX_Mixer`, `MIX_Audio` and `MIX_Track`, needs SDL 3.4, and offers
+`MIX_SetTrack3DPosition` for distance attenuation and speaker panning, while saying it
+is "not meant to be a full 3D audio engine" and pointing at OpenAL for more
+(https://wiki.libsdl.org/SDL3_mixer/README-migration,
 https://wiki.libsdl.org/SDL3_mixer/MIX_SetTrack3DPosition,
-https://github.com/libsdl-org/SDL_mixer). What changes: the Doppler-style pitch shift
-in `Source3D`/`SourceEngine` has no SDL3_mixer equivalent (it would be a per-track
+https://github.com/libsdl-org/SDL_mixer). What changes: the Doppler-style pitch shift in
+`Source3D`/`SourceEngine` has no SDL3_mixer equivalent (it would be a per-track
 frequency ratio set each frame), and whether SDL3_mixer plays the `.it` tracker files
-must be checked against the installed decoders. Recommendation: replace in its own
-task, after `tasks/verify-handmademath-audio-pitch.md` settles what the pitch effect
-should sound like; it needs a listen-test on a real machine.
+must be checked against the installed decoders. Recommendation: replace in its own task,
+after `tasks/verify-handmademath-audio-pitch.md` settles what the pitch effect should
+sound like; it needs a listen-test on a real machine.
 
 ### input
 
 `nebu/input/input_system.c` turns SDL3 key, mouse and joystick events into the game's
-key codes (SDL 1.2-era numbers kept for the saved key bindings) and
-`system_keynames.c` names them for the key menu. SDL3 has `SDL_GetKeyName`
+key codes (SDL 1.2-era numbers kept for the saved key bindings) and `system_keynames.c`
+names them for the key menu. SDL3 has `SDL_GetKeyName`
 (https://wiki.libsdl.org/SDL3/SDL_GetKeyName) and the gamepad API. What changes: moving
 to SDL keycodes would change the numbers stored in `~/.gltronrc` (`keys[1].left = 97`),
 so old settings files would need a translation. Recommendation: keep the layer; the key
@@ -118,22 +117,23 @@ names could come from `SDL_GetKeyName` behind the same function.
 the art pack directory, then `art/default`), lists directories with `opendir` (and
 separate Win32 and macOS files), changes to the install directory at start
 (`goto_installpath`), and wraps `FILE*` (`file_io.c`, used by the font loader). SDL3
-covers the platform parts: `SDL_GetBasePath` (the application's data),
-`SDL_GetPrefPath` (a writable per-user directory), `SDL_EnumerateDirectory` and
-`SDL_GlobDirectory`, `SDL_GetPathInfo`, `SDL_CreateDirectory`
+covers the platform parts: `SDL_GetBasePath` (the application's data), `SDL_GetPrefPath`
+(a writable per-user directory), `SDL_EnumerateDirectory` and `SDL_GlobDirectory`,
+`SDL_GetPathInfo`, `SDL_CreateDirectory`
 (https://wiki.libsdl.org/SDL3/CategoryFilesystem). PhysicsFS (zlib licence,
-https://github.com/icculus/physfs) adds a search path over directories and zip
-archives with one write directory, which fits art packs if they were ever shipped
-zipped. What changes: the three `directory*.c` files collapse into one, and the
-preferences file could move from `~/.gltronrc` to the SDL pref path (a visible change
-for users; it would need a migration). Recommendation: replace the directory listing
-and install-path code with SDL3 calls, keep the small search-path code; PhysicsFS only
-if archives become a goal.
+https://github.com/icculus/physfs) adds a search path over directories and zip archives
+with one write directory, which fits art packs if they were ever shipped zipped. What
+changes: the three `directory*.c` files collapse into one, and the preferences file
+could move from `~/.gltronrc` to the SDL pref path (a visible change for users; it would
+need a migration). Recommendation: replace the directory listing and install-path code
+with SDL3 calls, keep the small search-path code; PhysicsFS only if archives become a
+goal.
 
 ### scripting
 
 `nebu/scripting/scripting.c` wrapped the Lua C API. It and every script were removed in
-favour of C (`tasks/replace-nebu-and-lua-with-c.md`); nothing replaces it.
+favour of C (`tasks/archive/2026/12/21/replace-nebu-and-lua-with-c.md`); nothing
+replaces it.
 
 ## Order, if the replacements are done
 

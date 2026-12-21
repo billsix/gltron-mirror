@@ -1,0 +1,30 @@
+# Two existing bugs found during the Lua removal
+
+**Status:** proposed — needs go-ahead
+
+**Priority:** 4
+
+**Difficulty:** 2
+
+**Source:** `tasks/archive/2026/12/21/replace-nebu-and-lua-with-c.md`, "Found and not
+fixed". Both predate that work.
+
+## BLUF
+
+Done means a gcc Release build compiles and ASan reports nothing when a game is started
+from the menu.
+
+1. **gcc Release build fails** on `src/filesystem/findpath.c:51` (`strncpy`,
+   `-Werror=stringop-truncation`); Debug, which the image and Makefile use, builds. The
+   C standard's buffer rule (`snprintf`, not `strncpy`) is the fix, unless
+   `tasks/nebu-replace-with-sdl3.md` step 2 removes the file first.
+2. **ASan alloc-dealloc-mismatch** (`malloc` freed with `operator delete`) in
+   `Sound::System::Idle()` (`nebu/audio/SoundSystem.cpp`) when a game runs from the
+   menu. The sanitizer gate's timedemo path does not reach it, so the gate should also
+   gain a short menu-started game (the Lua removal's
+   `tasks/adhoc/replace-nebu-and-lua-with-c/menu-walk.sh` drives one).
+
+## Open questions
+
+1. Also extend the image-time sanitizer gate with a menu-started game, so the second bug
+   cannot come back unseen? (Recommended: yes.)
