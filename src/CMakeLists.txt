@@ -2,7 +2,6 @@ add_library(gltron_includes INTERFACE)
 target_include_directories(gltron_includes INTERFACE
   ${CMAKE_CURRENT_SOURCE_DIR}/include)
 
-add_subdirectory(base)
 add_subdirectory(filesystem)
 add_subdirectory(configuration)
 add_subdirectory(audio)
@@ -18,15 +17,12 @@ target_link_libraries(gltron PRIVATE
   gltron_audio
   gltron_video
   gltron_configuration
-  gltron_base
   gltron_filesystem
   nebu_input
   nebu_audio
   nebu_video
-  nebu_scripting
   nebu_filesystem
   nebu_base
-  lua
   OpenGL::GL
   GLEW::GLEW
   PNG::PNG

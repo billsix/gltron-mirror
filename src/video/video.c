@@ -3,10 +3,10 @@
 #include "game/resource.h"
 #include "filesystem/path.h"
 #include "configuration/settings.h"
+#include "game/menus.h"
 
 #include "Nebu_video.h"
 #include "Nebu_input.h"
-#include "Nebu_scripting.h"
 
 #include <string.h>
 
@@ -41,8 +41,7 @@ int initWindow(void) {
     int r, g, b, a;
     nebu_Video_GetDisplayDepth(&r, &g, &b, &a);
     if (a == 0) {
-      scripting_Run("gui_hide_background = 1");
-      scripting_Run("Menu = WarningMenu");
+      menu_UseWarningMenu();
     }
   }
 

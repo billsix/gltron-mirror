@@ -10,7 +10,7 @@
 extern "C" {
 #include "game/game.h"
 #include "video/recognizer.h"
-#include "scripting/nebu_scripting.h"
+#include "audio/audio.h"
 #include "video/video.h"
 #include "game/camera.h"
 #include "game/game_data.h"
@@ -142,7 +142,7 @@ void Audio_Idle(void) {
     // check if music is enabled. if it is, advance to
     // next song
     if (gSettingsCache.playMusic) {
-      scripting_Run("nextTrack()");
+      Sound_nextTrack();
     }
   }
 

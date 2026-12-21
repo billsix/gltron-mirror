@@ -7,7 +7,6 @@
 #include "game/game_level.h"
 #include "scripting/scripting.h"
 #include "audio/audio.h"
-#include "Nebu_scripting.h"
 #include "Nebu_base.h"
 #include "Nebu_input.h"
 #include "video/nebu_console.h"

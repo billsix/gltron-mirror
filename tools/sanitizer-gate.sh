@@ -12,8 +12,8 @@
 #    graphics group (USE_GRAPHICS=1, which installs xorg-x11-server-Xvfb + mesa).
 #  - The run is bounded by `timeout`; no in-game frame-limit source hook is used
 #    (teaching-artifact rule: no drive-by source edits). A clean timeout is a pass.
-#  - timedemo mode is enabled by editing the THROWAWAY install tree's main.lua,
-#    never the committed source, so the run exercises AI/physics/camera/render.
+#  - timedemo mode is enabled by GLTRON_TIMEDEMO in the run's environment, so the
+#    run exercises AI/physics/camera/render without a source edit.
 #  - ASan's by-design exit-time leaks are ignored (detect_leaks=0); the gate targets
 #    corruption, not leaks. Add tools/asan-gate.supp to silence library noise.
 #  - Multi-step: every config runs even if an earlier one failed, but ANY failure
@@ -35,7 +35,7 @@ fi
 status=0
 
 # Build gltron with the given sanitizer flags, install to a private prefix with its
-# own data tree, flip the installed main.lua into timedemo mode, then run it headless
+# own data tree, then run it headless in timedemo mode
 # under a software GL context for RUN_SECONDS. Prints a verdict; sets `status=1` on
 # any build/run failure. Args: <label> <extra-run-env> <cflags...>
 run_config() {
@@ -61,17 +61,11 @@ run_config() {
     && cmake --install "${bld}"
   } || { echo "sanitizer-gate: [${label}] build/install FAILED"; status=1; return; }
 
-  # Enable timedemo in the throwaway install tree only (never the source).
-  local mainlua="${inst}/share/gltron/scripts/main.lua"
-  if [ -f "${mainlua}" ]; then
-    sed -i 's/^timedemo = nil/timedemo = 1/' "${mainlua}"
-  fi
-
   # Bounded headless run under software GL. Capture the REAL inner exit status
   # (xvfb-run's own status is unreliable across versions).
   echo "=== [${label}] headless run (${RUN_SECONDS}s cap) ==="
   local rcfile="/tmp/san-${label}.rc"
-  env ${run_env} LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEODRIVER=x11 SDL_AUDIODRIVER=dummy \
+  env ${run_env} GLTRON_TIMEDEMO=1 LIBGL_ALWAYS_SOFTWARE=1 SDL_VIDEODRIVER=x11 SDL_AUDIODRIVER=dummy \
     xvfb-run -a -s "-screen 0 1024x768x24" \
       bash -c "timeout -s TERM ${RUN_SECONDS} '${inst}/bin/gltron'; echo \$? > '${rcfile}'" \
       >"/tmp/san-${label}.log" 2>&1

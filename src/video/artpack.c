@@ -2,11 +2,10 @@
 #include "game/game.h"
 #include "game/resource.h"
 #include "filesystem/path.h"
-#include "base/util.h"
 #include "video/video_level.h"
 #include "configuration/settings.h"
+#include "game/menus.h"
 
-#include "Nebu_scripting.h"
 #include "Nebu_filesystem.h"
 
 #include <string.h>
@@ -113,7 +112,6 @@ void artpack_LoadSettings(const char* name) {
 void initArtpacks(void) {
   nebu_List* artList;
   nebu_List* p;
-  int i;
 
   const char* const art_path = getDirectory(PATH_ART);
   artList = readDirectoryContents(art_path, nullptr);
@@ -122,14 +120,11 @@ void initArtpacks(void) {
     exit(1); /* OK: critical, installation corrupt */
   }
 
-  i = 1;
   for (p = artList; p->next != nullptr; p = p->next) {
-    scripting_RunFormat("artpacks[%d] = \"%s\"", i, (char*)p->data);
     free(p->data);
-    i++;
   }
   nebu_List_Free(artList);
-  scripting_Run("setupArtpacks()");
+  setupArtpacks();
 }
 
 void artpack_LoadSurfaces(void) {

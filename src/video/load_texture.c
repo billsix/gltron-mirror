@@ -2,7 +2,6 @@
 #include "filesystem/path.h"
 #include "filesystem/nebu_filesystem.h"
 
-#include "Nebu_scripting.h"
 #include "video/nebu_renderer_gl.h"
 
 #include <base/nebu_debug_memory.h>

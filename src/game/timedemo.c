@@ -8,7 +8,6 @@
 #include "video/nebu_console.h"
 #include "configuration/settings.h"
 #include "configuration/configuration.h"
-#include "scripting/nebu_scripting.h"
 #include "input/nebu_input_system.h"
 #include "audio/audio.h"
 #include "base/nebu_random.h"
@@ -63,7 +62,6 @@ void idleTimedemo(void) {
   doCameraMovement();
   nebu_Input_Mouse_WarpToOrigin();
   doRecognizerMovement();
-  scripting_RunGC();
   nebu_System_PostRedisplay();
   frames++;
   game2->time.lastFrame += 20;

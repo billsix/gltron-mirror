@@ -14,7 +14,6 @@
 #include "audio/sound_glue.h"
 #include "audio/audio.h"
 
-#include "scripting/nebu_scripting.h"
 #include "input/nebu_input_system.h"
 #include "base/nebu_callbacks.h"
 #include "video/nebu_console.h"
@@ -30,7 +29,6 @@ void idlePause(void) {
     nebu_Input_Mouse_GetDelta(&dx, &dy);
     if (dx || dy) nebu_Input_Mouse_WarpToOrigin();
   }
-  scripting_RunGC();
   nebu_Time_FrameDelay(10);
   nebu_System_PostRedisplay();
 }

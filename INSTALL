@@ -30,7 +30,7 @@ Installing (probably as root):
 Default install prefix is /usr/local. Override with
 -DCMAKE_INSTALL_PREFIX=/path when configuring.
 
-Data files (art, music, sounds, scripts, levels) are installed under
+Data files (art, music, sounds, fonts and models) are installed under
 ${prefix}/share/gltron and the binary has that path baked in via
 DATA_DIR. The user config file is stored at $HOME/.gltronrc.
 

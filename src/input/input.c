@@ -8,7 +8,6 @@
 #include "base/nebu_math.h"
 
 #include "Nebu_input.h"
-#include "Nebu_scripting.h"
 #include "input/input.h"
 #include "video/nebu_console.h"
 
@@ -89,15 +88,13 @@ void keyGame(int state, int k, int x, int y) {
     if (PLAYER_IS_ACTIVE(&game->player[i]) && !game->player[i].ai->active) {
       int key;
       if (state == NEBU_INPUT_KEYSTATE_DOWN) {
-        scripting_RunFormat("return settings.keys[%d].left", i + 1);
-        scripting_GetIntegerResult(&key);
+        key = getKeySetting(i + 1, "left");
         if ((key == k) ||
             (key == (k + ascii_offset_between_capital_and_lowercase))) {
           createEvent(i, EVENT_TURN_LEFT);
           return;
         }
-        scripting_RunFormat("return settings.keys[%d].right", i + 1);
-        scripting_GetIntegerResult(&key);
+        key = getKeySetting(i + 1, "right");
         if ((key == k) ||
             (key == (k + ascii_offset_between_capital_and_lowercase))) {
           createEvent(i, EVENT_TURN_RIGHT);
@@ -105,8 +102,7 @@ void keyGame(int state, int k, int x, int y) {
         }
       }
       // deal with glance keys
-      scripting_RunFormat("return settings.keys[%d].glance_left", i + 1);
-      scripting_GetIntegerResult(&key);
+      key = getKeySetting(i + 1, "glance_left");
       if ((key == k) ||
           (key == (k + ascii_offset_between_capital_and_lowercase))) {
         if (state == NEBU_INPUT_KEYSTATE_DOWN) {
@@ -119,8 +115,7 @@ void keyGame(int state, int k, int x, int y) {
         return;
       }
       // deal with glance keys
-      scripting_RunFormat("return settings.keys[%d].glance_right", i + 1);
-      scripting_GetIntegerResult(&key);
+      key = getKeySetting(i + 1, "glance_right");
       if ((key == k) ||
           (key == (k + ascii_offset_between_capital_and_lowercase))) {
         if (state == NEBU_INPUT_KEYSTATE_DOWN) {
@@ -133,8 +128,7 @@ void keyGame(int state, int k, int x, int y) {
         return;
       }
       // boost
-      scripting_RunFormat("return settings.keys[%d].boost", i + 1);
-      scripting_GetIntegerResult(&key);
+      key = getKeySetting(i + 1, "boost");
       if ((key == k) ||
           (key == (k + ascii_offset_between_capital_and_lowercase))) {
         if (state == NEBU_INPUT_KEYSTATE_DOWN) {
@@ -150,8 +144,7 @@ void keyGame(int state, int k, int x, int y) {
         return;
       }
       // wallbuster
-      scripting_RunFormat("return settings.keys[%d].bust", i + 1);
-      scripting_GetIntegerResult(&key);
+      key = getKeySetting(i + 1, "bust");
       if ((key == k) ||
           (key == (k + ascii_offset_between_capital_and_lowercase))) {
         if (state == NEBU_INPUT_KEYSTATE_DOWN) {

@@ -42,14 +42,6 @@ find_package(OpenGL REQUIRED)
 find_package(GLEW REQUIRED)
 find_package(PNG REQUIRED)
 find_package(ZLIB REQUIRED)
-find_package(Lua 5.4 REQUIRED)
-
-# CMake's FindLua exposes variables, not a target. Wrap them so existing
-# `target_link_libraries(... lua)` lines keep working.
-add_library(lua INTERFACE)
-# SYSTEM: Lua is an external dependency; don't apply our raised warnings to its headers.
-target_include_directories(lua SYSTEM INTERFACE ${LUA_INCLUDE_DIR})
-target_link_libraries(lua INTERFACE ${LUA_LIBRARIES})
 
 # Vendored single-header math library. See third_party/HandmadeMath/ and
 # docs/plans/handmademath-port.md.
@@ -86,7 +78,7 @@ endif()
 #
 # Deliberately NOT the -Wconversion umbrella: the sweep keeps sign/narrowing
 # conversions but drops int->float (intentional int-coord->float graphics/audio
-# math). -Wno-unused-parameter: callback signatures (Lua/libpng/SDL) are
+# math). -Wno-unused-parameter: callback signatures (libpng/SDL) are
 # externally dictated. -Wshorten-64-to-32 / -Wimplicit-int-conversion are
 # clang-only; -Wstrict-prototypes / -Wold-style-definition are C-only.
 add_library(gltron_warnings INTERFACE)
@@ -107,7 +99,6 @@ add_subdirectory(src)
 install(DIRECTORY data/        DESTINATION ${CMAKE_INSTALL_DATADIR}/gltron/data    FILES_MATCHING REGEX "\\.(ftx|txt|ogg|wav|obj|mtl|fbmp)$")
 install(DIRECTORY art/default/ DESTINATION ${CMAKE_INSTALL_DATADIR}/gltron/art/default FILES_MATCHING REGEX "\\.png$")
 install(DIRECTORY music/       DESTINATION ${CMAKE_INSTALL_DATADIR}/gltron/music   FILES_MATCHING REGEX "\\.it$")
-install(DIRECTORY scripts/     DESTINATION ${CMAKE_INSTALL_DATADIR}/gltron/scripts FILES_MATCHING REGEX "\\.lua$")
 install(DIRECTORY sounds/      DESTINATION ${CMAKE_INSTALL_DATADIR}/gltron/sounds  FILES_MATCHING REGEX "\\.wav$")
 
 set_property(TARGET gltron PROPERTY APPIMAGE_DESKTOP_FILE

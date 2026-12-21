@@ -43,7 +43,6 @@ dnf install -y --skip-unavailable \
               libpng \
               libpng-devel \
               libvorbis-devel \
-              lua-devel \
               lldb \
               man \
               man-db \

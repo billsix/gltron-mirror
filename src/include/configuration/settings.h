@@ -2,9 +2,9 @@
 #define SETTINGS_H
 
 /*
- * SettingsCache - A Structure for storing lua settings during play to
- * avoid the overhead of fetching from lua repeatedly. Values should be
- * considered and const as they are never written back out to lua.
+ * SettingsCache - A Structure for storing settings during play to avoid
+ * looking them up by name repeatedly. Values should be considered const as
+ * they are never written back to the settings.
  */
 typedef struct SettingsCache {
   int use_stencil;
@@ -39,6 +39,13 @@ typedef struct SettingsCache {
 
 extern SettingsCache gSettingsCache;
 
+/* replaces the settings with the defaults */
+void loadDefaultSettings(void);
+/* reads the settings a file (RC_NAME) holds over the current ones */
+void loadSettingsFile(const char* path);
+/* the file read ended with save_completed and had the key table */
+bool settingsFileIsComplete(void);
+
 int isSetting(const char* name);
 float getSettingf(const char* name);
 int getSettingi(const char* name);
@@ -50,6 +57,15 @@ void setVideoSettingf(const char* name, float f);
    pointer is valid until the setting next changes */
 const char* getSettings(const char* name);
 void setSettings(const char* name, const char* value);
+
+/* a number setting at full precision */
+double getSettingd(const char* name);
+void setSettingd(const char* name, double d);
+
+/* the key bound to a player's action; player counts from 1, action is
+   left, right, glance_left, glance_right, boost or bust */
+int getKeySetting(int player, const char* action);
+void setKeySetting(int player, const char* action, int key);
 
 void setSettingf(const char* name, float f);
 void setSettingi(const char* name, int i);

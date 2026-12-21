@@ -1,7 +1,8 @@
 #ifndef SCRIPTING_H
 #define SCRIPTING_H
 
-// make sure this list matches the one in main.lua
+/* the codes a callback set exits the main loop with (nebu_System_ExitLoop);
+   main (src/gltron.c) picks the next callback set from them */
 typedef enum EScriptingReturnCode {
   eSRC_Quit = 0,
   eSRC_Game_End = 1,
@@ -18,7 +19,5 @@ typedef enum EScriptingReturnCode {
   eSRC_GUI_Prompt_Escape = 13,
   eSRC_Pause_Escape = 14
 } eScriptingReturnCodes;
-
-void init_c_interface(void);
 
 #endif

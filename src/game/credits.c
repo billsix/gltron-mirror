@@ -6,7 +6,6 @@
 #include "video/nebu_video_system.h"
 #include "video/nebu_renderer_gl.h"
 #include "base/nebu_callbacks.h"
-#include "scripting/nebu_scripting.h"
 #include "input/nebu_input_system.h"
 #include "scripting/scripting.h"
 
@@ -55,7 +54,6 @@ void keyCredits(int keyState, int k, int x, int y) {
 }
 
 void idleCredits(void) {
-  scripting_RunGC();
   nebu_Time_FrameDelay(50);
   nebu_System_PostRedisplay();
 }

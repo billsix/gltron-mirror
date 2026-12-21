@@ -10,7 +10,6 @@
 #include "video/video.h"
 #include "audio/audio.h"
 #include "video/nebu_video_system.h"
-#include "scripting/nebu_scripting.h"
 #include "audio/sound_glue.h"
 #include "configuration/settings.h"
 #include "configuration/configuration.h"
@@ -36,7 +35,6 @@ void GameMode_Idle(void) {
   Game_Idle();
   Video_Idle();
   Input_Idle();
-  Scripting_Idle();
   nebu_Time_FrameDelay(5);
   nebu_System_PostRedisplay();
 }

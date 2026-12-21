@@ -7,13 +7,13 @@
 #include "filesystem/path.h"
 #include "scripting/scripting.h"
 #include "game/32bit_warning.h"
+#include "game/menus.h"
 
 #include "video/nebu_2d.h"
 #include "video/nebu_renderer_gl.h"
 #include "video/nebu_video_system.h"
 #include "input/nebu_input_system.h"
 #include "base/nebu_math.h"
-#include "scripting/nebu_scripting.h"
 #include "filesystem/nebu_filesystem.h"
 
 #include <string.h>
@@ -54,14 +54,10 @@ void drawGuiBackground(void) {
 }
 
 void displayGui(void) {
-  scripting_GetGlobal("gui_hide_background", nullptr);
-  if (!scripting_IsNil()) {
-    scripting_Pop();
+  if (menu_HidesBackground()) {
     // _32bit_warning_Display();
     return;
   }
-
-  scripting_Pop();
 
   glClearColor(0.0, 0.0, 0.0, 0.0);
   glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
@@ -88,7 +84,6 @@ void displayConfigure(void) {
 
 void idleGui(void) {
   Sound_idle();
-  scripting_RunGC();
   Video_Idle();
   Input_Idle();
   nebu_Time_FrameDelay(50);
@@ -109,27 +104,19 @@ void keyboardConfigure(int keyState, int key, int x, int y) {
       }
     }
     if (!isReserved) {
-      scripting_RunFormat(
-          "settings.keys[ configure_player ]"
-          "[ configure_event ] = %d",
-          key);
+      menu_SetConfiguredKey(key);
     }
   }
   nebu_System_ExitLoop(eSRC_GUI_Prompt_Escape);
 }
 
 void keyboardGui(int keyState, int key, int x, int y) {
-  char* pMenuName;
-
   if (keyState == NEBU_INPUT_KEYSTATE_UP) return;
-
-  scripting_Run("return Menu.current");
-  scripting_GetStringResult(&pMenuName);
 
   switch (key) {
     case 27:
-      if (strcmp(pMenuName, "RootMenu")) {
-        scripting_Run("MenuFunctions.GotoParent()");
+      if (!menu_AtRoot()) {
+        menu_GotoParent();
       } else {
         nebu_System_ExitLoop(eSRC_GUI_Escape);
       }
@@ -156,27 +143,27 @@ void keyboardGui(int keyState, int key, int x, int y) {
     case SYSTEM_JOY_BUTTON_7 + SYSTEM_JOY_OFFSET:
     case SYSTEM_JOY_BUTTON_8 + SYSTEM_JOY_OFFSET:
     case SYSTEM_JOY_BUTTON_9 + SYSTEM_JOY_OFFSET:
-      scripting_Run("MenuFunctions.Action()");
+      menu_Action();
       break;
     case SYSTEM_KEY_UP:
     case SYSTEM_JOY_UP:
     case SYSTEM_JOY_UP + SYSTEM_JOY_OFFSET:
-      scripting_Run("MenuFunctions.Previous()");
+      menu_Previous();
       break;
     case SYSTEM_KEY_DOWN:
     case SYSTEM_JOY_DOWN:
     case SYSTEM_JOY_DOWN + SYSTEM_JOY_OFFSET:
-      scripting_Run("MenuFunctions.Next()");
+      menu_Next();
       break;
     case SYSTEM_KEY_RIGHT:
     case SYSTEM_JOY_RIGHT:
     case SYSTEM_JOY_RIGHT + SYSTEM_JOY_OFFSET:
-      scripting_Run("MenuFunctions.Right()");
+      menu_Right();
       break;
     case SYSTEM_KEY_LEFT:
     case SYSTEM_JOY_LEFT:
     case SYSTEM_JOY_LEFT + SYSTEM_JOY_OFFSET:
-      scripting_Run("MenuFunctions.Left()");
+      menu_Left();
       break;
     case SYSTEM_KEY_F12:
       /* F11 toggles fullscreen (nebu_System_MainLoop) */
@@ -189,7 +176,6 @@ void keyboardGui(int keyState, int key, int x, int y) {
       // printf("got key %d\n", key);
       break;
   }
-  free(pMenuName);
 }
 
 void initGui(void) {
@@ -255,7 +241,6 @@ void drawMenu(const Visual* d) {
   int max_label = 0;
   int max_data = 0;
   int nEntries;
-  char pMenuName[200];
   int iActiveItem;
 
   rasonly(d);
@@ -271,27 +256,18 @@ void drawMenu(const Visual* d) {
   x = (int)(d->vp_w * MENU_TEXT_START_X);
   y = (int)(d->vp_h * MENU_TEXT_START_Y);
 
-  /* obtain menu name */
-  scripting_Run("return Menu.current");
-  scripting_CopyStringResult(pMenuName, 200);
   /* obtain some information about the active menu */
-  scripting_RunFormat("return #Menu.%s.items", pMenuName);
-  scripting_GetIntegerResult(&nEntries);
+  nEntries = menu_ItemCount();
 
   /* new stuff: calculate menu dimensions */
   for (i = 0; i < nEntries; i++) {
-    int len_label = 0;
-    int len_data = 0;
+    char value[100];
+    int len_label = (int)strlen(menu_ItemCaption(i));
+    int len_data;
 
-    scripting_RunFormat("return string.len( Menu[Menu.%s.items[%d]].caption )",
-                        pMenuName,
-                        i + 1);
-    scripting_GetIntegerResult(&len_label);
     len_label += 2; /* add ': ' */
-    scripting_RunFormat("return GetMenuValueWidth( Menu.%s.items[%d] )",
-                        pMenuName,
-                        i + 1);
-    scripting_GetIntegerResult(&len_data);
+    menu_ItemValue(i, value, sizeof value);
+    len_data = (int)strlen(value);
 
     if (len_label > max_label) max_label = len_label;
     if (len_data > max_data) max_data = len_data;
@@ -310,8 +286,7 @@ void drawMenu(const Visual* d) {
   /* printf("%d %d %d %d %d\n", x, y, size, maxw, pCurrent->nEntries); */
   /* draw the entries */
 
-  scripting_Run("return Menu.active");
-  scripting_GetIntegerResult(&iActiveItem);
+  iActiveItem = menu_ActiveItem() + 1;
 
   glEnable(GL_BLEND);
   glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
@@ -343,27 +318,12 @@ void drawMenu(const Visual* d) {
     {
       char line_label[100];
       char line_data[100];
-      scripting_RunFormat(
-          "return "
-          "GetMenuValueString( Menu.%s.items[%d] )",
-          pMenuName,
-          i + 1);
-      scripting_CopyStringResult(line_data, sizeof(line_data));
+      menu_ItemValue(i, line_data, sizeof line_data);
 
-      if (line_data[0] != 0)
-        scripting_RunFormat(
-            "return "
-            "Menu[Menu.%s.items[%d]].caption .. ': '",
-            pMenuName,
-            i + 1);
-      else
-        scripting_RunFormat(
-            "return "
-            "Menu[Menu.%s.items[%d]].caption",
-            pMenuName,
-            i + 1);
-
-      scripting_CopyStringResult(line_label, sizeof(line_label));
+      snprintf(line_label,
+               sizeof line_label,
+               line_data[0] != 0 ? "%s: " : "%s",
+               menu_ItemCaption(i));
 
       drawText(pFont, (float)x, (float)y, (float)size, line_label);
       drawText(pFont,
