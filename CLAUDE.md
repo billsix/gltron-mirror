@@ -37,7 +37,8 @@ abstraction unless explicitly asked.**
   runs it headless (Xvfb + Mesa llvmpipe), failing the image on any UB or memory error:
   once in timedemo mode (which `GLTRON_TIMEDEMO=1` in the environment selects), and once
   as a game started from the menu (keys pressed by `tools/xkey.c` through XTEST), which
-  reaches the sound-source removal timedemo never does. Needs `USE_GRAPHICS=1`. Script: `tools/sanitizer-gate.sh`; headless-GL recipe + rationale in
+  reaches the sound-source removal timedemo never does. Needs `USE_GRAPHICS=1`. Script:
+  `tools/sanitizer-gate.sh`; headless-GL recipe + rationale in
   `tasks/archive/2026/10/17/add-sanitizer-gate.md`.
 
 ## Layout
@@ -103,9 +104,6 @@ Active:
 - [Replace three nebu modules with SDL3](tasks/nebu-replace-with-sdl3.md) — **proposed,
   needs go-ahead**; PNG (SDL3_image), filesystem (SDL3), then audio (SDL3_mixer, after a
   listen-test), from `tasks/reference/nebu-replacements.md`.
-- [Two bugs found in the Lua removal](tasks/fix-two-bugs-found-in-lua-removal.md) —
-  **proposed, needs go-ahead**; the gcc Release build (`findpath.c` `strncpy`) and an
-  ASan alloc-dealloc mismatch in the sound system when a game starts from the menu.
 
 Completed — one-line pointers; the full post-mortems (rationale, phases, rejected
 alternatives, deletions) live in the archived task docs:
@@ -143,6 +141,10 @@ alternatives, deletions) live in the archived task docs:
 - Lua removed: menus, main loop, HUD, levels, art packs and the `~/.gltronrc`
   reader/writer in C — `tasks/archive/2026/12/21/replace-nebu-and-lua-with-c.md` (a
   maintainer play-test list on a real display is pending)
+- Two bugs found in the Lua removal: the sound system's alloc-dealloc mismatch fixed,
+  the sanitizer gate also runs a menu-started game, gcc and clang Release build —
+  `tasks/archive/2026/12/22/fix-two-bugs-found-in-lua-removal.md` (one maintainer
+  play-test pending)
 
 When starting a new task, add a one-line entry under "Active" here pointing at a
 `tasks/<slug>.md` file, and keep the task file updated with status, approach, and open
