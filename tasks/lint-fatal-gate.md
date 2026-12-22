@@ -32,14 +32,17 @@ classes will be *disabled with rationale* rather than "fixed".
    exits 0. The project `.clang-tidy`
    (`bugprone-*,clang-analyzer-*,readability-*,performance-*, portability-*,cert-*,misc-*,concurrency-*`
    with several `-` exclusions) has `WarningsAsErrors: ''` (nothing fatal).
+
 2. **The advisory snapshot** —
    `tasks/adhoc/c-modernization-sweep/data/lint-advisory-snapshot.txt` (captured
    2026-10-17): the full current findings. Top classes:
+
    - clang-tidy: `bugprone-narrowing-conversions` 197, `bugprone-macro-parentheses` 179,
      `cert-err33-c` (unchecked return) 121,
      `bugprone-implicit-widening-of-multiplication-result` 34, `cert-int09-c` 13,
      `bugprone-switch-missing-default-case` 13, …
    - Cppcheck: ~1139 (e.g. `variableScope`, `uninitMemberVarNoCtor`, style/performance).
+
 3. **Why this is a separate, go-ahead-gated task.** On a 1999 teaching artifact these
    are overwhelmingly legacy/teaching patterns, not live bugs: deliberately simple
    macros (`macro-parentheses`), the small-int domain model (`narrowing-conversions`),
@@ -47,6 +50,7 @@ classes will be *disabled with rationale* rather than "fixed".
    all ~1700 would be exactly the drive-by churn gltron's `CLAUDE.md` forbids. So the
    work is **per-check policy first**, like the sweep's warning-flag triage — decide fix
    / opt-out / disable-the-check, then execute.
+
 4. **Method & constraints** — reuse the sweep's playbook: the C coding standard and
    `c-modernization-sweep.md` reference docs (canonical in
    `github.com/billsix/runClaudeInContainer`, mounted at `~/.claude/reference/`),
@@ -54,6 +58,14 @@ classes will be *disabled with rationale* rather than "fixed".
    UBSan+ASan gate as the runtime net, and the in-image gate as the authoritative check.
    gltron is a teaching artifact; fixed-function OpenGL and the read-top-to-bottom shape
    stay.
+
+5. **`tools/check_toplevel_const.py`** (added 2026-12-22 by
+   `tasks/archive/2026/12/22/toplevel-const-pointers.md`) lists pointer tables and
+   locals that could carry a top-level `const`; it reported 0 tables and 0 locals when
+   added. Its decision 3 (William Emerison Six <billsix@gmail.com>, 2026-12-22) wires it
+   in only when this task runs. It needs `python3-clang`, which the image does not
+   install (add it to `entrypoint/01-install-base.sh` then), and a compile database
+   (`-DCMAKE_EXPORT_COMPILE_COMMANDS=ON`); it always exits 0 today.
 
 ## Open question (blocks the work)
 

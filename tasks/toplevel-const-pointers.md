@@ -1,121 +1,81 @@
-# Finish top-level `const` on pointers: the 4 file-scope tables and the 37 missed locals
+# Finish top-level `const` on pointers: the 4 file-scope tables and the missed locals
 
-**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-22,
-overnight batch)
+**Completed:** 2026-12-22 (William Emerison Six <billsix@gmail.com>), by the agent in an
+overnight batch. Created 2026-11-05, when the maintainer asked whether gltron's C uses
+`const` on both levels of a pointer (`const char *const name`).
 
-**Priority:** 6
+## Background
 
-**Difficulty:** 2
-
-**Created:** 2026-11-05 (William Emerison Six <billsix@gmail.com>)
-
-## BLUF
-
-The maintainer asked whether gltron's C uses `const` on both levels of a pointer
-(`const char *const name`). An audit on 2026-11-05 found commit `63ceb1ee` ("pointer
-const-correctness sweep (pointee + top-level)") did it for locals, but missed 37. That
-sweep skipped parameters on purpose, and never touched the 4 file-scope pointer tables,
-the one case where the second `const` has a runtime benefit. Done means the 4 tables and
-the 37 locals are `T *const`, the build is clean at the `-Werror` gate under gcc and
-clang, and the sanitizer gate passes.
-
-## Context (read first)
-
-- The shared C standard's "`const` by default" bullet, in the c-coding-standard.md
-  reference doc of github.com/billsix/runClaudeInContainer (mirrored in
-  runCrushInContainer). It was updated 2026-11-05 to cover file-scope tables and to say
-  `clang-tidy misc-const-correctness` is C++-only.
-- `tasks/archive/2026/10/17/c-modernization-sweep.md` documents only the pointee-const
-  `-Wwrite-strings` phase; the two-level sweep is commit `63ceb1ee` (63 files, about 70
-  `* const`), whose message says "never-repointed locals (not parameters)". The
-  setjmp/longjmp hazard (libpng's error path, gone with libpng since 2026-12-22) is in
-  the modernization-sweep reference doc.
-- gltron's "no drive-by modernization" rule (its `CLAUDE.md`) is why parameters and
-  late-assigned locals are out of scope by default.
-
-## Audit method (2026-11-05; reproducible)
-
-- `clang-tidy misc-const-correctness` with `WarnPointersAsValues: true` reports
-  **nothing on C** (LLVM 22.1.8; it works on the `.cpp` units only). So a libclang
-  (python3-clang) AST script was used instead. It ran over a scratch CMake build's
-  `compile_commands.json` (`cmake -S . -B <scratch> -G Ninja`, src/ and nebu/; the only
-  thing in `third_party/` is HandmadeMath, and it was skipped). For every pointer
-  binding the script counted real writes to the pointer itself: `=`, compound
-  assignment, `++`/`--`, and `&p`. Writes *through* the pointer (`*p =`, `p[i] =`) don't
-  count.
-- **Compile check:** adding `const` to all 389 strict candidates in a `git archive` copy
-  built clean at `-Werror` under clang 22 and gcc 16.
-- **Codegen check:** comparing Release `.text` sections, 72 of 75 objects were
-  byte-identical. The 3 that differed (credits.c, switchCallbacks.c, video.c) read the
-  newly const tables. So locals and params are codegen-neutral, and tables let the
-  compiler assume immutability.
-
-## Counts
-
-| Category | src/ | nebu/ | In scope? |
-| -- | -- | -- | -- |
-| File-scope pointer tables | 4 | 0 | **yes** |
-| Locals initialized once and never written (missed by `63ceb1ee`) | 35 | 2 | **yes** |
-| Locals declared, then assigned exactly once (need the declaration moved to the assignment) | 41 | 9 | open question 1 |
-| Parameters (definitions) never reassigned | 201 | 158 | no (house rule; see open question 2) |
-
-## The work
-
-**Tables** (each moves from `.data` to `.data.rel.ro`):
-
-- `src/audio/sound.c` `static const char *game_fx_names[]`
-- `src/game/credits.c` `const char *credits[]`
-- `src/game/globals.c` `const char *lc_lod_names[]`, together with its `extern` in
-  `src/include/video/video.h` (the qualifiers must match)
-- `src/game/switchCallbacks.c` `Callbacks *callbackList[N_CALLBACKS]` →
-  `Callbacks *const callbackList[]`
-
-`credits` and `callbackList` have no `extern` anywhere, so they could also become
-`static`. That is a separate one-word change each, and fine to fold in.
-
-**Missed locals.** Examples (re-run the AST script for the full list of 37):
-
-- `computer_utilities.c:ai_getDistances` `float *front = &distances->front;`, and
-  `right`, `left`, `backleft`
-- `computer.c:doComputerActive` `Data *data`; `event.c:applyBooster` / `applyWallBuster`
-  / `doMovement` `Data *data`
-- `model.c:gltron_Mesh_LoadFromFile` `pVertices`, `pNormals`, `pMesh`
-- `event.c:Game_Idle` `nebu_List *l = p;`; `video.c:initVideoData` `Visual *d = gScreen`
-- `screenshot.c:doPngScreenShot` `char *path`; `resource.c:resource_Get` `Token *pToken`
-
-**Do not touch:**
-
-- loop and list cursors;
-- reassigned parameters (`segment2_Intersect` `pOut`, `getGlobal` `s`; the
-  `goto_installpath` `argv0` case left with `findpath.c` on 2026-12-22);
-- out-params whose address is passed: `scripting_GetStringResult(&artpack)` callers, and
-  `strtol(&endptr)` (the libpng `png_destroy_*_struct(&png_ptr, &info_ptr)` case left
-  with libpng on 2026-12-22, `tasks/archive/2026/12/22/nebu-replace-with-sdl3.md`);
-- tables written at run time (`sound_glue.cpp` `players[]`, `scripting_interface.c`
-  `art_dirs[]`);
-- mutable globals assigned in other translation units.
-
-## Plan
-
-1. Recreate the AST finder: a small libclang script, idempotent. Because a later gate
-   might use it, save it as
-   `tasks/adhoc/toplevel-const-pointers/find_toplevel_const.py`, plus its output
-   snapshot under `data/`.
-2. Apply the 4 tables and the `extern`, then the 37 locals, matching on content rather
-   than line numbers.
-3. Gates: build at the `-Werror` gate under gcc and clang; `make image` (nested) with
-   the sanitizer gate; `make format`; play-test that the credits and the sound effects
-   still work.
-4. Per open question 3, either promote the finder to `tools/` or `git rm` it at archive
-   time.
+Commit `63ceb1ee` ("pointer const-correctness sweep (pointee + top-level)") put the
+second `const` on never-repointed locals, but missed some and, on purpose, skipped
+parameters; it never touched the file-scope pointer tables, the one case where the
+second `const` changes the object file (the table moves from `.data` to read-only
+`.data.rel.ro`). The rule is the "`const` by default" bullet of the c-coding-standard.md
+reference doc in github.com/billsix/runClaudeInContainer.
 
 ## Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-22)
 
-The counts above are from 2026-11-05, before the Lua removal and the SDL3 PNG and
-filesystem changes; the finder is re-run first and the current counts are recorded.
+The counts of 2026-11-05 predated the Lua removal and the SDL3 PNG and filesystem
+changes, so the finder was re-run first.
 
-1. The "declared, then assigned once" locals: no, except where the move merges two
-   adjacent lines.
+1. Locals declared, then assigned once: not changed, except where moving the declaration
+   merges two adjacent lines.
 2. Parameters: skipped.
-3. The finder is promoted to `tools/check_toplevel_const.py` as an advisory check, wired
-   in only when `tasks/lint-fatal-gate.md` runs.
+3. The finder is promoted to `tools/check_toplevel_const.py`, advisory, wired in only
+   when `tasks/lint-fatal-gate.md` runs.
+
+## What was done
+
+- **The finder**, `tools/check_toplevel_const.py`: a libclang walk (`python3-clang`)
+  over a compile database. `clang-tidy misc-const-correctness` reports nothing on C, so
+  it counts, per pointer binding, the writes to the pointer itself (`=`, compound
+  assignment, `++`/`--`, `&p`), not writes through it, and lists four categories:
+  `table` (a file-scope array of non-`const` pointers whose own translation unit never
+  assigns an element), `local`, `assigned-once` and `parameter` (counted only). It
+  always exits 0. The image has no `python3-clang`, so it ran in the agent's sandbox
+  (reading an AST is not running the project's code) on a clang compile database of the
+  worktree; `tasks/lint-fatal-gate.md` records what wiring it in needs.
+- **Counts on 2026-12-22** (before; after): tables 4; 0. Locals initialized once and
+  never written 38; 0. Declared, then assigned once 50; 47. Parameters 373; 373.
+- **The 4 tables** became `T *const`: `src/audio/sound.c` `game_fx_names`,
+  `src/game/credits.c` `credits` and `src/game/switchCallbacks.c` `callbackList` (both
+  also made `static`, since nothing else names them), and `src/game/globals.c`
+  `lc_lod_names` with its `extern` in `src/include/video/video.h`.
+- **The 38 locals** got `const`, by a codemod that ran the finder and edited each
+  declaration in place (idempotent: a second run found nothing; removed at archive, in
+  the git history as `tasks/adhoc/toplevel-const-pointers/apply_locals.py`). Two of them
+  are in `nebu/audio/SoundSystem.cpp`; the rest are in `src/` (the `Data *data` and
+  `AI *ai` locals in `computer*.c`, `engine.c` and `event.c`, the four `ai_getDistances`
+  distance pointers, `model.c`'s buffers, the screenshot and art paths,
+  `trail_geometry.c`'s vertex pointers, and others).
+- **3 adjacent declared-then-assigned locals** were merged into one `const` declaration:
+  `engine.c` `resetPlayerData` `startIndex`, `init.c` `initConfiguration` `path`,
+  `model.c` `gltron_Mesh_LoadFromFile` `faceCount`. The other 47 were left (decision 1).
+- clang-format ran on the 19 changed source files by name (it realigned the `credits`
+  and `callbackList` initializers under their longer declarations); ruff format and
+  check ran on the Python by name.
+
+## Verification
+
+- gcc and clang, Debug and Release, at the `-Werror` gate (`make shell-exec`): all four
+  clean, 0 warnings.
+- The image gate: the Dockerfile's build steps (configure with `/usr/local`, build,
+  install, ctest, then `tools/sanitizer-gate.sh`) ran through `make shell-exec` on the
+  final tree of the batch, in an image built earlier the same night from this branch
+  (tagged `gltron-overnight`, the maintainer's `gltron` image untouched). A full nested
+  `make image` of the final tree was queued but did not get the shared build lock that
+  night (other projects' builds held it), so the Dockerfile change itself was not
+  exercised by `podman build`. ctest and the sanitizer gate (UBSan-trap and ASan, the
+  timedemo and a menu-started game) passed.
+- The menu walk and rc test (`tasks/adhoc/replace-nebu-and-lua-with-c/menu-walk.sh`,
+  `rc-test.sh`; `settings.c` and `credits.c` changed) on the maintainer's `gltron` image
+  (built from `master`) and on a build of this task's tree: both exited 0, all 34
+  screens matched by `shots.py` (0 to 4,085 differing pixels, the pulsing menu highlight
+  and the animated backdrop; 147,030 in the running-game case, the same scene a few
+  frames apart, as in earlier runs), and `rc-test.sh` found the same seven saved
+  settings.
+
+## Play-test for the maintainer (real display)
+
+The credits screen (Quit from the main menu) scrolls the same names, and the engine,
+crash and recognizer sound effects play in a game.
