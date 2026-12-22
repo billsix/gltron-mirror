@@ -19,7 +19,7 @@ of the steps below.
 
 gltron last built and ran on macOS under SDL2 and autotools (commit `21113968`, "opengl
 on macos, working, but a hack with sdl2 sound"). Since then the build moved to CMake and
-the game to SDL3, SDL3_sound and SDL3_image, and nobody has built it on a Mac. Done
+the game to SDL3, SDL3_mixer and SDL3_image, and nobody has built it on a Mac. Done
 means the maintainer has built and run the current tree on his Mac, and any fix it
 needed is committed (or written up here).
 
@@ -27,13 +27,13 @@ needed is committed (or written up here).
 
 - The SDL2-era hack lives in `configure.ac` in commit `21113968`: `configure` linked
   `-lSDL2_sound` explicitly and used the `OpenGL` framework on `darwin*`. The autotools
-  build is gone; `CMakeLists.txt` now finds SDL3, SDL3_sound and SDL3_image through
+  build is gone; `CMakeLists.txt` now finds SDL3, SDL3_mixer and SDL3_image through
   `pkg_check_modules(... IMPORTED_TARGET ...)` and OpenGL through CMake's `FindOpenGL`,
-  which picks the framework on macOS. Whether the SDL3_sound link still needs an
+  which picks the framework on macOS. Whether the SDL3_mixer link still needs an
   explicit library on macOS is what the run shows.
 - `INSTALL` lists the dependencies; on Homebrew they are `sdl3`, `sdl3_image`,
-  `sdl3_sound` (if packaged; otherwise built from source), `glew`, `pkg-config`,
-  `cmake`, `ninja`.
+  `sdl3_mixer` (it must be built with libxmp, which decodes the `.it` music), `glew`,
+  `pkg-config`, `cmake`, `ninja`.
 - The C is `-std=gnu23` (`CMAKE_C_STANDARD 23`): Apple clang must accept `nullptr` and
   the standard attributes (Apple clang 15 / Xcode 15 or later); see
   `tasks/archive/2026/12/22/c23-port-investigation.md` for the compiler baseline.

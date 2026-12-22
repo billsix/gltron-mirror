@@ -26,8 +26,8 @@ dnf install -y \
               SDL3-devel \
               SDL3_image \
               SDL3_image-devel \
-              SDL3_sound \
-              SDL3_sound-devel \
+              SDL3_mixer \
+              SDL3_mixer-devel \
               clang \
               clang-tools-extra \
               cmake \

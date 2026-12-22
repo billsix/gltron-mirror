@@ -31,6 +31,12 @@ lost when the completed-task post-mortem was collapsed to a one-line pointer.
   hand-rolled `Vector3 *` dot product to `HMM_DotV3`. The concern (also flagged in the
   archive around line 316) is that the pitch-shift effect needs an ear check, not just a
   compile/run check.
+- **Where the pitch math lives now:** the nebu mixer was replaced by SDL3_mixer on
+  2026-12-22 (`tasks/archive/2026/12/22/nebu-audio-to-sdl3-mixer.md`); the same Doppler
+  and speed pitch, `HMM_DotV3` included, is `source_Modifiers` in
+  `src/audio/sound_glue.cpp`. Recordings of the engines before and after that port are
+  in `tasks/reference/audio/` (how to play them: `tasks/reference/nebu-replacements.md`,
+  "audio").
 - **Why a listen-test:** the sandbox has no audio device, so only Bill can confirm the
   effect sounds correct on his host.
 

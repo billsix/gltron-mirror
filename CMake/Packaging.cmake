@@ -5,9 +5,9 @@
 # bundled on Fedora crashed in dl_init, the same offset in each, which points
 # at its rewriting of the ELF files (tasks/archive/2026/04/27/appimage-target.md).
 # Instead the AppImage carries unmodified copies of the SDL3 libraries gltron
-# links (SDL3, SDL3_image, SDL3_sound) in usr/lib, and packaging/AppRun puts
+# links (SDL3, SDL3_image, SDL3_mixer) in usr/lib, and packaging/AppRun puts
 # that directory on LD_LIBRARY_PATH. Everything else (libc, OpenGL, GLEW,
-# the image and sound decoders SDL3_image and SDL3_sound load) comes from the
+# the image and sound decoders SDL3_image and SDL3_mixer load) comes from the
 # host, so the AppImage needs a host with a glibc at least as new as the build
 # image's.
 
@@ -68,7 +68,7 @@ set(APPDIR "${CPACK_TEMPORARY_DIRECTORY}")
 
 # Copy the SDL3 libraries the staged binary links, unmodified, into usr/lib.
 # The include pattern matches libSDL3.so.0, libSDL3_image.so.0 and
-# libSDL3_sound.so.0 (any library whose name starts with "libSDL3"); the
+# libSDL3_mixer.so.0 (any library whose name starts with "libSDL3"); the
 # exclude pattern ".*" leaves every other library to the host.
 file(GET_RUNTIME_DEPENDENCIES
   EXECUTABLES "${APPDIR}/usr/bin/gltron"
@@ -81,7 +81,7 @@ if(UNRESOLVED_LIBRARIES)
 endif()
 list(LENGTH SDL3_LIBRARIES SDL3_LIBRARY_COUNT)
 if(NOT SDL3_LIBRARY_COUNT EQUAL 3)
-  message(FATAL_ERROR "expected SDL3, SDL3_image and SDL3_sound; found: ${SDL3_LIBRARIES}")
+  message(FATAL_ERROR "expected SDL3, SDL3_image and SDL3_mixer; found: ${SDL3_LIBRARIES}")
 endif()
 file(MAKE_DIRECTORY "${APPDIR}/usr/lib")
 foreach(LIBRARY IN LISTS SDL3_LIBRARIES)

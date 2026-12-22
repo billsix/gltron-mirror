@@ -36,7 +36,7 @@ set(GLTRON_DATA_DIR "${CMAKE_INSTALL_FULL_DATADIR}/gltron"
 
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(SDL3 REQUIRED IMPORTED_TARGET sdl3>=3.2.0)
-pkg_check_modules(SDL3_SOUND REQUIRED IMPORTED_TARGET sdl3-sound)
+pkg_check_modules(SDL3_MIXER REQUIRED IMPORTED_TARGET sdl3-mixer)
 pkg_check_modules(SDL3_IMAGE REQUIRED IMPORTED_TARGET sdl3-image)
 
 find_package(OpenGL REQUIRED)

@@ -31,7 +31,7 @@ is as much to *understand the workflow* as to ship.
   prefix must be `/app`; `DATA_DIR` then bakes to `/app/share/gltron`).
 - [ ] **Sandbox permissions (`finish-args`).** Work out the minimum gltron needs:
   `--device=dri` (GL), `--socket=wayland` + `--socket=fallback-x11`,
-  `--socket=pulseaudio` (SDL3_sound), and `--share=network` *only* if
+  `--socket=pulseaudio` (SDL3_mixer), and `--share=network` *only* if
   `GLTRON_NETWORK=ON`. Verify GL/audio actually work under the sandbox.
 - [ ] **Save files & config under the sandbox — the main learning target.** Today gltron
   writes `~/.gltronrc` (`RC_NAME`), screenshots (`GLTRON_SNAPSHOT_DIR`), and a prefs dir
