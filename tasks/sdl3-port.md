@@ -1,13 +1,11 @@
 # Port from SDL2 to SDL3
 
-**Status:** **shipped 2026-05-08** on Linux; the follow-ups below are approved (William
-Emerison Six <billsix@gmail.com>, 2026-12-22, overnight batch).
+**Completed:** 2026-12-22 (William Emerison Six <billsix@gmail.com>). The port shipped
+on Linux 2026-05-08; its follow-ups were done 2026-12-22 in an overnight batch, by the
+agent, on the maintainer's decisions (below). One maintainer play-test is pending
+(below).
 
-**Priority:** 6
-
-**Difficulty:** 5
-
-## What landed
+## What landed (2026-05-08)
 
 - `CMakeLists.txt` and per-subdir CMakeLists swapped from
   `pkg_check_modules(... sdl2/SDL2_sound)` to `sdl3/sdl3-sound` and every
@@ -90,12 +88,6 @@ Emerison Six <billsix@gmail.com>, 2026-12-22, overnight batch).
   - The `#ifndef macintosh` `SDL_LockAudio` / `SDL_UnlockAudio` fallbacks were removed
     (those APIs are gone in SDL3); the semaphore branch is now unconditional.
 
-### Dead code left in place
-
-- `nebu/audio/music_rwop.c` is not built by any CMakeLists and still references SDL2
-  `SDL_RWops`. Trim it as part of the broader "reduce nebu surface" task in
-  [modernization-survey.md](modernization-survey.md), not here.
-
 ## Smoke test result
 
 The Fedora 44 container build configures, compiles, links against `libSDL3.so.0` +
@@ -110,33 +102,43 @@ The Fedora 44 container build configures, compiles, links against `libSDL3.so.0`
 - On exit, the new `nebu_System_Shutdown()` ordering eliminates the previous
   `corrupted size vs. prev_size` heap abort.
 
-The container does not have an interactive display attached for full gameplay, so the
-"30s of AI match" verification from `modernization-survey.md` was not exercised. Run
-that on the host to finalise the smoke test.
+The container had no interactive display, so the 30-second AI match was not run; it is
+item 1 of the play-test below.
 
-## Follow-ups not in scope here
+## Follow-ups (2026-12-22)
 
-- macOS rebuild + the SDL2-sound hack referenced in commit `21113968` may need an SDL3
-  equivalent.
-- The "buffer underrun" prints from `SourceMusic::Mix` are not new but worth a closer
-  look — the message fires whenever the decoder hasn't filled enough buffer for the next
-  mixer chunk. They appear during music load and may also appear under audio-thread
-  pressure.
-- AppImage packaging (`tasks/archive/2026/04/27/appimage-target.md`) was previously
-  bundling the host's SDL2-compat-shim; with a real SDL3 binary the bundling logic
-  should be revisited.
+Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-22), and what was done:
 
-## Decisions on the follow-ups (William Emerison Six <billsix@gmail.com>, 2026-12-22)
+1. **`nebu/audio/music_rwop.c` deleted.** It was dead SDL2 code (`SDL_RWops`) that no
+   CMakeLists compiled.
+2. **macOS split out** as the blocked task `tasks/verify-sdl3-build-on-macos.md`
+   (blocked on the maintainer's Mac). It covers whether the SDL2-era sound hack of
+   commit `21113968` (an explicit `-lSDL2_sound` in the autotools `configure.ac`) needs
+   an equivalent under CMake.
+3. **"buffer underrun!" prints** were folded into `tasks/nebu-audio-to-sdl3-mixer.md`,
+   which replaces `SourceMusic::Mix`.
+4. **AppImage rebuilt and fixed.** `make appimage` built
+   `out/gltron-0.71.6-Linux.appimage`; extracted, it held `AppRun`, the desktop file,
+   the icon, `usr/bin/gltron` and `usr/share/gltron/{art,data,music,sounds}`, and no
+   library at all: no SDL2, but no SDL3, SDL3_image or SDL3_sound either, so it ran only
+   on a host with the same SDL3 libraries. The generated cpack script
+   (`CMake/Packaging.cmake`) now copies the three SDL3 libraries the binary links (found
+   with `file(GET_RUNTIME_DEPENDENCIES)`, copied with their symlink chain, unmodified:
+   no patchelf, which is what broke the linuxdeploy attempt recorded in
+   `tasks/archive/2026/04/27/appimage-target.md`) into `usr/lib`, and fails the package
+   if it does not find exactly those three. `packaging/AppRun` puts `usr/lib` first on
+   `LD_LIBRARY_PATH`. Verified in the image: the rebuilt AppImage holds
+   `libSDL3.so.0.4.22`, `libSDL3_image.so.0.4.8` and `libSDL3_sound.so.0.2.0` (with
+   their soname links), and a headless timedemo run of the extracted `AppRun` exited 0
+   with `LD_DEBUG=libs` showing all three loaded from `usr/lib`. The other libraries
+   (glibc, OpenGL, GLEW, the decoders SDL3_image and SDL3_sound load) still come from
+   the host; the AppImage was not tried on another distribution.
+5. **The 30-second AI match** is on the play-test list below.
 
-1. Delete `nebu/audio/music_rwop.c` (dead SDL2 code no build compiles; the
-   `modernization-survey.md` it was deferred to no longer exists).
-2. macOS: split into a blocked task, "verify the SDL3 build on macOS" (including whether
-   the commit `21113968` sound hack needs an SDL3 equivalent), blocked on the
-   maintainer's Mac.
-3. "buffer underrun!" prints: folded into `tasks/nebu-audio-to-sdl3-mixer.md`, which
-   replaces `SourceMusic::Mix`.
-4. AppImage: rebuild `make appimage`, list what it bundles, and fix it if it carries
-   SDL2 or misses SDL3, SDL3_image or SDL3_sound.
-5. The 30-second AI match on a real display joins the gltron play-test list.
+## Play-test for the maintainer (real display)
 
-Then this task is archived.
+1. Start a game with all four players set to Computer (Configure Players), and watch it
+   for 30 seconds: the cycles steer, trails and crashes draw, the music and engine
+   sounds play, and nothing stalls.
+2. Run `out/gltron-0.71.6-Linux.appimage` (after `make appimage`) on the host: the menu
+   shows and a game starts.
