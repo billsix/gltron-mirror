@@ -165,6 +165,9 @@ alternatives, deletions) live in the archived task docs:
   `{}` initializers; GCC 13+ / Clang 16+) — the decision record is
   `tasks/archive/2026/12/22/c23-port-investigation.md` (follow-up:
   `tasks/verify-c23-build-on-windows.md`)
+- Naming and scope rules applied to C, C++ and bash (192 survey leads, three locals
+  inlined, the rest left with reasons) —
+  `tasks/archive/2026/12/22/apply-naming-and-scope-rules-per-language.md`
 
 When starting a new task, add a one-line entry under "Active" here pointing at a
 `tasks/<slug>.md` file, and keep the task file updated with status, approach, and open
