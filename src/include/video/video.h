@@ -127,7 +127,7 @@ extern int* quadBufIndex;
 #endif
 
 #define LC_LOD 3
-extern const char* lc_lod_names[];
+extern const char* const lc_lod_names[];
 
 extern int gTokenRecognizer;
 extern int gTokenRecognizerQuad;

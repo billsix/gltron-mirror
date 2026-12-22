@@ -301,7 +301,7 @@ static bool readQuoted(const char* s, char* value, size_t size) {
 }
 
 static void readLine(char* line, const char* path, int number) {
-  char* s = skipSpace(line);
+  char* const s = skipSpace(line);
   if (*s == 0 || *s == '#' || strncmp(s, "--", 2) == 0) return;
 
   char* const equals = strchr(s, '=');

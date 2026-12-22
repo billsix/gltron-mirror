@@ -193,7 +193,7 @@ void gui_LoadResources(void) {
            "data/babbage.ftx");
   pFont = nebu_Font_Load(font_path, PATH_ART);
   {
-    char* path = nebu_FS_GetPath(PATH_ART, "gui.png");
+    char* const path = nebu_FS_GetPath(PATH_ART, "gui.png");
     if (!path) return;  // TODO: error handling
 
     pBackground = nebu_2d_LoadPNG(path, 0);

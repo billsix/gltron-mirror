@@ -40,7 +40,7 @@ void doPngScreenShot(const Visual* display) {
   static int last_png_num; /* store last free file index. */
   nebu_Surface* pScreen;
 
-  char* path = getNextFilename(".png", &last_png_num);
+  char* const path = getNextFilename(".png", &last_png_num);
   if (!path) return;
 
   pScreen = nebu_Video_GrabScreen(display->w, display->h);
@@ -53,7 +53,7 @@ void doBmpScreenShot(const Visual* display) {
   static int last_bmp_num; /* store last free file index. */
   nebu_Surface* pScreen;
 
-  char* path = getNextFilename(".bmp", &last_bmp_num);
+  char* const path = getNextFilename(".bmp", &last_bmp_num);
   if (!path) return;
 
   pScreen = nebu_Video_GrabScreen(display->w, display->h);

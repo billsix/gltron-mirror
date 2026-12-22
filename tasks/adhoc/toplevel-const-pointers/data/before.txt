@@ -1,0 +1,96 @@
+== table: 4
+src/audio/sound.c:12:20	<file scope>	static const char * game_fx_names [ ] = { # if 1 "game_engine.wav" , "game_crash.wav" , "game_recogn
+src/game/credits.c:14:13	<file scope>	const char * credits [ ] = { "" , "   GLtron is written by " "\x03" "4" "Andreas Umbach" , "" , " Co
+src/game/globals.c:32:13	<file scope>	const char * lc_lod_names [ ] = { "lightcycle-high.obj" , "lightcycle-med.obj" , "lightcycle-low.obj
+src/game/switchCallbacks.c:25:12	<file scope>	Callbacks * callbackList [ N_CALLBACKS ] = { & gameCallbacks , & guiCallbacks , & pauseCallbacks , &
+== local: 38
+nebu/audio/SoundSystem.cpp:41:13	Callback	Source * s = ( Source * ) p -> data
+nebu/audio/SoundSystem.cpp:59:13	Idle	Source * source = ( Source * ) p -> data
+src/configuration/settings.c:304:9	readLine	char * s = skipSpace ( line )
+src/game/computer.c:107:9	doComputerActive	Data * data = game -> player [ player ] . data
+src/game/computer_utilities.c:111:9	ai_getDistances	AI * ai = game -> player [ player ] . ai
+src/game/computer_utilities.c:202:7	ai_left	AI * ai = game -> player [ player ] . ai
+src/game/computer_utilities.c:223:7	ai_right	AI * ai = game -> player [ player ] . ai
+src/game/computer_utilities.c:44:10	ai_getDistances	float * front = & distances -> front
+src/game/computer_utilities.c:45:10	ai_getDistances	float * right = & distances -> right
+src/game/computer_utilities.c:46:10	ai_getDistances	float * left = & distances -> left
+src/game/computer_utilities.c:47:10	ai_getDistances	float * backleft = & distances -> backleft
+src/game/engine.c:243:9	doTurn	Data * data = game -> player [ e -> player ] . data
+src/game/engine.c:57:13	game_CreatePlayers	Player * p = ( * ppGame ) -> player + i
+src/game/engine.c:75:19	game_FreePlayers	const Player * p = pGame -> player + i
+src/game/event.c:153:9	applyBooster	Data * data = game -> player [ player ] . data
+src/game/event.c:171:9	applyWallBuster	Data * data = game -> player [ player ] . data
+src/game/event.c:187:9	applyDecceleration	Data * data = game -> player [ player ] . data
+src/game/event.c:200:9	applyWallAcceleration	Data * data = game -> player [ player ] . data
+src/game/event.c:267:11	doMovement	Data * data = game -> player [ i ] . data
+src/game/event.c:467:18	Game_Idle	nebu_List * l = p
+src/game/event.c:495:14	createEvent	GameEvent * e = ( GameEvent * ) malloc ( sizeof ( GameEvent ) )
+src/game/gui.c:196:11	gui_LoadResources	char * path = nebu_FS_GetPath ( PATH_ART , "gui.png" )
+src/game/resource.c:101:10	resource_Get	Token * pToken = findToken ( token )
+src/game/resource.c:64:12	resource_Free	Token * pToken = ( Token * ) p -> data
+src/video/artpack.c:143:11	artpack_LoadSurfaces	char * path = nebu_FS_GetPath ( PATH_ART , pHUDNames [ i ] )
+src/video/model.c:189:11	gltron_Mesh_LoadFromFile	int * * lookup = malloc ( sizeof ( int * ) * ( size_t ) iVertex )
+src/video/model.c:91:9	gltron_Mesh_LoadFromFile	vec3 * pVertices = malloc ( sizeof ( vec3 ) * MAX_VERTICES )
+src/video/model.c:92:9	gltron_Mesh_LoadFromFile	vec3 * pNormals = malloc ( sizeof ( vec3 ) * MAX_NORMALS )
+src/video/model.c:98:16	gltron_Mesh_LoadFromFile	gltron_Mesh * pMesh = malloc ( sizeof ( gltron_Mesh ) )
+src/video/screenshot.c:43:9	doPngScreenShot	char * path = getNextFilename ( ".png" , & last_png_num )
+src/video/screenshot.c:56:9	doBmpScreenShot	char * path = getNextFilename ( ".bmp" , & last_bmp_num )
+src/video/trail_geometry.c:124:15	trailGeometry	const Data * pData = pPlayer -> data
+src/video/trail_geometry.c:236:15	bowGeometry	const Data * pData = pPlayer -> data
+src/video/trail_geometry.c:57:9	storeVertex	vec3 * pVertices = pMesh -> pVertices + offset
+src/video/trail_geometry.c:58:9	storeVertex	vec3 * pNormals = pMesh -> pNormals + offset
+src/video/trail_geometry.c:59:9	storeVertex	vec2 * pTexCoords = pMesh -> pTexCoords + offset
+src/video/video.c:174:13	initVideoData	Visual * d = gScreen
+src/video/video.c:209:19	video_ResetData	PlayerVisual * pV = gPlayerVisuals + i
+== assigned-once: 50
+nebu/base/util.c:41:14	nebu_List_Free	nebu_List * pNext
+nebu/input/input_system.c:159:15	nebu_Intern_HandleInput	const char * key_name
+nebu/input/input_system.c:52:13	nebu_Input_Init	char * endptr
+nebu/video/2d.c:22:12	nebu_2d_Create	nebu_2d * p2d
+nebu/video/2d.c:25:18	nebu_2d_Create	unsigned char * pixels
+nebu/video/font.c:120:11	nebu_Font_Load	char * texname
+nebu/video/font.c:121:11	nebu_Font_Load	char * path
+nebu/video/font.c:82:15	nebu_Font_Load	file_handle file
+nebu/video/pixels.c:14:18	scalePixelBitmap	unsigned char * data
+nebu/video/pixels.c:62:18	scalePixels	unsigned char * data
+src/audio/sound.c:27:9	Sound_loadFX	char * path
+src/audio/sound_glue.cpp:84:21	Audio_Idle	const Player * p
+src/audio/sound_glue.cpp:85:24	Audio_Idle	Sound :: Source3D * p3d
+src/configuration/settings.c:343:9	readLine	char * number_end
+src/game/camera.c:185:11	playerCamera	Camera * cam
+src/game/camera.c:186:15	playerCamera	const Data * data
+src/game/camera.c:320:17	doCameraMovement	const Player * p
+src/game/computer.c:34:7	doComputerSimple	AI * ai
+src/game/computer.c:35:9	doComputerSimple	Data * data
+src/game/computer.c:36:17	doComputerSimple	const Player * me
+src/game/computer.c:37:34	doComputerSimple	const Player * him
+src/game/engine.c:230:13	newTrail	segment2 * s
+src/game/engine.c:89:9	resetPlayerData	Data * data
+src/game/engine.c:90:7	resetPlayerData	AI * ai
+src/game/engine.c:93:8	resetPlayerData	int * startIndex
+src/game/event.c:88:23	crashTestPlayers	const segment2 * wall
+src/game/init.c:64:11	initConfiguration	char * path
+src/game/level.c:41:15	game_CreateLevel	game_level * l
+src/game/resource.c:143:10	resource_GetToken	Token * pToken
+src/game/timedemo.c:23:18	idleTimedemo	l
+src/video/artpack.c:113:14	initArtpacks	nebu_List * artList
+src/video/fonts.c:9:9	initFonts	char * path
+src/video/gamegraphics.c:136:22	drawCycleShadow	const gltron_Mesh * cycle
+src/video/graphics_hud.c:213:10	drawCircle	float * pVertices
+src/video/graphics_hud.c:214:10	drawCircle	float * pColors
+src/video/graphics_hud.c:215:17	drawCircle	unsigned int * pIndices
+src/video/level.c:74:16	video_CreateLevel	video_level * l
+src/video/level.c:92:14	loadMesh	nebu_Mesh * pMesh
+src/video/load_texture.c:16:9	loadTextureData	char * path
+src/video/load_texture.c:53:14	loadTexture	texture * newtex
+src/video/material.c:25:25	readMaterialLibraryFromFile	gltron_Mesh_Material * pMaterials
+src/video/material.c:30:9	readMaterialLibraryFromFile	char * path
+src/video/material.c:31:10	readMaterialLibraryFromFile	gzFile f
+src/video/model.c:102:10	gltron_Mesh_LoadFromFile	gzFile f
+src/video/model.c:244:12	gltron_Mesh_LoadFromFile	int * faceCount
+src/video/model.c:365:29	gltron_Mesh_DrawExplosion	vertex
+src/video/screenshot.c:41:17	doPngScreenShot	nebu_Surface * pScreen
+src/video/screenshot.c:54:17	doBmpScreenShot	nebu_Surface * pScreen
+src/video/trail.c:87:15	drawTrailLines	const Data * data
+src/video/trail.c:88:17	drawTrailLines	const Camera * cam
+== parameter: 373

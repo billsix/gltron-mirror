@@ -140,7 +140,7 @@ void artpack_LoadSurfaces(void) {
                              "hud-mask-buster.png"};
   int i;
   for (i = 0; i < eHUDElementCount; i++) {
-    char* path = nebu_FS_GetPath(PATH_ART, pHUDNames[i]);
+    char* const path = nebu_FS_GetPath(PATH_ART, pHUDNames[i]);
     assert(!gpTokenHUD[i]);
 
     gpTokenHUD[i] = resource_GetToken(path, eRT_2d);

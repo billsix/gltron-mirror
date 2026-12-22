@@ -171,7 +171,7 @@ void initVideoData(void) {
   gViewportType = getSettingi("display_type");
 
   {
-    Visual* d = gScreen;
+    Visual* const d = gScreen;
     d->w = getSettingi("width");
     d->h = getSettingi("height");
     d->vp_x = 0;
@@ -206,7 +206,7 @@ void video_ResetData(void) {
   printf("[status] reset video data\n");
 
   for (i = 0; i < game->players; i++) {
-    PlayerVisual* pV = gPlayerVisuals + i;
+    PlayerVisual* const pV = gPlayerVisuals + i;
     memcpy(pV->pColorDiffuse,
            gArtpackColors.model_diffuse[i],
            sizeof pV->pColorDiffuse);

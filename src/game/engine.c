@@ -54,7 +54,7 @@ void game_CreatePlayers(int players, Game** ppGame, Game2** ppGame2) {
   (*ppGame)->winner = -1;
   (*ppGame)->player = (Player*)malloc((size_t)players * sizeof(Player));
   for (i = 0; i < players; i++) {
-    Player* p = (*ppGame)->player + i;
+    Player* const p = (*ppGame)->player + i;
     p->ai = (AI*)malloc(sizeof(AI));
     p->data = (Data*)malloc(sizeof(Data));
     p->data->trails = (segment2*)malloc(MAX_TRAIL * sizeof(segment2));
@@ -72,7 +72,7 @@ void game_FreePlayers(Game* pGame, Game2* pGame2) {
 
   // Game
   for (i = 0; i < pGame->players; i++) {
-    const Player* p = pGame->player + i;
+    const Player* const p = pGame->player + i;
     free(p->ai);
     free(p->data->trails);
     free(p->data);
@@ -90,8 +90,7 @@ void resetPlayerData(void) {
   AI* ai;
   int not_playing = 0;
 
-  int* startIndex;
-  startIndex = malloc((size_t)game->players * sizeof(int));
+  int* const startIndex = malloc((size_t)game->players * sizeof(int));
   nebu_RandomPermutation(game->players, startIndex);
 
   for (i = 0; i < game->players; i++) {
@@ -240,7 +239,7 @@ void newTrail(Data* data) {
 }
 
 void doTurn(const GameEvent* e, int direction) {
-  Data* data = game->player[e->player].data;
+  Data* const data = game->player[e->player].data;
   newTrail(data);
   data->last_dir = data->dir;
   data->dir = (data->dir + direction) % 4;

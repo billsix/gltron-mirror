@@ -104,7 +104,7 @@ void doComputerSimple(int player, int target, const AI_Distances* distances) {
 
 // play against the other player, either cut him off, or take evasive action
 void doComputerActive(int player, int target, const AI_Distances* distances) {
-  Data* data = game->player[player].data;
+  Data* const data = game->player[player].data;
   const AI* const ai = game->player[player].ai;
 
   AI_Configuration config;
