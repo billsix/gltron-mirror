@@ -22,13 +22,15 @@ void game_Callbacks_InitCurrent(void) {
 }
 
 #define N_CALLBACKS 7
-static Callbacks* const callbackList[N_CALLBACKS] = {&gameCallbacks,
-                                                     &guiCallbacks,
-                                                     &pauseCallbacks,
-                                                     &configureCallbacks,
-                                                     &promptCallbacks,
-                                                     &creditsCallbacks,
-                                                     &timedemoCallbacks};
+static Callbacks* const callbackList[] = {&gameCallbacks,
+                                          &guiCallbacks,
+                                          &pauseCallbacks,
+                                          &configureCallbacks,
+                                          &promptCallbacks,
+                                          &creditsCallbacks,
+                                          &timedemoCallbacks};
+static_assert(sizeof callbackList / sizeof callbackList[0] == N_CALLBACKS,
+              "N_CALLBACKS counts callbackList");
 
 void setCallback(const char* name) {
   int i;

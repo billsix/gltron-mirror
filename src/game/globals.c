@@ -32,6 +32,8 @@ float rec_spec_color[] = {0.05f, 0.14f, 0.05f, 0.50f};
 const char* const lc_lod_names[] = {"lightcycle-high.obj",
                                     "lightcycle-med.obj",
                                     "lightcycle-low.obj"};
+static_assert(sizeof lc_lod_names / sizeof lc_lod_names[0] == LC_LOD,
+              "one model file per lightcycle level of detail");
 
 float camAngle = 0;
 float cam_phi = 0;

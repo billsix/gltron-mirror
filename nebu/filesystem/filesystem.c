@@ -58,7 +58,7 @@ void nebu_FS_SetupPath(int tag, int nDirs, const char** directories) {
   }
 }
 
-char* nebu_FS_GetPath(int tag, const char* filename) {
+[[nodiscard]] char* nebu_FS_GetPath(int tag, const char* filename) {
   nebu_List* p;
   for (p = path_list; p->next != nullptr; p = p->next) {
     const nebu_FS_PathConfig* const pConfig = (nebu_FS_PathConfig*)p->data;

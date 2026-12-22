@@ -21,6 +21,8 @@ static const char* const game_fx_names[] = {
     "game_recognizer.ogg"
 #endif
 };
+static_assert(sizeof game_fx_names / sizeof game_fx_names[0] == NUM_GAME_FX,
+              "one file name per sound effect");
 
 void Sound_loadFX(void) {
   int i;

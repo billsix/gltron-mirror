@@ -38,7 +38,8 @@ static SDL_EnumerationResult SDLCALL appendEntry(void* userdata,
    nullptr), hidden ones skipped, in the order the system returns them. The
    list ends with an empty node; caller frees. A directory that cannot be read
    gives an empty list. */
-nebu_List* readDirectoryContents(const char* dirname, const char* prefix) {
+[[nodiscard]] nebu_List* readDirectoryContents(const char* dirname,
+                                               const char* prefix) {
   nebu_List* const l = (nebu_List*)malloc(sizeof(nebu_List));
   l->next = nullptr;
   DirectoryListing listing = {prefix, l};

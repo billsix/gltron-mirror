@@ -16,7 +16,7 @@
 /*
     getNextFilename - find the next free filename in series.
  */
-static char* getNextFilename(const char* suffix, int* start_at) {
+[[nodiscard]] static char* getNextFilename(const char* suffix, int* start_at) {
   char* path = nullptr;
   char fname[PATH_MAX];
   do {

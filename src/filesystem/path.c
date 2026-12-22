@@ -67,7 +67,7 @@ printf("directories:\n"
   makeDirectory(snapshots_dir);
 }
 
-char* getPath(ePathLocation eLocation, const char* filename) {
+[[nodiscard]] char* getPath(ePathLocation eLocation, const char* filename) {
   char* const path = getPossiblePath(eLocation, filename);
   if (path == nullptr) return nullptr;
   if (nebu_FS_Test(path)) return path;

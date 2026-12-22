@@ -53,23 +53,35 @@ void console_Seek(int range) {
         the function will handle adding them when appropriate.
  */
 void displayMessage(outloc_e where, const char* fmt_str, ...) {
-  char message[CONSOLE_WIDTH];
   va_list ap;
-
   va_start(ap, fmt_str);
 
+  /* Formatting consumes a va_list, so each destination formats from its own
+     copy of the arguments. */
   if (where & TO_CONSOLE) {
-    vsprintf(message, fmt_str, ap);
+    va_list console_ap;
+    va_copy(console_ap, ap);
+    char message[CONSOLE_WIDTH];
+    vsnprintf(message, sizeof message, fmt_str, console_ap);
+    va_end(console_ap);
     consoleAddLine(message);
   }
 
   if (where & TO_STDOUT) {
-    vfprintf(stdout, fmt_str, ap);
+    va_list stdout_ap;
+    va_copy(stdout_ap, ap);
+    vfprintf(stdout, fmt_str, stdout_ap);
+    va_end(stdout_ap);
     fputc('\n', stdout);
   }
 
   if (where & TO_STDERR) {
-    vfprintf(stderr, fmt_str, ap);
+    va_list stderr_ap;
+    va_copy(stderr_ap, ap);
+    vfprintf(stderr, fmt_str, stderr_ap);
+    va_end(stderr_ap);
     fputc('\n', stderr);
   }
+
+  va_end(ap);
 }
