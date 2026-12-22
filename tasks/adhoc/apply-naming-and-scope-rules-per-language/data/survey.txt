@@ -1,0 +1,211 @@
+== c++: 1 files, 17 scopes
+-- functions named exactly twice (definition and one call)
+src/audio/sound_glue.cpp:266: Audio_StartEngine []
+src/audio/sound_glue.cpp:43: output_decoders []
+-- locals named exactly twice inside their function
+src/audio/sound_glue.cpp:97: float vx = (1 - t) * dirsX[p->data->last_dir] + t * dirsX[p->data->dir];
+src/audio/sound_glue.cpp:98: float vy = (1 - t) * dirsY[p->data->last_dir] + t * dirsY[p->data->dir];
+src/audio/sound_glue.cpp:118: float speedShift = ( 1 - t ) * 0.4 + t * 0.3;
+src/audio/sound_glue.cpp:119: float pitchShift = ( 1 - t ) * 0.9 + t * 1.0;
+src/audio/sound_glue.cpp:156: HMM_Vec3 v1 = HMM_V3(tgt[0], tgt[1], tgt[2]);
+src/audio/sound_glue.cpp:157: HMM_Vec3 v2 = HMM_V3(cam[0], cam[1], cam[2]);
+src/audio/sound_glue.cpp:304: sample_engine = new Sound::SourceSample(sound);
+src/audio/sound_glue.cpp:308: sample_crash = new Sound::SourceSample(sound);
+src/audio/sound_glue.cpp:312: sample_recognizer = new Sound::SourceSample(sound);
+== c: 155 files, 612 scopes
+-- functions named exactly twice (definition and one call)
+src/game/game.c:31: GameMode_Idle []
+src/audio/sound.c:67: Sound_stop []
+nebu/include/audio/nebu_SourceCopy.h:11: SourceCopy [Sound::SourceCopy]
+nebu/include/audio/nebu_SourceEngine.h:9: SourceEngine [Sound::SourceEngine]
+nebu/video/video_system.c:92: SystemSetGamma []
+src/game/32bit_warning.c:85: _32bit_warning_Exit []
+src/game/32bit_warning.c:57: _32bit_warning_Idle []
+src/game/32bit_warning.c:83: _32bit_warning_Init []
+src/game/32bit_warning.c:68: _32bit_warning_Key []
+src/game/computer_utilities.c:198: ai_left []
+src/game/computer_utilities.c:219: ai_right []
+nebu/filesystem/directory.c:20: appendEntry []
+src/game/event.c:150: applyBooster []
+src/game/event.c:186: applyDecceleration []
+src/game/menus.c:265: applyVideoChanges []
+src/game/event.c:195: applyWallAcceleration []
+src/game/event.c:168: applyWallBuster []
+src/video/artpack.c:130: artpack_LoadSurfaces []
+src/video/skybox.c:6: bindSkyboxTexture []
+nebu/base/nebu_geom.c:161: box3_Init []
+nebu/video/video_system.c:102: chooseFirstWindowSize []
+src/game/camera.c:39: clampCam []
+src/video/gamegraphics.c:39: clearScreen []
+src/game/level.c:28: computeBoundingBox []
+src/game/event.c:74: crashTestPlayers []
+src/game/event.c:119: crashTestWalls []
+src/game/gui.c:70: displayConfigure []
+src/game/credits.c:86: displayCredits []
+src/game/gui.c:56: displayGui []
+src/game/computer.c:106: doComputerActive []
+src/game/credits.c:62: drawCredits []
+src/video/gamegraphics.c:175: drawCycle []
+src/video/gamegraphics.c:132: drawCycleShadow []
+src/video/hud.c:23: drawHUDFrame []
+src/video/hud.c:10: drawHud []
+src/video/explosion.c:107: drawImpactGlow []
+src/video/gamegraphics.c:341: drawPlanarShadows []
+src/video/hud.c:27: drawScores []
+src/video/explosion.c:39: drawShockwaves []
+src/video/explosion.c:57: drawSpires []
+src/video/explosion.c:18: drawWave []
+src/game/menus.c:812: enterSubmenu []
+src/game/gui.c:215: exitGui []
+src/game/pause.c:112: exitPause []
+src/game/pause.c:138: exitPrompt []
+src/game/timedemo.c:124: exitTimedemo []
+src/game/resource.c:130: findIdenticalToken []
+src/game/menus.c:311: fxVolumeDown []
+src/game/menus.c:307: fxVolumeUp []
+src/game/switchCallbacks.c:12: game_Callbacks_ExitCurrent []
+src/game/switchCallbacks.c:18: game_Callbacks_InitCurrent []
+src/game/event.c:408: game_RunAI []
+src/video/gamegraphics.c:92: getDirAngle []
+src/video/graphics_hud.c:51: getFPS []
+src/video/gamegraphics.c:442: getReflectivity []
+nebu/video/font.c:64: getTextLength []
+src/game/gui.c:220: guiMouse []
+src/game/gui.c:231: guiMouseMotion []
+src/video/graphics_hud.c:548: hud_DrawBar []
+src/video/graphics_hud.c:498: hud_DrawSpeedAnalog []
+src/video/graphics_hud.c:577: hud_DrawSpeedDigital []
+src/game/credits.c:57: idleCredits []
+src/game/timedemo.c:19: idleTimedemo []
+src/game/menus.c:249: initArtpackItem []
+src/game/camera.c:53: initCircleCamera []
+src/game/camera.c:81: initCockpitCamera []
+src/game/credits.c:91: initCredits []
+src/game/camera.c:67: initFollowCamera []
+src/game/camera.c:95: initFreeCamera []
+src/game/menus.c:245: initLevelItem []
+src/game/pause.c:96: initPause []
+src/game/pause.c:137: initPrompt []
+src/game/timedemo.c:81: initTimedemo []
+src/video/video.c:24: initWindow []
+nebu/base/system.c:60: isFullscreenKey []
+src/game/menus.c:296: joyThresholdDown []
+src/game/menus.c:293: joyThresholdUp []
+src/game/credits.c:51: keyCredits []
+src/game/timedemo.c:70: keyTimedemo []
+src/game/gui.c:93: keyboardConfigure []
+src/game/gui.c:113: keyboardGui []
+src/game/pause.c:36: keyboardPause []
+src/game/pause.c:123: keyboardPrompt []
+src/video/level.c:40: level_LoadTexture []
+src/video/material.c:10: loadDefaultMaterial []
+src/video/video.c:126: loadModels []
+src/game/credits.c:44: mouseCredits []
+src/game/menus.c:303: musicVolumeDown []
+src/game/menus.c:299: musicVolumeUp []
+nebu/video/font.c:169: nebu_Font_GetCharsPerTexture []
+nebu/video/font.c:237: nebu_Font_RenderFormatted []
+nebu/video/font.c:310: nebu_Font_RenderToBoxFormatted []
+nebu/input/input_system.c:103: nebu_Input_GetKeyState []
+nebu/input/input_system.c:97: nebu_Input_UnhidePointer []
+nebu/video/mesh.c:152: nebu_Mesh_ComputeBBox []
+nebu/video/mesh.c:74: nebu_Mesh_ComputeNormals []
+nebu/video/mesh.c:122: nebu_Mesh_Create []
+nebu/base/system.c:152: nebu_System_SetCallback_Display []
+nebu/base/system.c:164: nebu_System_SetCallback_Idle []
+nebu/base/system.c:156: nebu_System_SetCallback_Key []
+nebu/base/system.c:160: nebu_System_SetCallback_MouseMotion []
+nebu/video/video_system.c:254: nebu_Video_GetContext []
+nebu/base/random.c:28: nebu_randf []
+src/game/engine.c:228: newTrail []
+nebu/video/mesh.c:9: normalize []
+src/game/camera.c:158: observerCamera []
+src/game/camera.c:179: playerCamera []
+src/game/menus.c:197: previousArtpack []
+src/game/menus.c:237: previousLevel []
+src/game/menus.c:44: quitGame []
+src/game/menus.c:260: readArtpack []
+src/game/menus.c:325: readFxVolume []
+src/game/menus.c:319: readJoyThreshold []
+src/game/menus.c:256: readLevel []
+src/configuration/settings.c:303: readLine []
+src/video/material.c:24: readMaterialLibraryFromFile []
+src/game/menus.c:322: readMusicVolume []
+src/video/model.c:51: readQuadFace []
+src/configuration/settings.c:264: readQuoted []
+src/game/menus.c:328: readSong []
+src/video/model.c:34: readTriFace []
+src/game/event.c:141: regenerate []
+src/game/menus.c:54: resetCamera []
+src/game/resource.c:57: resource_Release []
+nebu/video/pixels.c:51: scalePixels []
+nebu/base/nebu_geom.c:81: segment2_IntersectNonParallel []
+nebu/base/nebu_geom.c:40: segment2_IntersectParallel []
+src/game/menus.c:100: setFullscreenFromSetting []
+src/audio/sound.c:88: setupSoundTrack []
+src/video/video.c:102: shutdownDisplay []
+src/game/menus.c:70: startGame []
+nebu/base/nebu_geom.c:16: uintFromVec3 []
+nebu/base/nebu_geom.c:12: vec3_TriNormalDirection []
+src/configuration/settings.c:377: writeString []
+-- locals named exactly twice inside their function
+src/game/event.c:467: nebu_List* const l = p;
+src/game/engine.c:23: *pX = v.X;
+src/game/engine.c:24: *pY = v.Y;
+src/audio/sound.c:116: const char* const music_path = getDirectory(PATH_MUSIC);
+src/game/32bit_warning.c:37: int yoff = 20;
+src/game/computer_utilities.c:153: vec3 up = HMM_V3(0, 0, 1);
+src/game/computer_utilities.c:163: vec3 v3 = HMM_NormV3(HMM_Cross(v1, v2));
+src/game/computer_utilities.c:204: int level = gSettingsCache.ai_level;
+src/game/computer_utilities.c:225: int level = gSettingsCache.ai_level;
+src/game/event.c:189: float decrease = factor * dt / 1000.0f;
+src/game/event.c:248: float boost = getSettingf("wall_accel_use") * dt / 1000.0f;
+src/video/trail_geometry.c:250: float fFloor = (t < 0.6f) ? 0 : 0.5f * (t - 0.6f);
+nebu/base/nebu_geom.c:144: *pOut = HMM_MulV2F(HMM_AddV2(pBox->vMin, pBox->vMax), 0.5f);
+src/game/level.c:33: vec2 vEnd = HMM_AddV2(l->boundaries[i].vStart, l->boundaries[i].vDirection);
+src/game/menus.c:799: const double value = getSettingd(m->setting);
+src/video/gamegraphics.c:110: int neigung_dir = -1;
+src/video/gamegraphics.c:112: float dirAngle = getDirAngle(time, p);
+src/video/graphics_utility.c:26: vec3 vCam = HMM_V3(cam[0], cam[1], cam[2]);
+src/video/graphics_utility.c:27: vec3 vTarget = HMM_V3(target[0], target[1], target[2]);
+src/video/graphics_utility.c:28: vec3 vUp = HMM_V3(up[0], up[1], up[2]);
+src/video/visuals_2d.c:17: float grid_width = box2_Width(&game2->level->boundingBox);
+src/video/visuals_2d.c:18: float grid_height = box2_Height(&game2->level->boundingBox);
+src/game/credits.c:64: float x = 10.0f;
+src/video/explosion.c:137: float shockwave_radius = (radius * SHOCKWAVE_SPEED);
+src/video/graphics_fx.c:37: vec3 v = HMM_V3(x - pCam->cam[0], y - pCam->cam[1], 0 - pCam->cam[2]);
+src/video/graphics_hud.c:96: const float hud_w = pV->display.vp_w / hud_scale;
+src/video/graphics_hud.c:97: const float hud_h = pV->display.vp_h / hud_scale;
+src/game/gui.c:300: int time = nebu_Time_GetElapsed() & 4095;
+src/video/explosion.c:22: double delta_angle = (180.0 / SHOCKWAVE_SEGMENTS) * (PI / 180);
+src/video/explosion.c:23: double start_angle = 270.0 * (PI / 180);
+src/game/engine.c:34: *x = v.X;
+src/game/engine.c:35: *y = v.Y;
+src/video/graphics_hud.c:641: nebu_Rect rect = {.width = (int)hud_map.w, .height = (int)hud_map.h};
+src/video/artpack.c:116: const char* const art_path = getDirectory(PATH_ART);
+tools/xkey.c:65: const int result = shot(display, argv[2]);
+nebu/video/font.c:170: *wx = (int)(1.0 / font->metrics.width);
+nebu/video/font.c:171: *wy = (int)(1.0 / font->metrics.height);
+nebu/input/input_system.c:53: errno = 0;
+nebu/base/surface.c:124: const bool saved = IMG_SavePNG(temp, filename);
+nebu/video/video_system.c:41: *x = width;
+nebu/video/video_system.c:42: *y = height;
+nebu/video/video_system.c:62: bitdepth = 32;
+nebu/video/video_system.c:68: bitdepth = 0;
+src/game/camera.c:334: int current_cam_type = getSettingi("camType");
+nebu/filesystem/directory.c:44: DirectoryListing listing = {prefix, l};
+src/configuration/settings.c:327: save_completed = true;
+src/configuration/settings.c:265: const char quote = *s++;
+src/game/menus.c:56: Camera* const cam = &gPlayerVisuals[i].camera;
+nebu/base/nebu_geom.c:121: vec2 perp = vec2_Orthogonal(s2->vDirection);
+nebu/base/nebu_geom.c:91: vec3 v1 = HMM_Cross(tmp1, tmp2);
+nebu/base/nebu_geom.c:97: vec3 v2 = HMM_Cross(tmp1, tmp2);
+src/video/material.c:120: *iGroup = i;
+src/game/menus.c:178: current_artpack_index = i;
+src/game/menus.c:221: current_level_index = i;
+src/audio/sound.c:92: current_track_index = i;
+tools/xkey.c:29: const struct timespec t = {ms / 1000, (ms % 1000) * 1000000L};
+== bash: 2 files, 3 scopes
+-- functions named exactly twice (definition and one call)
+-- locals named exactly twice inside their function
+tools/sanitizer-gate.sh:69: DISPLAY="${display}" "${XKEY}" 512 384 Return Return space \

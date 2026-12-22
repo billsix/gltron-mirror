@@ -115,8 +115,8 @@ void Sound_initTracks(void) {
   const nebu_List* p;
   int i;
 
-  const char* const music_path = getDirectory(PATH_MUSIC);
-  nebu_List* const soundList = readDirectoryContents(music_path, nullptr);
+  nebu_List* const soundList =
+      readDirectoryContents(getDirectory(PATH_MUSIC), nullptr);
   if (soundList->next == nullptr) {
     fprintf(stderr, "[sound] no music files found...exiting\n");
     exit(1);  // FIXME: handle missing songs somewhere else
