@@ -1,6 +1,7 @@
 # Replace three nebu modules with SDL3 and its satellites
 
-**Status:** proposed — needs go-ahead
+**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-22,
+away batch)
 
 **Priority:** 6
 
@@ -40,6 +41,7 @@ gate passing; fixed-function OpenGL is untouched.
 - What the Secret Maryo Chronicles refactor taught (github.com/billsix/smc): one
   subsystem at a time behind its existing interface, playable after every step.
 
-## Open questions
+## Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-22)
 
-1. Do steps 1 and 2 now and leave audio for after a listen-test? (Recommended: yes.)
+1. Yes: steps 1 (PNG) and 2 (filesystem) now; step 3 (audio) waits for the maintainer's
+   listen-test and stays in a follow-up task.

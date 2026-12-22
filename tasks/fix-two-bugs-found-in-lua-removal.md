@@ -1,6 +1,7 @@
 # Two existing bugs found during the Lua removal
 
-**Status:** proposed — needs go-ahead
+**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-22,
+away batch)
 
 **Priority:** 4
 
@@ -24,7 +25,6 @@ from the menu.
    gain a short menu-started game (the Lua removal's
    `tasks/adhoc/replace-nebu-and-lua-with-c/menu-walk.sh` drives one).
 
-## Open questions
+## Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-22)
 
-1. Also extend the image-time sanitizer gate with a menu-started game, so the second bug
-   cannot come back unseen? (Recommended: yes.)
+1. Yes: the image-time sanitizer gate also runs a menu-started game.
