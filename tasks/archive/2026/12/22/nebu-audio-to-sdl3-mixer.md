@@ -83,10 +83,11 @@ in `tasks/reference/nebu-replacements.md` ("audio").
 ## Verification
 
 Recordings with the disk driver (`SDL_AUDIO_DRIVER=disk`, `SDL_AUDIO_DISK_OUTPUT_FILE`),
-compared by `tasks/adhoc/nebu-audio-to-sdl3-mixer/compare_recordings.py` (RMS per
-channel, left/right balance, half-second RMS spread, spectral centroid, correlation of
-the 100-band log spectra between 50 Hz and 10 kHz). The same scene never lines up sample
-for sample (the frame timing differs per run), so it compares measures, not waveforms.
+compared by `tasks/adhoc/nebu-audio-to-sdl3-mixer/compare_recordings.py` (removed at
+archive, in the git history; RMS per channel, left/right balance, half-second RMS
+spread, spectral centroid, correlation of the 100-band log spectra between 50 Hz and 10
+kHz). The same scene never lines up sample for sample (the frame timing differs per
+run), so it compares measures, not waveforms.
 
 | Scene | RMS L / R, nebu | RMS L / R, SDL3_mixer | Centroid (Hz) | Spectrum correlation |
 | -- | -- | -- | -- | -- |

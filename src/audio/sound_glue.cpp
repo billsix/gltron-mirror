@@ -81,9 +81,9 @@ static float engine_pitch_shift = 1.0f;
 
 /* libxmp, which decodes the .it music for SDL3_mixer, renders it about 4 dB
    louder than SDL3_sound did under the nebu mixer (RMS 1.63 times higher,
-   measured on the menu music; tasks/nebu-audio-to-sdl3-mixer.md); the music
-   track's gain is scaled by this so the music sits where it did against the
-   effects. */
+   measured on the menu music, recorded in
+   tasks/archive/2026/12/22/nebu-audio-to-sdl3-mixer.md). The music track's
+   gain is scaled by this so the music sits where it did against the effects. */
 #define MUSIC_GAIN_MATCH 0.614f
 
 #define TURNLENGTH 250.0f

@@ -105,9 +105,6 @@ Active:
 - [Verify HandmadeMath audio pitch](tasks/verify-handmademath-audio-pitch.md) —
   **blocked** on Bill's host listen-test of the SourceEngine pitch effect (the Phase-2
   `Vector3 *` → `HMM_DotV3` rewrite).
-- [Replace nebu's audio mixer with SDL3_mixer](tasks/nebu-audio-to-sdl3-mixer.md) —
-  **blocked** on the maintainer's listen-test of today's sound; step 3 of the nebu
-  replacement (PNG and filesystem were done 2026-12-22).
 
 Completed — one-line pointers; the full post-mortems (rationale, phases, rejected
 alternatives, deletions) live in the archived task docs:
@@ -154,7 +151,8 @@ alternatives, deletions) live in the archived task docs:
   play-test pending)
 - nebu's PNG load/save on SDL3_image (libpng gone) and filesystem platform code on SDL3
   — `tasks/archive/2026/12/22/nebu-replace-with-sdl3.md` (its audio step is
-  `tasks/nebu-audio-to-sdl3-mixer.md`; a maintainer play-test pending)
+  `tasks/archive/2026/12/22/nebu-audio-to-sdl3-mixer.md`; a maintainer play-test
+  pending)
 - The image installs gltron into `/usr/local` (on `PATH`) —
   `tasks/archive/2026/12/22/install-into-usr-local.md`
 - Top-level `const` on the 4 file-scope pointer tables and 41 never-repointed locals;
@@ -168,6 +166,10 @@ alternatives, deletions) live in the archived task docs:
 - Naming and scope rules applied to C, C++ and bash (192 survey leads, three locals
   inlined, the rest left with reasons) —
   `tasks/archive/2026/12/22/apply-naming-and-scope-rules-per-language.md`
+- nebu's audio mixer replaced by SDL3_mixer (gltron's own panning, fall-off and Doppler
+  kept; SDL3_sound gone; reference recordings in `tasks/reference/audio/`) —
+  `tasks/archive/2026/12/22/nebu-audio-to-sdl3-mixer.md` (archived without a
+  listen-test; what one would check is listed there)
 
 When starting a new task, add a one-line entry under "Active" here pointing at a
 `tasks/<slug>.md` file, and keep the task file updated with status, approach, and open

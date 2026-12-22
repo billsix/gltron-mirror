@@ -3,7 +3,8 @@
 **Completed:** 2026-12-22, steps 1 and 2 of 3 (go-ahead: William Emerison Six
 <billsix@gmail.com>, 2026-12-22, away batch; done by the agent the same day on the
 branch `nebu-sdl3-and-two-bugs`). Step 3, audio, moved to
-`tasks/nebu-audio-to-sdl3-mixer.md` (blocked on the maintainer's listen-test).
+`tasks/archive/2026/12/22/nebu-audio-to-sdl3-mixer.md` (done the same day, on the
+`nebu-audio-sdl3-mixer` branch).
 
 **Source:** `tasks/reference/nebu-replacements.md` (the research, 2026-12-21);
 `tasks/archive/2026/12/21/replace-nebu-and-lua-with-c.md` (decision 1: each replacement
