@@ -12,11 +12,11 @@ typedef struct {
 
 void nebu_FS_ClearAllPaths(void);
 void nebu_FS_SetupPath(int tag, int nDirs, const char** directories);
-char* nebu_FS_GetPath(int tag, const char* filename);
-int nebu_FS_Test(const char* path);
+[[nodiscard]] char* nebu_FS_GetPath(int tag, const char* filename);
+bool nebu_FS_Test(const char* path);
 
-extern nebu_List* readDirectoryContents(const char* dirname,
-                                        const char* prefix);
+[[nodiscard]] extern nebu_List* readDirectoryContents(const char* dirname,
+                                                      const char* prefix);
 
 /* directory.c, over SDL3's filesystem calls */
 extern void goto_installpath(const char* executable);

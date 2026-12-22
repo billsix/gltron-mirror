@@ -1,20 +1,15 @@
 # CPack configuration. Linux uses the External generator to invoke
 # appimagetool directly on the cpack-staged install tree.
 #
-# We deliberately do NOT use linuxdeploy or any patchelf-based dependency
-# bundler. Every Fedora 43 lib that linuxdeploy bundled (libSDL2, libSDL2_sound,
-# libpng16) crashed at the same offset 0x2cc in dl_init on Bill's host —
-# both with the pinned 1-alpha-20240109-1 release and with the much newer
-# `continuous` build. The pattern is consistent enough that something about
-# the bundling itself corrupts the libs in a way that survives every
-# linuxdeploy version we tried. Skipping bundling sidesteps the issue entirely.
-#
-# The resulting AppImage is a thin wrapper that depends on the host having
-# compatible shared libs (Fedora 43-class). That matches the stated scope —
-# this AppImage is a build-reliability check, not a portable distribution.
-# If wider portability is wanted later, build SDL2/SDL_sound/etc. from source
-# in the Dockerfile and bundle those source-built libs (the system F43 libs
-# are off-limits because of the corruption issue).
+# No patchelf-based bundler (linuxdeploy) is used: every library linuxdeploy
+# bundled on Fedora crashed in dl_init, the same offset in each, which points
+# at its rewriting of the ELF files (tasks/archive/2026/04/27/appimage-target.md).
+# Instead the AppImage carries unmodified copies of the SDL3 libraries gltron
+# links (SDL3, SDL3_image, SDL3_sound) in usr/lib, and packaging/AppRun puts
+# that directory on LD_LIBRARY_PATH. Everything else (libc, OpenGL, GLEW,
+# the image and sound decoders SDL3_image and SDL3_sound load) comes from the
+# host, so the AppImage needs a host with a glibc at least as new as the build
+# image's.
 
 set(CPACK_PACKAGE_NAME "${PROJECT_NAME}"
     CACHE STRING "The resulting package name")
@@ -70,6 +65,29 @@ if(NOT APPIMAGETOOL_EXECUTABLE)
 endif()
 
 set(APPDIR "${CPACK_TEMPORARY_DIRECTORY}")
+
+# Copy the SDL3 libraries the staged binary links, unmodified, into usr/lib.
+# The include pattern matches libSDL3.so.0, libSDL3_image.so.0 and
+# libSDL3_sound.so.0 (any library whose name starts with "libSDL3"); the
+# exclude pattern ".*" leaves every other library to the host.
+file(GET_RUNTIME_DEPENDENCIES
+  EXECUTABLES "${APPDIR}/usr/bin/gltron"
+  RESOLVED_DEPENDENCIES_VAR SDL3_LIBRARIES
+  UNRESOLVED_DEPENDENCIES_VAR UNRESOLVED_LIBRARIES
+  PRE_INCLUDE_REGEXES "^libSDL3"
+  PRE_EXCLUDE_REGEXES ".*")
+if(UNRESOLVED_LIBRARIES)
+  message(FATAL_ERROR "unresolved SDL3 libraries: ${UNRESOLVED_LIBRARIES}")
+endif()
+list(LENGTH SDL3_LIBRARIES SDL3_LIBRARY_COUNT)
+if(NOT SDL3_LIBRARY_COUNT EQUAL 3)
+  message(FATAL_ERROR "expected SDL3, SDL3_image and SDL3_sound; found: ${SDL3_LIBRARIES}")
+endif()
+file(MAKE_DIRECTORY "${APPDIR}/usr/lib")
+foreach(LIBRARY IN LISTS SDL3_LIBRARIES)
+  file(COPY "${LIBRARY}" DESTINATION "${APPDIR}/usr/lib" FOLLOW_SYMLINK_CHAIN)
+endforeach()
+cmake_print_variables(SDL3_LIBRARIES)
 
 # AppRun at AppDir root.
 file(COPY_FILE

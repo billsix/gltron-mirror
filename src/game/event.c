@@ -150,7 +150,7 @@ int regenerate(int player, int dt) {
 int applyBooster(int player, int dt) {
   float boost;
 
-  Data* data = game->player[player].data;
+  Data* const data = game->player[player].data;
   if (!data->boost_enabled) return 0;
 
   boost = getSettingf("booster_use") * dt / 1000.0f;
@@ -168,7 +168,7 @@ int applyBooster(int player, int dt) {
 int applyWallBuster(int player, int dt) {
   float consumption;
 
-  Data* data = game->player[player].data;
+  Data* const data = game->player[player].data;
   if (!data->wall_buster_enabled) {
     return 0;
   }
@@ -184,7 +184,7 @@ int applyWallBuster(int player, int dt) {
 }
 
 void applyDecceleration(int player, int dt, float factor) {
-  Data* data = game->player[player].data;
+  Data* const data = game->player[player].data;
   if (data->speed > game2->rules.speed) {
     float decrease = factor * dt / 1000.0f;
     data->speed -= decrease;
@@ -197,7 +197,7 @@ int applyWallAcceleration(int player, int dt) {
   enum { eLeft, eRight, eMax };
   segment2 segments[eMax];
 
-  Data* data = game->player[player].data;
+  Data* const data = game->player[player].data;
   int dirLeft = (data->dir + 3) % 4;
   int dirRight = (data->dir + 1) % 4;
 
@@ -264,7 +264,7 @@ void doMovement(int dt) {
   int i;
 
   for (i = 0; i < game->players; i++) {  // foreach player
-    Data* data = game->player[i].data;
+    Data* const data = game->player[i].data;
     if (data->speed > 0) {  // still alive
       float fs;
       float t;
@@ -464,7 +464,7 @@ void Game_Idle(void) {
     /* free list items (processed events are already freed in processEvents */
     p = game2->events.next;
     while (p != nullptr) {
-      nebu_List* l = p;
+      nebu_List* const l = p;
       p = p->next;
       free(l);
     }
@@ -492,7 +492,7 @@ void Game_Idle(void) {
 */
 
 void createEvent(int player, event_type_e eventType) {
-  GameEvent* e = (GameEvent*)malloc(sizeof(GameEvent));
+  GameEvent* const e = (GameEvent*)malloc(sizeof(GameEvent));
   // store event information
   e->type = (int)eventType;
   getPositionFromIndex(&e->x, &e->y, player);

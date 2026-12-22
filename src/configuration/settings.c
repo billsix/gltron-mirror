@@ -47,7 +47,7 @@ static setting_entry* table_Insert(setting_table* table, const char* name) {
     assert(table->entries != nullptr);
   }
   entry = &table->entries[table->count++];
-  memset(entry, 0, sizeof *entry);
+  *entry = (setting_entry){};
   snprintf(entry->name, sizeof entry->name, "%s", name);
   return entry;
 }
@@ -301,7 +301,7 @@ static bool readQuoted(const char* s, char* value, size_t size) {
 }
 
 static void readLine(char* line, const char* path, int number) {
-  char* s = skipSpace(line);
+  char* const s = skipSpace(line);
   if (*s == 0 || *s == '#' || strncmp(s, "--", 2) == 0) return;
 
   char* const equals = strchr(s, '=');
@@ -446,7 +446,7 @@ double getSettingd(const char* name) {
   return entry->number;
 }
 
-int isSetting(const char* name) {
+bool isSetting(const char* name) {
   return table_Find(&settings, name) != nullptr;
 }
 

@@ -11,7 +11,7 @@ abstraction unless explicitly asked.**
 - Migrated from SDL 1.2 → SDL2 → **SDL3** on this fork.
 - Runs on **Linux** and **Windows**. macOS builds and runs as of `21113968`, with a
   known hack around SDL2 sound (see commit message). The macOS path has not been
-  re-tested on SDL3 yet.
+  re-tested on SDL3 yet (`tasks/verify-sdl3-build-on-macos.md`).
 - Audio uses **SDL3_sound**; PNG textures and screenshots use **SDL3_image**.
 - No scripting language: the menus, HUD, main loop, levels, art-pack settings and the
   `~/.gltronrc` reader/writer are C (Lua was removed; see
@@ -19,18 +19,20 @@ abstraction unless explicitly asked.**
 - Build system: **CMake ≥ 3.21** (Ninja recommended). See `INSTALL` for the full dep
   list and option flags. Out-of-tree only.
 - A Fedora-based **podman** dev container is provided (`Makefile`, `Dockerfile`);
-  `make image` builds the image and compiles gltron at image-build time, `make shell`
-  drops into a shell, `make build` re-runs the CMake build against the mounted source
-  tree (writes to `./bld/`), and `make format` clang-formats the C/C++ (in the image if
-  built, else on the host). `make help` lists all targets. Under `USE_EMACS=1` the image
-  holds only the Emacs binary (`entrypoint/03-install-emacs.sh`); `make shell` mounts
-  the vendored `entrypoint/dotfiles/.emacs.d/`, and `init.el` byte-compiles its `elpa/`
-  on Emacs's first start. (Renamed from `Makefile.docker` onto the fleet
-  Makefile/Dockerfile contract 2026-10-17.) clangd reads `bld/compile_commands.json`
-  (named by the committed `.clangd`); `make shell` configures `bld` for `/gltron` when
-  it is missing, was configured elsewhere, or has no database. `clang-tidy` and
-  `clang-format` are configured (`.clang-tidy`, `.clang-format`: Google style plus one
-  argument per line when a call does not fit). `third_party/` is never formatted
+  `make image` builds the image and compiles gltron at image-build time, installing it
+  into `/usr/local` (`gltron` is on `PATH` in the image), `make shell` drops into a
+  shell, `make build` re-runs the CMake build against the mounted source tree (writes to
+  `./bld/`, installs into `./bld/install`), and `make format` clang-formats the C/C++
+  (in the image if built, else on the host). `make help` lists all targets. Under
+  `USE_EMACS=1` the image holds only the Emacs binary
+  (`entrypoint/03-install-emacs.sh`); `make shell` mounts the vendored
+  `entrypoint/dotfiles/.emacs.d/`, and `init.el` byte-compiles its `elpa/` on Emacs's
+  first start. (Renamed from `Makefile.docker` onto the fleet Makefile/Dockerfile
+  contract 2026-10-17.) clangd reads `bld/compile_commands.json` (named by the committed
+  `.clangd`); `make shell` configures `bld` for `/gltron` when it is missing, was
+  configured elsewhere, or has no database. `clang-tidy` and `clang-format` are
+  configured (`.clang-tidy`, `.clang-format`: Google style plus one argument per line
+  when a call does not fit). `third_party/` is never formatted
   (`third_party/HandmadeMath/.clang-format` holds `DisableFormat: true`).
 - **Sanitizer gate** at image-build time: `make image` (`RUN_SANITIZERS=1`, the default;
   `RUN_SANITIZERS=0` skips) also compiles gltron under **UBSan-trap** and **ASan** and
@@ -86,13 +88,14 @@ Active:
   the static-analysis counterpart to the compiler `-Werror` gate the modernization sweep
   landed. First decision: which checks to enforce vs disable (teaching-artifact churn
   risk).
-- [Finish top-level `const` on pointers](tasks/toplevel-const-pointers.md) — **proposed,
-  needs go-ahead**; the 4 file-scope pointer tables (`*const`, moves them to read-only
-  memory) + 37 locals the `63ceb1ee` sweep missed; parameters stay out.
+- [Verify the Windows build under C23](tasks/verify-c23-build-on-windows.md) —
+  **proposed, needs go-ahead**; document a MinGW-w64 GCC 13+ / clang 16+ build or
+  correct the README's Windows claim (one open question: which Windows build).
 - [OpenGL fixed-function → 3.3 core profile port](tasks/opengl-core-profile-port.md) —
   **not started**, surface at session start and ask Bill before beginning.
-- [SDL2 → SDL3 port](tasks/sdl3-port.md) — **shipped 2026-05-08** on Linux; macOS not
-  retested (work remains).
+- [Verify the SDL3 build on macOS](tasks/verify-sdl3-build-on-macos.md) — **blocked** on
+  the maintainer's Mac: build and run the SDL3/CMake tree there, including whether the
+  SDL2-era sound hack of `21113968` needs an equivalent.
 - [Post-round camera bug](tasks/post-round-camera-bug.md) — **fix applied (staged),
   runtime-unconfirmed**; root cause was glance-state (`bIsGlancing`) leaking into the
   observer camera on a crash-while-glancing. Runtime confirmation is tracked in
@@ -141,6 +144,10 @@ alternatives, deletions) live in the archived task docs:
 - Lua removed: menus, main loop, HUD, levels, art packs and the `~/.gltronrc`
   reader/writer in C — `tasks/archive/2026/12/21/replace-nebu-and-lua-with-c.md` (a
   maintainer play-test list on a real display is pending)
+- SDL2 → SDL3 port (2026-05-08), its follow-ups 2026-12-22 (dead `music_rwop.c` deleted,
+  the AppImage bundles SDL3, SDL3_image and SDL3_sound) —
+  `tasks/archive/2026/12/22/sdl3-port.md` (a maintainer play-test pending: a 30-second
+  AI match, the AppImage on the host)
 - Two bugs found in the Lua removal: the sound system's alloc-dealloc mismatch fixed,
   the sanitizer gate also runs a menu-started game, gcc and clang Release build —
   `tasks/archive/2026/12/22/fix-two-bugs-found-in-lua-removal.md` (one maintainer
@@ -148,6 +155,19 @@ alternatives, deletions) live in the archived task docs:
 - nebu's PNG load/save on SDL3_image (libpng gone) and filesystem platform code on SDL3
   — `tasks/archive/2026/12/22/nebu-replace-with-sdl3.md` (its audio step is
   `tasks/nebu-audio-to-sdl3-mixer.md`; a maintainer play-test pending)
+- The image installs gltron into `/usr/local` (on `PATH`) —
+  `tasks/archive/2026/12/22/install-into-usr-local.md`
+- Top-level `const` on the 4 file-scope pointer tables and 41 never-repointed locals;
+  the finder is `tools/check_toplevel_const.py` (advisory, not a gate) —
+  `tasks/archive/2026/12/22/toplevel-const-pointers.md`
+- C23 adoption, clarity then safety then modernization (`bool` returns, `static_assert`
+  table sizes, `[[nodiscard]]` on owning returns, the `displayMessage` `va_list` fix,
+  `{}` initializers; GCC 13+ / Clang 16+) — the decision record is
+  `tasks/archive/2026/12/22/c23-port-investigation.md` (follow-up:
+  `tasks/verify-c23-build-on-windows.md`)
+- Naming and scope rules applied to C, C++ and bash (192 survey leads, three locals
+  inlined, the rest left with reasons) —
+  `tasks/archive/2026/12/22/apply-naming-and-scope-rules-per-language.md`
 
 When starting a new task, add a one-line entry under "Active" here pointing at a
 `tasks/<slug>.md` file, and keep the task file updated with status, approach, and open

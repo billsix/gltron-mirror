@@ -113,8 +113,7 @@ void initArtpacks(void) {
   nebu_List* artList;
   nebu_List* p;
 
-  const char* const art_path = getDirectory(PATH_ART);
-  artList = readDirectoryContents(art_path, nullptr);
+  artList = readDirectoryContents(getDirectory(PATH_ART), nullptr);
   if (artList->next == nullptr) {
     fprintf(stderr, "[fatal] no art files found...exiting\n");
     exit(1); /* OK: critical, installation corrupt */
@@ -140,7 +139,7 @@ void artpack_LoadSurfaces(void) {
                              "hud-mask-buster.png"};
   int i;
   for (i = 0; i < eHUDElementCount; i++) {
-    char* path = nebu_FS_GetPath(PATH_ART, pHUDNames[i]);
+    char* const path = nebu_FS_GetPath(PATH_ART, pHUDNames[i]);
     assert(!gpTokenHUD[i]);
 
     gpTokenHUD[i] = resource_GetToken(path, eRT_2d);

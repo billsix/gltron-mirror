@@ -61,7 +61,7 @@ void resource_Free(int token) {
   nebu_List* pPrev = nullptr;
   assert(pTokenList);
   for (p = pTokenList; p->next; p = p->next) {
-    Token* pToken = (Token*)p->data;
+    Token* const pToken = (Token*)p->data;
     if (pToken->token == token) {
       release(pToken);
       free(pToken->filename);
@@ -98,7 +98,7 @@ void resource_FreeAll(void) {
 }
 
 void* resource_Get(int token, int type) {
-  Token* pToken = findToken(token);
+  Token* const pToken = findToken(token);
   assert(pToken);
   if (!pToken) return nullptr;
   assert(pToken->type == type);

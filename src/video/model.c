@@ -88,14 +88,14 @@ gltron_Mesh* gltron_Mesh_LoadFromFile(const char* filename,
   // allocate some buffers
   // vertices, normals
 
-  vec3* pVertices = malloc(sizeof(vec3) * MAX_VERTICES);
-  vec3* pNormals = malloc(sizeof(vec3) * MAX_NORMALS);
+  vec3* const pVertices = malloc(sizeof(vec3) * MAX_VERTICES);
+  vec3* const pNormals = malloc(sizeof(vec3) * MAX_NORMALS);
 
   quadFace* pqFaces = nullptr;
   face* pFaces = nullptr;
   int iFaceSize = 0;
 
-  gltron_Mesh* pMesh = malloc(sizeof(gltron_Mesh));
+  gltron_Mesh* const pMesh = malloc(sizeof(gltron_Mesh));
   int iGroup = 0;
   int iVertex = 0, iNormal = 0, iFace = 0;
 
@@ -186,7 +186,7 @@ gltron_Mesh* gltron_Mesh_LoadFromFile(const char* filename,
   // initialize lookup[ vertex ][ normal ] table
   {
     int nVertices = 0;
-    int** lookup = malloc(sizeof(int*) * (size_t)iVertex);
+    int** const lookup = malloc(sizeof(int*) * (size_t)iVertex);
 
     for (i = 0; i < iVertex; i++) {
       lookup[i] = malloc(sizeof(int) * (size_t)iNormal);
@@ -241,8 +241,7 @@ gltron_Mesh* gltron_Mesh_LoadFromFile(const char* filename,
 
     // build indices (per Material)
     {
-      int* faceCount;
-      faceCount = malloc(sizeof(int) * (size_t)pMesh->nMaterials);
+      int* const faceCount = malloc(sizeof(int) * (size_t)pMesh->nMaterials);
       pMesh->ppIndices = malloc(sizeof(GLshort*) * (size_t)pMesh->nMaterials);
       for (i = 0; i < pMesh->nMaterials; i++) {
         pMesh->ppIndices[i] = malloc(sizeof(GLshort) * (size_t)iFaceSize *

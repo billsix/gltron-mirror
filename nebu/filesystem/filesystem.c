@@ -7,13 +7,13 @@
 
 #include "base/nebu_debug_memory.h"
 
-int nebu_FS_Test(const char* path) {
+bool nebu_FS_Test(const char* path) {
   FILE* const f = fopen(path, "r");
   if (f) {
     fclose(f);
-    return 1;
+    return true;
   }
-  return 0;
+  return false;
 }
 
 nebu_List* path_list = nullptr;
@@ -58,7 +58,7 @@ void nebu_FS_SetupPath(int tag, int nDirs, const char** directories) {
   }
 }
 
-char* nebu_FS_GetPath(int tag, const char* filename) {
+[[nodiscard]] char* nebu_FS_GetPath(int tag, const char* filename) {
   nebu_List* p;
   for (p = path_list; p->next != nullptr; p = p->next) {
     const nebu_FS_PathConfig* const pConfig = (nebu_FS_PathConfig*)p->data;

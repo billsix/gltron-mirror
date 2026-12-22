@@ -21,7 +21,7 @@ int viewport_content[4]; /* max. 4 individual viewports on the screen */
 
 // nebu_Font *gameFtx = nullptr;
 int gTokenGameFont = 0;
-int gpTokenHUD[eHUDElementCount] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+int gpTokenHUD[eHUDElementCount] = {};
 int gTokenRecognizer = 0;
 int gTokenRecognizerQuad = 0;
 int gpTokenLightcycles[LC_LOD];
@@ -29,9 +29,11 @@ int gpTokenLightcycles[LC_LOD];
 float rec_outline_color[] = {0.8f, 0.0, 0.0};
 float rec_spec_color[] = {0.05f, 0.14f, 0.05f, 0.50f};
 
-const char* lc_lod_names[] = {"lightcycle-high.obj",
-                              "lightcycle-med.obj",
-                              "lightcycle-low.obj"};
+const char* const lc_lod_names[] = {"lightcycle-high.obj",
+                                    "lightcycle-med.obj",
+                                    "lightcycle-low.obj"};
+static_assert(sizeof lc_lod_names / sizeof lc_lod_names[0] == LC_LOD,
+              "one model file per lightcycle level of detail");
 
 float camAngle = 0;
 float cam_phi = 0;

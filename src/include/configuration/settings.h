@@ -46,7 +46,7 @@ void loadSettingsFile(const char* path);
 /* the file read ended with save_completed and had the key table */
 bool settingsFileIsComplete(void);
 
-int isSetting(const char* name);
+bool isSetting(const char* name);
 float getSettingf(const char* name);
 int getSettingi(const char* name);
 float getVideoSettingf(const char* name);

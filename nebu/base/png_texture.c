@@ -13,7 +13,7 @@
 // Loads an image file with SDL3_image as 8-bit RGB (3 channels) or, when the
 // file has alpha, RGBA (4 channels), rows stored bottom to top as glTexImage2D
 // wants them. Caller frees with unload_png_texture; nullptr on failure.
-png_texture* load_png_texture(const char* filename) {
+[[nodiscard]] png_texture* load_png_texture(const char* filename) {
   SDL_Surface* const loaded = IMG_Load(filename);
   if (loaded == nullptr) {
     fprintf(stderr, ERR_PREFIX "can't load %s: %s\n", filename, SDL_GetError());

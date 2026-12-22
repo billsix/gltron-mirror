@@ -1,6 +1,8 @@
 # Replace nebu's audio mixer with SDL3_mixer
 
-**Status:** blocked
+**Status:** in progress (go-ahead for the parts that need no listen-test: William
+Emerison Six <billsix@gmail.com>, 2026-12-22, overnight batch); the merge waits on the
+listen-test
 
 **Priority:** 8
 
@@ -49,6 +51,18 @@ sounds' panning and pitch), the image builds and the sanitizer gate passes.
    nothing else uses it.
 4. Maintainer listen-test against the recorded description.
 
-## Open questions
+## Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-22)
 
-None until the listen-test result is in.
+1. Check the Fedora 45 `SDL3_mixer` package now: version, and whether it plays the `.it`
+   tracker music.
+2. Record today's sound as a reference with SDL's `disk` audio driver: the timedemo and
+   a game started from the menu (music, effects, engine pitch and panning), as WAV files
+   plus a note on how to play them. They serve the listen-test, and
+   `tasks/verify-handmademath-audio-pitch.md`.
+3. Do the port on its own branch, `nebu-audio-sdl3-mixer`, compared numerically against
+   the step-2 recordings; the maintainer's listen-test is the sign-off before merging,
+   not a prerequisite. If SDL3_mixer cannot play the `.it` music, stop at the findings
+   and record them.
+4. The "buffer underrun!" prints (folded in from
+   `tasks/archive/2026/12/22/sdl3-port.md`): the port makes sure they are gone; no
+   separate fix to the old mixer.

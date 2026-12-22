@@ -9,7 +9,7 @@
 
 #define NUM_GAME_FX 3
 
-static const char* game_fx_names[] = {
+static const char* const game_fx_names[] = {
 
 #if 1
     "game_engine.wav",
@@ -21,6 +21,8 @@ static const char* game_fx_names[] = {
     "game_recognizer.ogg"
 #endif
 };
+static_assert(sizeof game_fx_names / sizeof game_fx_names[0] == NUM_GAME_FX,
+              "one file name per sound effect");
 
 void Sound_loadFX(void) {
   int i;
@@ -113,8 +115,8 @@ void Sound_initTracks(void) {
   const nebu_List* p;
   int i;
 
-  const char* const music_path = getDirectory(PATH_MUSIC);
-  nebu_List* const soundList = readDirectoryContents(music_path, nullptr);
+  nebu_List* const soundList =
+      readDirectoryContents(getDirectory(PATH_MUSIC), nullptr);
   if (soundList->next == nullptr) {
     fprintf(stderr, "[sound] no music files found...exiting\n");
     exit(1);  // FIXME: handle missing songs somewhere else

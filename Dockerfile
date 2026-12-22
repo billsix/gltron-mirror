@@ -35,10 +35,13 @@ RUN --mount=type=bind,source=entrypoint/01-install-base.sh,target=/usr/local/bin
 # trees, tarballs), so an edit to those does not re-run the cmake build below.
 COPY . /gltron/
 
-
+# Build in /bld and install into /usr/local: the binary is /usr/local/bin/gltron, on
+# PATH in every shell in the image, and the data is /usr/local/share/gltron. A build of
+# the mounted tree (`make build`, `make shell`) installs into /gltron/bld/install
+# instead, so it never replaces this tested copy.
 RUN cmake -S /gltron -B /bld -G Ninja \
           -DCMAKE_BUILD_TYPE=Debug \
-          -DCMAKE_INSTALL_PREFIX=/bldInstall \
+          -DCMAKE_INSTALL_PREFIX=/usr/local \
     && cmake --build /bld -j \
     && cmake --install /bld \
     && (cd /bld && ctest --output-on-failure)

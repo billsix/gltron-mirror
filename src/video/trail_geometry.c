@@ -54,9 +54,9 @@ void storeVertex(TrailMesh* pMesh,
                  float fTop,
                  float fSegLength,
                  float fTotalLength) {
-  vec3* pVertices = pMesh->pVertices + offset;
-  vec3* pNormals = pMesh->pNormals + offset;
-  vec2* pTexCoords = pMesh->pTexCoords + offset;
+  vec3* const pVertices = pMesh->pVertices + offset;
+  vec3* const pNormals = pMesh->pNormals + offset;
+  vec2* const pTexCoords = pMesh->pTexCoords + offset;
   float fUStart;
   vec3 pvNormals[] = {HMM_V3(1, 0, 0),
                       HMM_V3(-1, 0, 0),
@@ -121,7 +121,7 @@ void trailGeometry(const Player* pPlayer,
                    TrailMesh* pMesh,
                    int* pvOffset,
                    int* piOffset) {
-  const Data* pData = pPlayer->data;
+  const Data* const pData = pPlayer->data;
   int curVertex = *pvOffset, curIndex = *piOffset;
   int i;
   float fTotalLength = 0;
@@ -233,7 +233,7 @@ void bowGeometry(const Player* pPlayer,
                  TrailMesh* pMesh,
                  int* pvOffset,
                  int* piOffset) {
-  const Data* pData = pPlayer->data;
+  const Data* const pData = pPlayer->data;
   segment2 s;
   int bdist = PLAYER_IS_ACTIVE(pPlayer) ? 2 : 3;
   int i;

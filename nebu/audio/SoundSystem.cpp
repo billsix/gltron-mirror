@@ -38,7 +38,7 @@ void System::Callback(Uint8* data, int len) {
   const nebu_List* p;
   [[maybe_unused]] int sources_mixed = 0;
   for (p = &_sources; p->next != nullptr; p = p->next) {
-    Source* s = (Source*)p->data;
+    Source* const s = (Source*)p->data;
     if (s->IsPlaying()) {
       // fprintf(stderr, "mixing source\n");
       if (!((s->GetType() & eSoundFX && !_mix_fx) ||
@@ -56,7 +56,7 @@ void System::Idle(void) {
   /* idle processing */
   nebu_List* p;
   for (p = &_sources; p->next != nullptr; p = p->next) {
-    Source* source = (Source*)p->data;
+    Source* const source = (Source*)p->data;
     // check if source is removable & has stopped playing
     if (source->IsRemovable() && !source->IsPlaying()) {
       // get rid of data

@@ -61,8 +61,7 @@ void initConfiguration(int argc, const char* argv[]) {
 
   /* go for .gltronrc (or whatever is defined in RC_NAME) */
   {
-    char* path;
-    path = getPossiblePath(PATH_PREFERENCES, RC_NAME);
+    char* const path = getPossiblePath(PATH_PREFERENCES, RC_NAME);
     if (path != nullptr) {
       if (nebu_FS_Test(path)) {
         printf("[status] loading settings from %s\n", path);

@@ -11,34 +11,35 @@
 
 static int coffset;
 
-const char* credits[] = {"",
-                         "   GLtron is written by "
-                         "\x03"
-                         "4"
-                         "Andreas Umbach",
-                         "",
-                         " Contributors:",
-                         " Programming: Darrell Walisser  Nicolas Deniaud",
-                         "              Todd Kirby  Andy Howe  Jon Atkins",
-                         " Art:         Nicolas Zimmermann",
-                         "              Charles Babbage       Tracy Brown"
-                         "              Tyler Esselstrom       Allen Bond",
-                         " Music:       Peter Hajba",
-                         " Sound:       Damon Law",
-                         "",
-                         "",
-                         "Additional Thanks to:",
-                         "Xavier Bouchoux     Mike Field      Steve Baker",
-                         "Jean-Bruno Richard             Andrey Zahkhatov",
-                         "Bjonar Henden   Shaul Kedem    Jonas Gustavsson",
-                         "Mattias Engdegard     Ray Kelm     Thomas Flynn",
-                         "Martin Fierz    Joseph Valenzuela   Ryan Gordon",
-                         "Sam Lantinga                   Patrick McCarthy",
-                         "",
-                         // "Thanks to my sponsors:",
-                         // "  3dfx:              Voodoo5 5500 graphics card",
-                         // "  Right Hemisphere:  3D exploration software",
-                         nullptr};
+static const char* const credits[] = {
+    "",
+    "   GLtron is written by "
+    "\x03"
+    "4"
+    "Andreas Umbach",
+    "",
+    " Contributors:",
+    " Programming: Darrell Walisser  Nicolas Deniaud",
+    "              Todd Kirby  Andy Howe  Jon Atkins",
+    " Art:         Nicolas Zimmermann",
+    "              Charles Babbage       Tracy Brown"
+    "              Tyler Esselstrom       Allen Bond",
+    " Music:       Peter Hajba",
+    " Sound:       Damon Law",
+    "",
+    "",
+    "Additional Thanks to:",
+    "Xavier Bouchoux     Mike Field      Steve Baker",
+    "Jean-Bruno Richard             Andrey Zahkhatov",
+    "Bjonar Henden   Shaul Kedem    Jonas Gustavsson",
+    "Mattias Engdegard     Ray Kelm     Thomas Flynn",
+    "Martin Fierz    Joseph Valenzuela   Ryan Gordon",
+    "Sam Lantinga                   Patrick McCarthy",
+    "",
+    // "Thanks to my sponsors:",
+    // "  3dfx:              Voodoo5 5500 graphics card",
+    // "  Right Hemisphere:  3D exploration software",
+    nullptr};
 
 void mouseCredits(int buttons, int mouseState, int x, int y) {
   if (mouseState == SYSTEM_MOUSEPRESSED) {

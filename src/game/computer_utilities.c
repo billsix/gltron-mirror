@@ -41,10 +41,10 @@ void ai_getDistances(int player, AI_Distances* distances) {
   int dirLeft = (data->dir + 3) % 4;
   int dirRight = (data->dir + 1) % 4;
   int i, j;
-  float* front = &distances->front;
-  float* right = &distances->right;
-  float* left = &distances->left;
-  float* backleft = &distances->backleft;
+  float* const front = &distances->front;
+  float* const right = &distances->right;
+  float* const left = &distances->left;
+  float* const backleft = &distances->backleft;
 
   getPositionFromIndex(&vPos.X, &vPos.Y, player);
 
@@ -108,7 +108,7 @@ void ai_getDistances(int player, AI_Distances* distances) {
 
   // update debug render segments
   {
-    AI* ai = game->player[player].ai;
+    AI* const ai = game->player[player].ai;
     ai->front.vStart = vPos;
     ai->left.vStart = vPos;
     ai->right.vStart = vPos;
@@ -199,7 +199,7 @@ void ai_left(int player,
              const AI_Distances* distances,
              const AI_Parameters* pAIParameters) {
   // printf("trying left turn...");
-  AI* ai = game->player[player].ai;
+  AI* const ai = game->player[player].ai;
   const Data* const data = game->player[player].data;
   int level = gSettingsCache.ai_level;
 
@@ -220,7 +220,7 @@ void ai_right(int player,
               const AI_Distances* distances,
               const AI_Parameters* pAIParameters) {
   // printf("trying right turn...");
-  AI* ai = game->player[player].ai;
+  AI* const ai = game->player[player].ai;
   const Data* const data = game->player[player].data;
   int level = gSettingsCache.ai_level;
 
