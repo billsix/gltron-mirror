@@ -1,6 +1,7 @@
 # Port from SDL2 to SDL3
 
-**Status:** **shipped 2026-05-08** on Linux. macOS path not retested.
+**Status:** **shipped 2026-05-08** on Linux; the follow-ups below are approved (William
+Emerison Six <billsix@gmail.com>, 2026-12-22, overnight batch).
 
 **Priority:** 6
 
@@ -124,3 +125,18 @@ that on the host to finalise the smoke test.
 - AppImage packaging (`tasks/archive/2026/04/27/appimage-target.md`) was previously
   bundling the host's SDL2-compat-shim; with a real SDL3 binary the bundling logic
   should be revisited.
+
+## Decisions on the follow-ups (William Emerison Six <billsix@gmail.com>, 2026-12-22)
+
+1. Delete `nebu/audio/music_rwop.c` (dead SDL2 code no build compiles; the
+   `modernization-survey.md` it was deferred to no longer exists).
+2. macOS: split into a blocked task, "verify the SDL3 build on macOS" (including whether
+   the commit `21113968` sound hack needs an SDL3 equivalent), blocked on the
+   maintainer's Mac.
+3. "buffer underrun!" prints: folded into `tasks/nebu-audio-to-sdl3-mixer.md`, which
+   replaces `SourceMusic::Mix`.
+4. AppImage: rebuild `make appimage`, list what it bundles, and fix it if it carries
+   SDL2 or misses SDL3, SDL3_image or SDL3_sound.
+5. The 30-second AI match on a real display joins the gltron play-test list.
+
+Then this task is archived.
