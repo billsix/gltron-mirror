@@ -34,9 +34,10 @@ abstraction unless explicitly asked.**
   (`third_party/HandmadeMath/.clang-format` holds `DisableFormat: true`).
 - **Sanitizer gate** at image-build time: `make image` (`RUN_SANITIZERS=1`, the default;
   `RUN_SANITIZERS=0` skips) also compiles gltron under **UBSan-trap** and **ASan** and
-  runs it headless (Xvfb + Mesa llvmpipe, in timedemo mode, which `GLTRON_TIMEDEMO=1` in
-  the environment selects), failing the image on any UB or memory error. Needs
-  `USE_GRAPHICS=1`. Script: `tools/sanitizer-gate.sh`; headless-GL recipe + rationale in
+  runs it headless (Xvfb + Mesa llvmpipe), failing the image on any UB or memory error:
+  once in timedemo mode (which `GLTRON_TIMEDEMO=1` in the environment selects), and once
+  as a game started from the menu (keys pressed by `tools/xkey.c` through XTEST), which
+  reaches the sound-source removal timedemo never does. Needs `USE_GRAPHICS=1`. Script: `tools/sanitizer-gate.sh`; headless-GL recipe + rationale in
   `tasks/archive/2026/10/17/add-sanitizer-gate.md`.
 
 ## Layout
@@ -54,7 +55,8 @@ abstraction unless explicitly asked.**
   `src/game/level_data.c`, converted once from the old `levels/*.lua`; the C is the
   source now.
 - `tools/` — dev/build helper scripts (asset/texture/font conversion: `crash-tex.pl`,
-  `font-tex.pl`, `artpack-conversion/`).
+  `font-tex.pl`, `artpack-conversion/`), the sanitizer gate and its key presser
+  `xkey.c`.
 
 ## Runtime config
 
