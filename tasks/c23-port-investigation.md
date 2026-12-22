@@ -1,6 +1,7 @@
 # Investigate porting gltron from C11 to C23
 
-**Status:** proposed — not started
+**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-22,
+overnight batch)
 
 **Priority:** 7
 
@@ -59,10 +60,22 @@ trigger a drive-by "modernization" of code that's deliberately old.
 - This `tasks/` item tracks the *investigation*; the durable output (a port plan)
   belongs in `tasks/` per gltron's convention.
 
-## Open questions
+## Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-22)
 
-- Primary goal: pedagogical clarity, or modernization/safety? (Drives which features to
-  adopt.)
-- What's the minimum compiler baseline we must keep building on? (C23 support varies a
-  lot — Fedora image clang is fine, but Windows/macOS toolchains may lag.)
-- `#embed` for shaders/assets, or keep them runtime-loaded as today?
+State at go-ahead: C23 is already pinned (`CMAKE_C_STANDARD 23`, effectively `gnu23`)
+and `nullptr` and the standard attributes were adopted by
+`tasks/archive/2026/10/17/c-modernization-sweep.md` (its Phase 4). What remains is the
+survey of the other C23 features, the compiler-baseline check, and the decision record.
+
+1. **Goal: all three, clarity first.** Pedagogical clarity, then safety, then
+   modernization, each as its own commit (two or more), so each focus can be reviewed on
+   its own. A feature is adopted only where it makes the code easier to read or catches
+   a real bug; a new spelling of the same thing (`typeof`, digit separators, `_BitInt`)
+   is not adopted for its own sake.
+2. **Compiler baseline:** GCC 13+ and Clang 16+ (the versions that accept `nullptr`), in
+   the Fedora image on Linux. The investigation records what the pin means for the
+   Windows and macOS builds; if a platform's compiler cannot build C23, that is written
+   up for the maintainer, not worked around.
+3. **`#embed`: no.** Shaders and assets stay loaded at run time (art packs switch at run
+   time, `#embed` needs GCC 15 / Clang 19, and inlined binary data reads badly in a
+   teaching codebase).
