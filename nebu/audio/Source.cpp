@@ -16,7 +16,7 @@ Source::Source() {
 
 Source::~Source() {
   // fprintf(stderr, "nebu_Source destructor called\n");
-  if (_name) delete (_name);
+  if (_name) delete[] _name;
   SDL_DestroyMutex(_mutex);
   SDL_DestroySemaphore(_sem);
 }

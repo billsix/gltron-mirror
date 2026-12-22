@@ -1,5 +1,6 @@
 #include "audio/nebu_SoundSystem.h"
 
+#include <stdlib.h>
 #include <string.h>
 
 #include "base/nebu_debug_memory.h"
@@ -62,7 +63,7 @@ void System::Idle(void) {
       p->data = p->next->data;
       nebu_List* const tmp = p->next;
       p->next = p->next->next;
-      delete tmp;
+      free(tmp);
       delete source;
       if (p->next == nullptr) break;
     } else {
