@@ -19,18 +19,20 @@ abstraction unless explicitly asked.**
 - Build system: **CMake ≥ 3.21** (Ninja recommended). See `INSTALL` for the full dep
   list and option flags. Out-of-tree only.
 - A Fedora-based **podman** dev container is provided (`Makefile`, `Dockerfile`);
-  `make image` builds the image and compiles gltron at image-build time, `make shell`
-  drops into a shell, `make build` re-runs the CMake build against the mounted source
-  tree (writes to `./bld/`), and `make format` clang-formats the C/C++ (in the image if
-  built, else on the host). `make help` lists all targets. Under `USE_EMACS=1` the image
-  holds only the Emacs binary (`entrypoint/03-install-emacs.sh`); `make shell` mounts
-  the vendored `entrypoint/dotfiles/.emacs.d/`, and `init.el` byte-compiles its `elpa/`
-  on Emacs's first start. (Renamed from `Makefile.docker` onto the fleet
-  Makefile/Dockerfile contract 2026-10-17.) clangd reads `bld/compile_commands.json`
-  (named by the committed `.clangd`); `make shell` configures `bld` for `/gltron` when
-  it is missing, was configured elsewhere, or has no database. `clang-tidy` and
-  `clang-format` are configured (`.clang-tidy`, `.clang-format`: Google style plus one
-  argument per line when a call does not fit). `third_party/` is never formatted
+  `make image` builds the image and compiles gltron at image-build time, installing it
+  into `/usr/local` (`gltron` is on `PATH` in the image), `make shell` drops into a
+  shell, `make build` re-runs the CMake build against the mounted source tree (writes to
+  `./bld/`, installs into `./bld/install`), and `make format` clang-formats the C/C++
+  (in the image if built, else on the host). `make help` lists all targets. Under
+  `USE_EMACS=1` the image holds only the Emacs binary
+  (`entrypoint/03-install-emacs.sh`); `make shell` mounts the vendored
+  `entrypoint/dotfiles/.emacs.d/`, and `init.el` byte-compiles its `elpa/` on Emacs's
+  first start. (Renamed from `Makefile.docker` onto the fleet Makefile/Dockerfile
+  contract 2026-10-17.) clangd reads `bld/compile_commands.json` (named by the committed
+  `.clangd`); `make shell` configures `bld` for `/gltron` when it is missing, was
+  configured elsewhere, or has no database. `clang-tidy` and `clang-format` are
+  configured (`.clang-tidy`, `.clang-format`: Google style plus one argument per line
+  when a call does not fit). `third_party/` is never formatted
   (`third_party/HandmadeMath/.clang-format` holds `DisableFormat: true`).
 - **Sanitizer gate** at image-build time: `make image` (`RUN_SANITIZERS=1`, the default;
   `RUN_SANITIZERS=0` skips) also compiles gltron under **UBSan-trap** and **ASan** and

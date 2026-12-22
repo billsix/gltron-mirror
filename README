@@ -26,7 +26,7 @@ cmake --build build
 ### Containerized dev build (Fedora / podman)
 
 ```sh
-make image    # build the image; compiles gltron + runs ctest
+make image    # build the image; compiles gltron, runs ctest, installs /usr/local/bin/gltron
 make shell    # dev shell (X11/Wayland + audio forwarded)
 make build    # re-run the CMake build against the source tree
 make appimage # build a Linux AppImage into ./out/
