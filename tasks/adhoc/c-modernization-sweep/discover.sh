@@ -31,10 +31,16 @@ CC=clang CXX=clang++ cmake -S . -B "$BLD" -G Ninja -DCMAKE_BUILD_TYPE=Debug \
 LOG="$BLD/build.log"
 ninja -C "$BLD" -k 0 >"$LOG" 2>&1 || true   # keep-going: report every warning
 
-# first-party only (src/, nebu/), repo-relative, sorted
+# First-party warnings only, repo-relative, sorted: the compiler lines holding
+# "warning:" whose path is under $ROOT/src/ or $ROOT/nebu/, minus any that name
+# third_party or HandmadeMath; sed then strips the "$ROOT/" prefix from each path.
 grep -E 'warning:' "$LOG" | grep -E "$ROOT/(src|nebu)/" | grep -vE 'third_party|HandmadeMath' \
   | sed -E "s|$ROOT/||" | sort > "$DATA/warnings-first-party.txt"
+# Warnings counted by class: the "[-Wname]" flag at the end of each warning line,
+# e.g. "[-Wsign-conversion]".
 grep -E 'warning:' "$LOG" | grep -oE '\[-W[a-z0-9-]+\]' | sort | uniq -c | sort -rn > "$DATA/by-class.txt"
+# Warnings counted by file: the first-party path of each warning line, from
+# "$ROOT/src/" or "$ROOT/nebu/" up to the ":" before the line number.
 grep -E 'warning:' "$LOG" | grep -oE "$ROOT/(src|nebu)/[^:]+" | sed "s|$ROOT/||" \
   | sort | uniq -c | sort -rn > "$DATA/by-file.txt"
 
