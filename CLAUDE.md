@@ -12,7 +12,7 @@ abstraction unless explicitly asked.**
 - Runs on **Linux** and **Windows**. macOS builds and runs as of `21113968`, with a
   known hack around SDL2 sound (see commit message). The macOS path has not been
   re-tested on SDL3 yet.
-- Audio uses **SDL3_sound**.
+- Audio uses **SDL3_sound**; PNG textures and screenshots use **SDL3_image**.
 - No scripting language: the menus, HUD, main loop, levels, art-pack settings and the
   `~/.gltronrc` reader/writer are C (Lua was removed; see
   `tasks/archive/2026/12/21/replace-nebu-and-lua-with-c.md`).
@@ -101,9 +101,11 @@ Active:
 - [Verify HandmadeMath audio pitch](tasks/verify-handmademath-audio-pitch.md) —
   **blocked** on Bill's host listen-test of the SourceEngine pitch effect (the Phase-2
   `Vector3 *` → `HMM_DotV3` rewrite).
-- [Replace three nebu modules with SDL3](tasks/nebu-replace-with-sdl3.md) — **proposed,
-  needs go-ahead**; PNG (SDL3_image), filesystem (SDL3), then audio (SDL3_mixer, after a
-  listen-test), from `tasks/reference/nebu-replacements.md`.
+- [Replace nebu's PNG and filesystem modules with SDL3](tasks/nebu-replace-with-sdl3.md)
+  — **done 2026-12-22**, archive owed.
+- [Replace nebu's audio mixer with SDL3_mixer](tasks/nebu-audio-to-sdl3-mixer.md) —
+  **blocked** on the maintainer's listen-test of today's sound; step 3 of the nebu
+  replacement (PNG and filesystem were done 2026-12-22).
 
 Completed — one-line pointers; the full post-mortems (rationale, phases, rejected
 alternatives, deletions) live in the archived task docs:

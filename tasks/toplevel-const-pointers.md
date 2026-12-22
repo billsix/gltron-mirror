@@ -27,8 +27,8 @@ clang, and the sanitizer gate passes.
 - `tasks/archive/2026/10/17/c-modernization-sweep.md` documents only the pointee-const
   `-Wwrite-strings` phase; the two-level sweep is commit `63ceb1ee` (63 files, about 70
   `* const`), whose message says "never-repointed locals (not parameters)". The
-  setjmp/longjmp hazard (libpng's error path) is in the modernization-sweep reference
-  doc.
+  setjmp/longjmp hazard (libpng's error path, gone with libpng since 2026-12-22) is in
+  the modernization-sweep reference doc.
 - gltron's "no drive-by modernization" rule (its `CLAUDE.md`) is why parameters and
   late-assigned locals are out of scope by default.
 
@@ -85,11 +85,11 @@ clang, and the sanitizer gate passes.
 **Do not touch:**
 
 - loop and list cursors;
-- reassigned parameters (`segment2_Intersect` `pOut`, `goto_installpath` `argv0`,
-  `getGlobal` `s`);
-- out-params whose address is passed: `scripting_GetStringResult(&artpack)` callers,
-  `strtol(&endptr)`, and libpng's `png_destroy_*_struct(&png_ptr, &info_ptr)`, whose
-  setjmp-live locals must be left alone anyway;
+- reassigned parameters (`segment2_Intersect` `pOut`, `getGlobal` `s`; the
+  `goto_installpath` `argv0` case left with `findpath.c` on 2026-12-22);
+- out-params whose address is passed: `scripting_GetStringResult(&artpack)` callers, and
+  `strtol(&endptr)` (the libpng `png_destroy_*_struct(&png_ptr, &info_ptr)` case left
+  with libpng on 2026-12-22, `tasks/archive/2026/12/22/nebu-replace-with-sdl3.md`);
 - tables written at run time (`sound_glue.cpp` `players[]`, `scripting_interface.c`
   `art_dirs[]`);
 - mutable globals assigned in other translation units.

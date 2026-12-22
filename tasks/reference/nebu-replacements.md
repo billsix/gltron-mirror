@@ -12,13 +12,15 @@ lines of C and C++ in six static libraries (`nebu_base`, `nebu_video`, `nebu_aud
 `tasks/archive/2026/12/21/replace-nebu-and-lua-with-c.md`). Its math half was already
 replaced by HandmadeMath (`third_party/HandmadeMath`,
 `tasks/archive/2026/05/10/handmademath-port.md`). Most of what remains is a thin layer
-over SDL3 and libpng, so the standard replacement for most modules is SDL3 itself or one
-of its satellite libraries. None of the replacements below touches the fixed-function
-OpenGL drawing, which stays as it is.
+over SDL3, so the standard replacement for most modules is SDL3 itself or one of its
+satellite libraries. PNG loading and saving and the filesystem platform code were
+replaced on 2026-12-22 (`tasks/archive/2026/12/22/nebu-replace-with-sdl3.md`); the audio
+replacement waits on a listen-test (`tasks/nebu-audio-to-sdl3-mixer.md`). None of the
+replacements below touches the fixed-function OpenGL drawing, which stays as it is.
 
 | Module | What it is | Replacement | Recommendation |
 | -- | -- | -- | -- |
-| base: PNG (`png_texture.c`, `surface.c`) | libpng load/save, BMP save | SDL3_image (`IMG_Load`), or stb_image + stb_image_write | Replace (SDL3_image) |
+| base: PNG (`png_texture.c`, `surface.c`) | PNG load/save, BMP save | SDL3_image (`IMG_Load`, `IMG_SavePNG`) | Done 2026-12-22 |
 | base: random (`random.c`) | Park-Miller LCG, seed 42 | `SDL_rand`/`SDL_srand`/`SDL_randf` | Keep (sequence changes AI and spawns) |
 | base: list, permutation (`util.c`) | singly linked list | a plain array; stb_ds | Keep |
 | base: geometry (`nebu_geom.c`) | 2D segment/box helpers | HandmadeMath has no segment or box types | Keep |
@@ -27,27 +29,31 @@ OpenGL drawing, which stays as it is.
 | video: font (`font.c`) | `.ftx` texture fonts | stb_truetype (baked atlas), stb_easy_font | Keep for now |
 | video: 2d, mesh, pixels, utility | textured quads, vertex arrays | none needed (fixed-function GL) | Keep |
 | video: console (`console.c`) | HUD message ring buffer | none needed | Keep |
-| audio (`*.cpp`, `audio_system.c`) | C++ mixer over SDL3 audio + SDL3_sound | SDL3_mixer 3.x (`MIX_Track`, `MIX_SetTrack3DPosition`) | Replace later, after a listen-test |
+| audio (`*.cpp`, `audio_system.c`) | C++ mixer over SDL3 audio + SDL3_sound | SDL3_mixer 3.x (`MIX_Track`, `MIX_SetTrack3DPosition`) | Replace after a listen-test (`tasks/nebu-audio-to-sdl3-mixer.md`) |
 | input (`input_system.c`, `system_keynames.c`) | SDL3 key/mouse/joystick + key names | `SDL_GetKeyName`, SDL gamepad API | Keep the layer; key names could move |
-| filesystem (`filesystem.c`, `directory*.c`, `findpath.c`, `file_io.c`) | search paths, directory listing, chdir to install dir | `SDL_GetBasePath`, `SDL_GetPrefPath`, `SDL_EnumerateDirectory`; PhysicsFS for archives | Replace the platform files with SDL3 |
+| filesystem (`filesystem.c`, `directory.c`, `file_io.c`) | search paths, directory listing, chdir to install dir | `SDL_GetBasePath`, `SDL_EnumerateDirectory`, `SDL_CreateDirectory`; PhysicsFS for archives | Platform files done 2026-12-22; search paths kept |
 | scripting (`scripting.c`) | Lua C API wrapper | removed with Lua (C code) | Gone |
 
 ## Module by module
 
 ### base
 
-- **PNG loading and saving** (`nebu/base/png_texture.c`, `nebu/base/surface.c`): libpng
-  code that loads the textures (`src/video/load_texture.c`) and the 2D surfaces, and
-  saves screenshots as PNG or BMP (`src/video/screenshot.c`). SDL3_image's `IMG_Load`
-  returns an `SDL_Surface` from PNG (libpng or a built-in decoder) and `IMG_SavePNG`
-  writes one (https://wiki.libsdl.org/SDL3_image/IMG_SavePNG,
+- **PNG loading and saving** (`nebu/base/png_texture.c`, `nebu/base/surface.c`), done
+  2026-12-22: SDL3_image code (it was libpng code) that loads the textures
+  (`src/video/load_texture.c`) and the 2D surfaces, and saves screenshots as PNG or BMP
+  (`src/video/screenshot.c`). SDL3_image's `IMG_Load` returns an `SDL_Surface` from PNG
+  (libpng or a built-in decoder) and `IMG_SavePNG` writes one
+  (https://wiki.libsdl.org/SDL3_image/IMG_SavePNG,
   https://wiki.libsdl.org/SDL3_image/QuickReference); SDL3 itself has `SDL_SaveBMP`.
   stb_image and stb_image_write (public domain or MIT, one header each,
-  https://github.com/nothings/stb) do the same with no library to install. What changes:
-  `png_texture` and `nebu_Surface` would become `SDL_Surface` (or raw stb buffers),
-  libpng and zlib leave the build, and the texture upload code in `src/video/texture.c`
-  stays the same `glTexImage2D` calls. Recommendation: SDL3_image, since the project
-  already depends on SDL3 and Fedora packages it.
+  https://github.com/nothings/stb) do the same with no library to install. As done:
+  `png_texture` and `nebu_Surface` stayed (the loader converts the `SDL_Surface` to
+  RGB24 or RGBA32 and copies the rows bottom to top), so the texture upload code is the
+  same `glTexImage2D` calls; libpng left the build. zlib stays: `src/video/model.c` and
+  `material.c` read gzipped models with `gzopen`. The libpng and SDL3_image loaders
+  decode all 96 PNGs under `art/` to identical bytes. Unlike the libpng loader, the
+  SDL3_image one also accepts grey, palette and 16-bit PNGs (converted to 8-bit RGB or
+  RGBA); every shipped PNG is 8-bit RGB or RGBA.
 - **Random numbers** (`nebu/base/random.c`): the "minimal standard" LCG (A = 48271),
   seed 42, used by `src/game/engine.c` and `src/game/timedemo.c` (spawn order, AI). SDL3
   has `SDL_srand`, `SDL_rand` and `SDL_randf`
@@ -114,20 +120,22 @@ names could come from `SDL_GetKeyName` behind the same function.
 ### filesystem
 
 `nebu/filesystem/` keeps tagged search paths (`nebu_FS_SetupPath`, `nebu_FS_GetPath`:
-the art pack directory, then `art/default`), lists directories with `opendir` (and
-separate Win32 and macOS files), changes to the install directory at start
-(`goto_installpath`), and wraps `FILE*` (`file_io.c`, used by the font loader). SDL3
-covers the platform parts: `SDL_GetBasePath` (the application's data), `SDL_GetPrefPath`
-(a writable per-user directory), `SDL_EnumerateDirectory` and `SDL_GlobDirectory`,
-`SDL_GetPathInfo`, `SDL_CreateDirectory`
+the art pack directory, then `art/default`), lists directories, changes to the install
+directory at start (`goto_installpath`), and wraps `FILE*` (`file_io.c`, used by the
+font loader). SDL3 covers the platform parts: `SDL_GetBasePath` (the application's
+data), `SDL_GetPrefPath` (a writable per-user directory), `SDL_EnumerateDirectory` and
+`SDL_GlobDirectory`, `SDL_GetPathInfo`, `SDL_CreateDirectory`
 (https://wiki.libsdl.org/SDL3/CategoryFilesystem). PhysicsFS (zlib licence,
 https://github.com/icculus/physfs) adds a search path over directories and zip archives
-with one write directory, which fits art packs if they were ever shipped zipped. What
-changes: the three `directory*.c` files collapse into one, and the preferences file
-could move from `~/.gltronrc` to the SDL pref path (a visible change for users; it would
-need a migration). Recommendation: replace the directory listing and install-path code
-with SDL3 calls, keep the small search-path code; PhysicsFS only if archives become a
-goal.
+with one write directory, which fits art packs if they were ever shipped zipped. Done
+2026-12-22: `nebu/filesystem/directory.c` lists directories with
+`SDL_EnumerateDirectory` (the same order as `readdir`), creates them with
+`SDL_CreateDirectory`, and `goto_installpath` (only a `LOCAL_DATA` build calls it)
+changes to `SDL_GetBasePath()`; `findpath.c` (Loki's `$PATH` search) and the unbuilt
+Win32 and classic Mac OS files are gone. The search-path code stays. The settings file
+stays `~/.gltronrc`: `SDL_GetPrefPath` would move it to a per-user application
+directory, a visible change for users that would need a migration. PhysicsFS only if
+archives become a goal.
 
 ### scripting
 
@@ -141,7 +149,7 @@ Each is its own task, one module at a time, game playable after each, with a
 real-display play-test (the lesson of github.com/billsix/smc
 `tasks/archive/2026/11/07/smc-manager-classes-to-std-containers.md`):
 
-1. filesystem directory listing → SDL3 (small, no visible change);
-2. PNG load/save → SDL3_image (textures, screenshots: check each art pack);
-3. audio → SDL3_mixer (needs the listen-test);
+1. filesystem directory listing → SDL3 (done 2026-12-22);
+2. PNG load/save → SDL3_image (done 2026-12-22);
+3. audio → SDL3_mixer (needs the listen-test; `tasks/nebu-audio-to-sdl3-mixer.md`);
 4. fonts → stb_truetype only if the look should change.
