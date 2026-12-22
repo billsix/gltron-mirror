@@ -16,7 +16,7 @@ endif()
 set(CMAKE_C_STANDARD 23)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 # GNU/POSIX extensions enabled to match the autotools default (no -std flag),
-# which is what code like nebu/filesystem/findpath.c relies on for realpath();
+# which is what the POSIX calls in the tree (chdir in nebu/filesystem/directory.c) rely on;
 # with the C23 pin the effective flag is gnu23. C11-or-later is also needed for
 # HandmadeMath's _Generic shorthand (see docs/plans/handmademath-port.md). The
 # CXX standard is intentionally left unpinned here (C-only pin).
