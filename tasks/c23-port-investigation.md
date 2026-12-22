@@ -1,81 +1,121 @@
 # Investigate porting gltron from C11 to C23
 
-**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-22,
-overnight batch)
+**Completed:** 2026-12-22 (William Emerison Six <billsix@gmail.com>), by the agent in an
+overnight batch. Created 2026-06-13. This doc is gltron's C23 decision record: which C23
+features the code uses, where, and which it does not, with the reason.
 
-**Priority:** 7
-
-**Difficulty:** 4
-
-**Created:** 2026-06-13
-
-**Related:** `tasks/archive/2026/10/17/c-modernization-sweep.md` (done 2026-10-17)
-pinned `-std=c23` and its **Phase 4 was the execution arm** of this investigation (C23
-idioms: `nullptr`, standard attributes). This doc stays the C23 decision record.
-(back-pointer added 2026-10-17, repointed to archive on completion, William Emerison Six
-<billsix@gmail.com>)
-
-## Goal
-
-Investigate what moving gltron from its current **C11** baseline to **C23** would
-provide, decide which modern C features would actually benefit *this* codebase (and
-which would just be churn), and produce a port plan with a clear recommendation on
-whether it's worth doing at all.
-
-Constraint to keep front-of-mind: gltron is an **intentional teaching artifact**
-(fixed-function OpenGL preserved on purpose). Any C23 adoption has to be justified by
-real readability/safety value and stay surgical — it must not obscure the pedagogy or
-trigger a drive-by "modernization" of code that's deliberately old.
-
-## Plan
-
-- [ ] **Baseline & toolchain.** Confirm the current standard (`set(CMAKE_C_STANDARD 11)`
-  in `CMakeLists.txt`), and check C23 support in the build toolchains: clang/gcc in the
-  Fedora-44 image, plus any platform we claim to support (Windows, macOS). Note what
-  `-std=c23`/`gnu23` requires and where support still lags (MSVC, older clang).
-- [ ] **Feature survey → concrete use sites.** Go through the C23 additions and map each
-  to actual places in `src/` and `nebu/` where it would help, e.g.: `nullptr`;
-  attributes (`[[maybe_unused]]`, `[[fallthrough]]`, `[[nodiscard]]`, `[[deprecated]]`);
-  `static_assert`/`bool`/`true`/`false` as keywords (drop `<stdbool.h>`/`<assert.h>`
-  boilerplate); `constexpr` objects; `typeof`; enums with a fixed underlying type;
-  `unreachable()`; binary literals + digit separators; `#embed` (could it inline
-  shaders/assets, or do we keep runtime loading?); `_BitInt`; `memset_explicit`.
-- [ ] **Triage value vs. churn.** For a teaching codebase, weight readability and safety
-  (likely wins: `nullptr`, attributes, keyword `bool`/`static_assert`) against features
-  that add cognitive load with little payoff here. Recommend a *minimal* adoption set
-  vs. a *broad* one.
-- [ ] **Compatibility check.** Verify C23 mode doesn't break inclusion of the vendored
-  `third_party/HandmadeMath/HandmadeMath.h` or the SDL3 / Lua 5.4 / GLEW headers; check
-  the `-Wall -Werror` path (GLTRON_WARN) under C23.
-- [ ] **Pedagogy check.** Decide whether any C23 idiom undercuts the "read it
-  top-to-bottom, fixed-function" teaching intent. Scope accordingly.
-- [ ] **Write the plan.** Produce a phased port plan (per gltron's convention, as
-  `tasks/c23-port.md`) with steps, risk, the recommended feature set, and an explicit
-  "is this worth doing?" recommendation. Add it to the `## Tasks / plans (in-flight)`
-  index in `CLAUDE.md` once it exists.
-
-## Notes / decisions
-
-- Current standard is C11, bumped from C99 by the HandmadeMath port (2026-05-08).
-- This `tasks/` item tracks the *investigation*; the durable output (a port plan)
-  belongs in `tasks/` per gltron's convention.
+**Related:** `tasks/archive/2026/10/17/c-modernization-sweep.md` pinned
+`CMAKE_C_STANDARD 23` (`gnu23` with extensions) and adopted `nullptr` and the standard
+attributes (its Phase 4); this task did the rest of the survey.
 
 ## Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-22)
 
-State at go-ahead: C23 is already pinned (`CMAKE_C_STANDARD 23`, effectively `gnu23`)
-and `nullptr` and the standard attributes were adopted by
-`tasks/archive/2026/10/17/c-modernization-sweep.md` (its Phase 4). What remains is the
-survey of the other C23 features, the compiler-baseline check, and the decision record.
-
-1. **Goal: all three, clarity first.** Pedagogical clarity, then safety, then
-   modernization, each as its own commit (two or more), so each focus can be reviewed on
-   its own. A feature is adopted only where it makes the code easier to read or catches
-   a real bug; a new spelling of the same thing (`typeof`, digit separators, `_BitInt`)
-   is not adopted for its own sake.
-2. **Compiler baseline:** GCC 13+ and Clang 16+ (the versions that accept `nullptr`), in
-   the Fedora image on Linux. The investigation records what the pin means for the
-   Windows and macOS builds; if a platform's compiler cannot build C23, that is written
-   up for the maintainer, not worked around.
+1. **Clarity first, then safety, then modernization**, each its own commit, so each
+   focus can be reviewed on its own. A feature is adopted only where it makes the code
+   easier to read or catches a real bug; a new spelling of the same thing (`typeof`,
+   digit separators, `_BitInt`) is not adopted for its own sake.
+2. **Compiler baseline: GCC 13+ and Clang 16+** (the versions that accept `nullptr`), in
+   the Fedora image on Linux. What the pin means for Windows and macOS is written up
+   (below), not worked around.
 3. **`#embed`: no.** Shaders and assets stay loaded at run time (art packs switch at run
    time, `#embed` needs GCC 15 / Clang 19, and inlined binary data reads badly in a
    teaching codebase).
+
+## What was done (three commits)
+
+1. **Clarity** (`C23 clarity: the three yes/no functions return bool`):
+   `isFullscreenKey` (`nebu/base/system.c`), `nebu_FS_Test` (`nebu/filesystem/`) and
+   `isSetting` (`src/configuration/settings.c`) return `bool` (a keyword in C23) instead
+   of `int` 1/0. Callers test them in an `if`, unchanged.
+2. **Safety** (`C23 safety: static_assert table sizes, [[nodiscard]] owners, ...`):
+   - `static_assert` (a keyword in C23) ties three tables to their counts:
+     `game_fx_names` to `NUM_GAME_FX` (`src/audio/sound.c`), `lc_lod_names` to `LC_LOD`
+     (`src/game/globals.c`), and `callbackList` to `N_CALLBACKS`
+     (`src/game/switchCallbacks.c`; the array lost its explicit size so a short list no
+     longer pads with a null pointer that `setCallback` would dereference).
+   - `[[nodiscard]]` on every function that returns memory the caller frees: `getPath`,
+     `nebu_FS_GetPath`, `readDirectoryContents`, `load_png_texture` (both headers that
+     declare it) and `getNextFilename`; `getPossiblePath` already had it. No caller
+     ignored a result.
+   - **A real bug, fixed:** `displayMessage` (`nebu/video/console.c`) passed one
+     `va_list` to every destination it was asked for, which is undefined behaviour after
+     the first; the timedemo's `TO_STDERR | TO_CONSOLE` FPS message hit it on every run.
+     It also formatted the console line with `vsprintf` into a 60-byte buffer, and never
+     called `va_end`. Each destination now formats from a `va_copy`, the console line
+     uses `vsnprintf` (a longer message is cut to 59 characters instead of overflowing),
+     and `va_end` is called. This is C99, not C23; the survey's look at the safety items
+     found it.
+3. **Modernization** (`C23 modernization: {} zero-initialization, ...`):
+   - Whole-object zeroing uses the empty initializer instead of `memset` with a `sizeof`
+     the reader has to match to the type: the new settings entry (`settings.c`), the
+     level mesh (`src/video/level.c`), nebu's default callbacks (`nebu/base/system.c`),
+     and `game_CreatePlayers`' `Game2`, which became `(Game2){.mode = GAME_SINGLE}` in
+     place of a `memset`, a "TODO: proper member initialization" and an assignment.
+     `<string.h>` left the three files that no longer use it.
+   - `gpTokenHUD`'s nine hand-counted zeros became `{}`.
+   - `<stdbool.h>` left `nebu/video/console.c` (the only file that included it).
+   - `INSTALL` and `README` say C23, GCC 13+ / Clang 16+ (they said C11).
+
+clang-format ran on the changed C files by name after each step.
+
+## The survey: every C23 feature, and the decision here
+
+| Feature | Decision | Where, or why not |
+| -- | -- | -- |
+| `nullptr` | adopted 2026-10-17 | the modernization sweep |
+| `[[fallthrough]]`, `[[maybe_unused]]`, `[[noreturn]]` | adopted 2026-10-17 | the modernization sweep |
+| `[[nodiscard]]` | adopted | owner-returning functions (above) |
+| `[[deprecated]]` | no | nothing is deprecated |
+| `bool`/`true`/`false` keywords | adopted | the three predicates; `<stdbool.h>` dropped |
+| `static_assert` keyword | adopted | the three table/count pairs |
+| `{}` empty initializer | adopted | where it replaces a `memset` or a hand-counted zero list; an existing `{0}` was not respelled |
+| `constexpr` objects | no | the `#define` counts and sizes work as constant expressions already; respelling them is churn |
+| `auto`, `typeof` | no | a new spelling; the declared types are short and carry meaning |
+| enums with a fixed underlying type | no | no enum is stored in a wire or file format |
+| `unreachable()` | no | `assert(0)` is gltron's stated convention (`CLAUDE.md`, "Error strategy"), and it fails loudly where `unreachable()` would be undefined behaviour |
+| binary literals, digit separators | no | no constant reads better in binary; no long literals |
+| `#elifdef` / `#elifndef` | no | no `#elif defined` in the tree |
+| `#embed` | no | decision 3 |
+| `_BitInt(N)` | no | no odd-width integers |
+| `memset_explicit` | no | no secrets to scrub |
+
+## Toolchain and compatibility
+
+- **Linux (the Fedora 45 image):** GCC 16.2.1 and Clang 23.1.8. gcc and clang, Debug and
+  Release, build clean at the `-Werror` gate after each of the three commits, with
+  HandmadeMath, SDL3, SDL3_image, SDL3_sound and GLEW headers included under `gnu23`.
+- **Baseline GCC 13+ / Clang 16+** is from the feature tables, not from a build with
+  those versions: GCC 13 and Clang 16 are the first releases with C `nullptr`, which the
+  code has used since 2026-10-17; the other features used here are as old or older.
+- **macOS:** Apple clang from Xcode 15 (LLVM 16 based) or later should accept the code;
+  not built. The Mac build is `tasks/verify-sdl3-build-on-macos.md` (blocked on the
+  maintainer's Mac).
+- **Windows:** the README says gltron runs on Windows, but the tree documents no Windows
+  build. MSVC's C compiler does not implement all of C23 (as of this writing it lacks C
+  `nullptr`; unverified here), so a Windows build needs MinGW-w64 GCC 13+ or LLVM clang
+  16+ (for example through MSYS2). Follow-on: `tasks/verify-c23-build-on-windows.md`
+  (proposed).
+
+## Pedagogy
+
+None of the changes touches the rendering code, the fixed-function GL calls, or the
+order a reader follows the game loop in. The `bool` returns and `static_assert`s read as
+plain statements of intent; no C23 idiom here needs explaining to a reader of the
+graphics code.
+
+## Verification
+
+After each commit: gcc and clang, Debug and Release, `-Werror` clean (0 warnings). After
+the three, the Dockerfile's build steps (configure with `/usr/local`, build, install,
+ctest, then `tools/sanitizer-gate.sh`) ran through `make shell-exec` on the final tree
+of the batch, in an image built earlier the same night from this branch (tagged
+`gltron-overnight`, the maintainer's `gltron` image untouched). A full nested
+`make image` of the final tree was queued but did not get the shared build lock that
+night (other projects' builds held it), so the Dockerfile change itself was not
+exercised by `podman build`. ctest passed and the sanitizer gate printed ALL PASS
+(UBSan-trap and ASan, the timedemo and a menu-started game). The menu walk and rc test
+(`tasks/adhoc/replace-nebu-and-lua-with-c/menu-walk.sh`, `rc-test.sh`) on a build of the
+final tree, against the maintainer's `gltron` image: both exited 0, all 34 screens
+matched by `shots.py` (0 to 5,154 differing pixels, the pulsing menu highlight and the
+animated backdrop; 122,928 in the running-game case, the same scene a few frames apart),
+and the rc test found the same seven saved settings.
