@@ -63,5 +63,6 @@ sounds' panning and pitch), the image builds and the sanitizer gate passes.
    the step-2 recordings; the maintainer's listen-test is the sign-off before merging,
    not a prerequisite. If SDL3_mixer cannot play the `.it` music, stop at the findings
    and record them.
-4. The "buffer underrun!" prints (folded in from `tasks/sdl3-port.md`): the port makes
-   sure they are gone; no separate fix to the old mixer.
+4. The "buffer underrun!" prints (folded in from
+   `tasks/archive/2026/12/22/sdl3-port.md`): the port makes sure they are gone; no
+   separate fix to the old mixer.

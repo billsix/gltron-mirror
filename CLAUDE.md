@@ -11,7 +11,7 @@ abstraction unless explicitly asked.**
 - Migrated from SDL 1.2 → SDL2 → **SDL3** on this fork.
 - Runs on **Linux** and **Windows**. macOS builds and runs as of `21113968`, with a
   known hack around SDL2 sound (see commit message). The macOS path has not been
-  re-tested on SDL3 yet.
+  re-tested on SDL3 yet (`tasks/verify-sdl3-build-on-macos.md`).
 - Audio uses **SDL3_sound**; PNG textures and screenshots use **SDL3_image**.
 - No scripting language: the menus, HUD, main loop, levels, art-pack settings and the
   `~/.gltronrc` reader/writer are C (Lua was removed; see
@@ -91,8 +91,9 @@ Active:
   memory) + 37 locals the `63ceb1ee` sweep missed; parameters stay out.
 - [OpenGL fixed-function → 3.3 core profile port](tasks/opengl-core-profile-port.md) —
   **not started**, surface at session start and ask Bill before beginning.
-- [SDL2 → SDL3 port](tasks/sdl3-port.md) — **shipped 2026-05-08** on Linux; macOS not
-  retested (work remains).
+- [Verify the SDL3 build on macOS](tasks/verify-sdl3-build-on-macos.md) — **blocked** on
+  the maintainer's Mac: build and run the SDL3/CMake tree there, including whether the
+  SDL2-era sound hack of `21113968` needs an equivalent.
 - [Post-round camera bug](tasks/post-round-camera-bug.md) — **fix applied (staged),
   runtime-unconfirmed**; root cause was glance-state (`bIsGlancing`) leaking into the
   observer camera on a crash-while-glancing. Runtime confirmation is tracked in
@@ -141,6 +142,10 @@ alternatives, deletions) live in the archived task docs:
 - Lua removed: menus, main loop, HUD, levels, art packs and the `~/.gltronrc`
   reader/writer in C — `tasks/archive/2026/12/21/replace-nebu-and-lua-with-c.md` (a
   maintainer play-test list on a real display is pending)
+- SDL2 → SDL3 port (2026-05-08), its follow-ups 2026-12-22 (dead `music_rwop.c` deleted,
+  the AppImage bundles SDL3, SDL3_image and SDL3_sound) —
+  `tasks/archive/2026/12/22/sdl3-port.md` (a maintainer play-test pending: a 30-second
+  AI match, the AppImage on the host)
 - Two bugs found in the Lua removal: the sound system's alloc-dealloc mismatch fixed,
   the sanitizer gate also runs a menu-started game, gcc and clang Release build —
   `tasks/archive/2026/12/22/fix-two-bugs-found-in-lua-removal.md` (one maintainer
