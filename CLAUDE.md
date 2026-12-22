@@ -88,9 +88,6 @@ Active:
   the static-analysis counterpart to the compiler `-Werror` gate the modernization sweep
   landed. First decision: which checks to enforce vs disable (teaching-artifact churn
   risk).
-- [Finish top-level `const` on pointers](tasks/toplevel-const-pointers.md) — **proposed,
-  needs go-ahead**; the 4 file-scope pointer tables (`*const`, moves them to read-only
-  memory) + 37 locals the `63ceb1ee` sweep missed; parameters stay out.
 - [OpenGL fixed-function → 3.3 core profile port](tasks/opengl-core-profile-port.md) —
   **not started**, surface at session start and ask Bill before beginning.
 - [Verify the SDL3 build on macOS](tasks/verify-sdl3-build-on-macos.md) — **blocked** on
@@ -157,6 +154,9 @@ alternatives, deletions) live in the archived task docs:
   `tasks/nebu-audio-to-sdl3-mixer.md`; a maintainer play-test pending)
 - The image installs gltron into `/usr/local` (on `PATH`) —
   `tasks/archive/2026/12/22/install-into-usr-local.md`
+- Top-level `const` on the 4 file-scope pointer tables and 41 never-repointed locals;
+  the finder is `tools/check_toplevel_const.py` (advisory, not a gate) —
+  `tasks/archive/2026/12/22/toplevel-const-pointers.md`
 
 When starting a new task, add a one-line entry under "Active" here pointing at a
 `tasks/<slug>.md` file, and keep the task file updated with status, approach, and open
