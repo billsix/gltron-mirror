@@ -115,8 +115,9 @@ Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-22), and what was d
    (blocked on the maintainer's Mac). It covers whether the SDL2-era sound hack of
    commit `21113968` (an explicit `-lSDL2_sound` in the autotools `configure.ac`) needs
    an equivalent under CMake.
-3. **"buffer underrun!" prints** were folded into `tasks/nebu-audio-to-sdl3-mixer.md`,
-   which replaces `SourceMusic::Mix`.
+3. **"buffer underrun!" prints** were folded into
+   `tasks/archive/2026/12/22/nebu-audio-to-sdl3-mixer.md`, which replaces
+   `SourceMusic::Mix`.
 4. **AppImage rebuilt and fixed.** `make appimage` built
    `out/gltron-0.71.6-Linux.appimage`; extracted, it held `AppRun`, the desktop file,
    the icon, `usr/bin/gltron` and `usr/share/gltron/{art,data,music,sounds}`, and no

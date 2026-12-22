@@ -24,10 +24,10 @@ deliberately where the language allows it (not in C or C++: `-Wshadow` is in the
 
 1. Scope: `src/`, `nebu/` and `tools/`, though `src/` and `nebu/` began as Andreas
    Umbach's code (the maintainer's conventions list gltron as his for formatting). Out:
-   `nebu/audio/` (replaced by the SDL3_mixer port, `tasks/nebu-audio-to-sdl3-mixer.md`)
-   and `third_party/`. Applied conservatively, per this repository's "minimal, surgical"
-   rule: a change only where the result clearly reads better; the rest is recorded as
-   left alone.
+   `nebu/audio/` (replaced by the SDL3_mixer port,
+   `tasks/archive/2026/12/22/nebu-audio-to-sdl3-mixer.md`) and `third_party/`. Applied
+   conservatively, per this repository's "minimal, surgical" rule: a change only where
+   the result clearly reads better; the rest is recorded as left alone.
 2. Run after `tasks/archive/2026/12/22/toplevel-const-pointers.md` and
    `tasks/archive/2026/12/22/c23-port-investigation.md`, which touch the same files.
 

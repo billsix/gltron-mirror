@@ -7,7 +7,7 @@ Requirements:
   - CMake >= 3.21 and a build tool (Ninja or GNU Make)
   - pkg-config
   - SDL3 >= 3.2 (libsdl3-dev / SDL3-devel)
-  - SDL3_sound (SDL3_sound-devel)
+  - SDL3_mixer 3.x (SDL3_mixer-devel), built with libxmp for the .it music
   - SDL3_image (SDL3_image-devel)
   - OpenGL (libgl1-mesa-dev or vendor equivalent; the macOS framework is
     used automatically when building on macOS)

@@ -21,8 +21,9 @@ Windows claim corrected.
 ## Context
 
 - Compiler baseline: GCC 13+ / Clang 16+ (decision 2 of the C23 investigation).
-- Dependencies: SDL3, SDL3_image, SDL3_sound, GLEW, zlib (`INSTALL`); MSYS2 packages
-  them for MinGW-w64 (`mingw-w64-ucrt-x86_64-sdl3` and friends; check the names).
+- Dependencies: SDL3, SDL3_image, SDL3_mixer (with libxmp), GLEW, zlib (`INSTALL`);
+  MSYS2 packages them for MinGW-w64 (`mingw-w64-ucrt-x86_64-sdl3` and friends; check the
+  names).
 - `CMakeLists.txt` uses `pkg_check_modules` for the SDL3 libraries, which MSYS2's
   pkg-config supports; a Visual Studio build would need `find_package` configs instead.
 - The repository holds a Windows icon resource (commit `f1e79db`, "added icon/rc for

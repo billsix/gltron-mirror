@@ -12,7 +12,8 @@ abstraction unless explicitly asked.**
 - Runs on **Linux** and **Windows**. macOS builds and runs as of `21113968`, with a
   known hack around SDL2 sound (see commit message). The macOS path has not been
   re-tested on SDL3 yet (`tasks/verify-sdl3-build-on-macos.md`).
-- Audio uses **SDL3_sound**; PNG textures and screenshots use **SDL3_image**.
+- Audio uses **SDL3_mixer** (`src/audio/sound_glue.cpp`); PNG textures and screenshots
+  use **SDL3_image**.
 - No scripting language: the menus, HUD, main loop, levels, art-pack settings and the
   `~/.gltronrc` reader/writer are C (Lua was removed; see
   `tasks/archive/2026/12/21/replace-nebu-and-lua-with-c.md`).
@@ -104,9 +105,6 @@ Active:
 - [Verify HandmadeMath audio pitch](tasks/verify-handmademath-audio-pitch.md) —
   **blocked** on Bill's host listen-test of the SourceEngine pitch effect (the Phase-2
   `Vector3 *` → `HMM_DotV3` rewrite).
-- [Replace nebu's audio mixer with SDL3_mixer](tasks/nebu-audio-to-sdl3-mixer.md) —
-  **blocked** on the maintainer's listen-test of today's sound; step 3 of the nebu
-  replacement (PNG and filesystem were done 2026-12-22).
 
 Completed — one-line pointers; the full post-mortems (rationale, phases, rejected
 alternatives, deletions) live in the archived task docs:
@@ -145,16 +143,16 @@ alternatives, deletions) live in the archived task docs:
   reader/writer in C — `tasks/archive/2026/12/21/replace-nebu-and-lua-with-c.md` (a
   maintainer play-test list on a real display is pending)
 - SDL2 → SDL3 port (2026-05-08), its follow-ups 2026-12-22 (dead `music_rwop.c` deleted,
-  the AppImage bundles SDL3, SDL3_image and SDL3_sound) —
-  `tasks/archive/2026/12/22/sdl3-port.md` (a maintainer play-test pending: a 30-second
-  AI match, the AppImage on the host)
+  the AppImage bundles the SDL3 libraries) — `tasks/archive/2026/12/22/sdl3-port.md` (a
+  maintainer play-test pending: a 30-second AI match, the AppImage on the host)
 - Two bugs found in the Lua removal: the sound system's alloc-dealloc mismatch fixed,
   the sanitizer gate also runs a menu-started game, gcc and clang Release build —
   `tasks/archive/2026/12/22/fix-two-bugs-found-in-lua-removal.md` (one maintainer
   play-test pending)
 - nebu's PNG load/save on SDL3_image (libpng gone) and filesystem platform code on SDL3
   — `tasks/archive/2026/12/22/nebu-replace-with-sdl3.md` (its audio step is
-  `tasks/nebu-audio-to-sdl3-mixer.md`; a maintainer play-test pending)
+  `tasks/archive/2026/12/22/nebu-audio-to-sdl3-mixer.md`; a maintainer play-test
+  pending)
 - The image installs gltron into `/usr/local` (on `PATH`) —
   `tasks/archive/2026/12/22/install-into-usr-local.md`
 - Top-level `const` on the 4 file-scope pointer tables and 41 never-repointed locals;
@@ -168,6 +166,10 @@ alternatives, deletions) live in the archived task docs:
 - Naming and scope rules applied to C, C++ and bash (192 survey leads, three locals
   inlined, the rest left with reasons) —
   `tasks/archive/2026/12/22/apply-naming-and-scope-rules-per-language.md`
+- nebu's audio mixer replaced by SDL3_mixer (gltron's own panning, fall-off and Doppler
+  kept; SDL3_sound gone; reference recordings in `tasks/reference/audio/`) —
+  `tasks/archive/2026/12/22/nebu-audio-to-sdl3-mixer.md` (archived without a
+  listen-test; what one would check is listed there)
 
 When starting a new task, add a one-line entry under "Active" here pointing at a
 `tasks/<slug>.md` file, and keep the task file updated with status, approach, and open

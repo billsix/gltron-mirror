@@ -28,7 +28,7 @@ target_link_libraries(gltron PRIVATE
   ZLIB::ZLIB
   PkgConfig::SDL3
   PkgConfig::SDL3_IMAGE
-  PkgConfig::SDL3_SOUND
+  PkgConfig::SDL3_MIXER
   gltron_paths
   gltron_warnings)
 

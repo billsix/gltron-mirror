@@ -14,9 +14,10 @@ replaced by HandmadeMath (`third_party/HandmadeMath`,
 `tasks/archive/2026/05/10/handmademath-port.md`). Most of what remains is a thin layer
 over SDL3, so the standard replacement for most modules is SDL3 itself or one of its
 satellite libraries. PNG loading and saving and the filesystem platform code were
-replaced on 2026-12-22 (`tasks/archive/2026/12/22/nebu-replace-with-sdl3.md`); the audio
-replacement waits on a listen-test (`tasks/nebu-audio-to-sdl3-mixer.md`). None of the
-replacements below touches the fixed-function OpenGL drawing, which stays as it is.
+replaced on 2026-12-22 (`tasks/archive/2026/12/22/nebu-replace-with-sdl3.md`), and the
+audio mixer by SDL3_mixer the same day
+(`tasks/archive/2026/12/22/nebu-audio-to-sdl3-mixer.md`). None of the replacements below
+touches the fixed-function OpenGL drawing, which stays as it is.
 
 | Module | What it is | Replacement | Recommendation |
 | -- | -- | -- | -- |
@@ -29,7 +30,7 @@ replacements below touches the fixed-function OpenGL drawing, which stays as it 
 | video: font (`font.c`) | `.ftx` texture fonts | stb_truetype (baked atlas), stb_easy_font | Keep for now |
 | video: 2d, mesh, pixels, utility | textured quads, vertex arrays | none needed (fixed-function GL) | Keep |
 | video: console (`console.c`) | HUD message ring buffer | none needed | Keep |
-| audio (`*.cpp`, `audio_system.c`) | C++ mixer over SDL3 audio + SDL3_sound | SDL3_mixer 3.x (`MIX_Track`, `MIX_SetTrack3DPosition`) | Replace after a listen-test (`tasks/nebu-audio-to-sdl3-mixer.md`) |
+| audio (`*.cpp`, `audio_system.c`) | C++ mixer over SDL3 audio + SDL3_sound | SDL3_mixer 3.x (`MIX_Track`, per-track gain, stereo gains, frequency ratio) | Done 2026-12-22; `audio_system.c` kept |
 | input (`input_system.c`, `system_keynames.c`) | SDL3 key/mouse/joystick + key names | `SDL_GetKeyName`, SDL gamepad API | Keep the layer; key names could move |
 | filesystem (`filesystem.c`, `directory.c`, `file_io.c`) | search paths, directory listing, chdir to install dir | `SDL_GetBasePath`, `SDL_EnumerateDirectory`, `SDL_CreateDirectory`; PhysicsFS for archives | Platform files done 2026-12-22; search paths kept |
 | scripting (`scripting.c`) | Lua C API wrapper | removed with Lua (C code) | Gone |
@@ -91,21 +92,28 @@ replacements below touches the fixed-function OpenGL drawing, which stays as it 
 
 ### audio
 
-`nebu/audio/*.cpp` is a small C++ mixer (a `System` of `Source`s: samples, music, a
-`Source3D` that pans and pitches the engine and recognizer sounds by distance and
-velocity) feeding an `SDL_AudioStream`, with SDL3_sound decoding the `.it` music and the
-`.wav` effects. Callers: `src/audio/sound.c`, `src/audio/sound_glue.cpp`. SDL3_mixer 3.x
-is a rewrite around `MIX_Mixer`, `MIX_Audio` and `MIX_Track`, needs SDL 3.4, and offers
-`MIX_SetTrack3DPosition` for distance attenuation and speaker panning, while saying it
-is "not meant to be a full 3D audio engine" and pointing at OpenAL for more
-(https://wiki.libsdl.org/SDL3_mixer/README-migration,
-https://wiki.libsdl.org/SDL3_mixer/MIX_SetTrack3DPosition,
-https://github.com/libsdl-org/SDL_mixer). What changes: the Doppler-style pitch shift in
-`Source3D`/`SourceEngine` has no SDL3_mixer equivalent (it would be a per-track
-frequency ratio set each frame), and whether SDL3_mixer plays the `.it` tracker files
-must be checked against the installed decoders. Recommendation: replace in its own task,
-after `tasks/verify-handmademath-audio-pitch.md` settles what the pitch effect should
-sound like; it needs a listen-test on a real machine.
+The nebu mixer (`nebu/audio/*.cpp`: a `System` of `Source`s feeding an
+`SDL_AudioStream`, SDL3_sound decoding the `.it` music and `.wav` effects) was replaced
+by SDL3_mixer 3.x on 2026-12-22
+(`tasks/archive/2026/12/22/nebu-audio-to-sdl3-mixer.md`). What remains of nebu's audio
+is `nebu_Audio_Init` (`nebu/audio/audio_system.c`). `src/audio/sound_glue.cpp` owns one
+`MIX_Mixer` and its tracks and keeps gltron's own 3D model (`source_Modifiers`: panning,
+distance fall-off, Doppler pitch), applied per frame with `MIX_SetTrackGain`,
+`MIX_SetTrackStereo` and `MIX_SetTrackFrequencyRatio`. `MIX_SetTrack3DPosition` was not
+used: it has no pitch shift, and its fall-off differs from the one the game has always
+had. Fedora 45's SDL3_mixer 3.2.6 decodes the `.it` songs through libxmp; another
+platform's build needs libxmp too.
+
+**Reference recordings.** `tasks/reference/audio/` holds 4-second clips (16-bit stereo,
+22050 Hz) of the timedemo and of a game started from the menu, made with the nebu mixer
+(`nebu-mixer-*.wav`) and with SDL3_mixer (`sdl3-mixer-*.wav`). Play one with any audio
+player, e.g. `aplay tasks/reference/audio/nebu-mixer-game.wav` (ALSA),
+`pw-play tasks/reference/audio/nebu-mixer-game.wav` (PipeWire) or
+`afplay tasks/reference/audio/nebu-mixer-game.wav` (macOS). They were recorded headless
+with SDL's disk driver: run gltron with `SDL_AUDIO_DRIVER=disk`,
+`SDL_AUDIO_DISK_OUTPUT_FILE=<file>.raw`, `SDL_AUDIO_CHANNELS=2`, `SDL_AUDIO_FORMAT=S16`
+and `SDL_AUDIO_FREQUENCY=44100` (the driver writes raw S16LE stereo at 44100 Hz), then
+`sox -t raw -r 44100 -e signed -b 16 -c 2 <file>.raw -r 22050 <clip>.wav trim <start> 4`.
 
 ### input
 
@@ -151,5 +159,5 @@ real-display play-test (the lesson of github.com/billsix/smc
 
 1. filesystem directory listing → SDL3 (done 2026-12-22);
 2. PNG load/save → SDL3_image (done 2026-12-22);
-3. audio → SDL3_mixer (needs the listen-test; `tasks/nebu-audio-to-sdl3-mixer.md`);
+3. audio → SDL3_mixer (done 2026-12-22);
 4. fonts → stb_truetype only if the look should change.
