@@ -13,7 +13,7 @@
 #include "video/model.h"            // gltron_Mesh
 #include "base/nebu_png_texture.h"  // png_texture
 
-/* dropped support for anything else than libpng */
+/* textures are PNG files, loaded with SDL3_image */
 typedef png_texture texture;
 #define LOAD_TEX(x) load_png_texture(x)
 #define TEX_SUFFIX ".png"

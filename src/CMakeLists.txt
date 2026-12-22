@@ -25,9 +25,9 @@ target_link_libraries(gltron PRIVATE
   nebu_base
   OpenGL::GL
   GLEW::GLEW
-  PNG::PNG
   ZLIB::ZLIB
   PkgConfig::SDL3
+  PkgConfig::SDL3_IMAGE
   PkgConfig::SDL3_SOUND
   gltron_paths
   gltron_warnings)

@@ -37,10 +37,10 @@ set(GLTRON_DATA_DIR "${CMAKE_INSTALL_FULL_DATADIR}/gltron"
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(SDL3 REQUIRED IMPORTED_TARGET sdl3>=3.2.0)
 pkg_check_modules(SDL3_SOUND REQUIRED IMPORTED_TARGET sdl3-sound)
+pkg_check_modules(SDL3_IMAGE REQUIRED IMPORTED_TARGET sdl3-image)
 
 find_package(OpenGL REQUIRED)
 find_package(GLEW REQUIRED)
-find_package(PNG REQUIRED)
 find_package(ZLIB REQUIRED)
 
 # Vendored single-header math library. See third_party/HandmadeMath/ and
@@ -78,7 +78,7 @@ endif()
 #
 # Deliberately NOT the -Wconversion umbrella: the sweep keeps sign/narrowing
 # conversions but drops int->float (intentional int-coord->float graphics/audio
-# math). -Wno-unused-parameter: callback signatures (libpng/SDL) are
+# math). -Wno-unused-parameter: callback signatures (SDL) are
 # externally dictated. -Wshorten-64-to-32 / -Wimplicit-int-conversion are
 # clang-only; -Wstrict-prototypes / -Wold-style-definition are C-only.
 add_library(gltron_warnings INTERFACE)

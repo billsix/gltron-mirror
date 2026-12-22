@@ -14,7 +14,7 @@ pipeline is preserved on purpose.
 
 ## Building
 
-Dependencies: SDL3 (≥ 3.2), SDL3_sound, OpenGL, GLEW, libpng, zlib.
+Dependencies: SDL3 (≥ 3.2), SDL3_sound, SDL3_image, OpenGL, GLEW, zlib.
 
 ```sh
 cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release

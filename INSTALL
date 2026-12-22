@@ -7,10 +7,10 @@ Requirements:
   - pkg-config
   - SDL3 >= 3.2 (libsdl3-dev / SDL3-devel)
   - SDL3_sound (SDL3_sound-devel)
+  - SDL3_image (SDL3_image-devel)
   - OpenGL (libgl1-mesa-dev or vendor equivalent; the macOS framework is
     used automatically when building on macOS)
   - GLEW (libglew-dev / glew-devel)
-  - libpng (libpng-dev / libpng-devel)
   - zlib (zlib1g-dev / zlib-devel)
 
 Optional:

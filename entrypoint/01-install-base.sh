@@ -24,6 +24,8 @@ dnf upgrade -y || status=1
 dnf install -y \
               SDL3 \
               SDL3-devel \
+              SDL3_image \
+              SDL3_image-devel \
               SDL3_sound \
               SDL3_sound-devel \
               clang \
@@ -39,8 +41,6 @@ dnf install -y \
               glew \
               glew-devel \
               libogg libogg-devel \
-              libpng \
-              libpng-devel \
               libvorbis-devel \
               lldb \
               man \

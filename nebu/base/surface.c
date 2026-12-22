@@ -1,8 +1,11 @@
 #include "base/nebu_surface.h"
 #include "base/nebu_png_texture.h"
 
-#include <png.h>
+#include <stdio.h>
+#include <string.h>
+
 #include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
 
 #include "base/nebu_debug_memory.h"
 
@@ -52,16 +55,6 @@ nebu_Surface* nebu_Surface_LoadPNG(const char* filename) {
   return pSurface;
 }
 
-static FILE* fp;
-
-static void user_write_data(png_structp png_ptr,
-                            png_bytep data,
-                            png_size_t length) {
-  fwrite(data, length, 1, fp);
-}
-
-static void user_flush_data(png_structp png_ptr) { fflush(fp); }
-
 int nebu_Surface_SaveBMP(const nebu_Surface* pSurface, const char* filename) {
   int x, y;
 
@@ -87,81 +80,53 @@ int nebu_Surface_SaveBMP(const nebu_Surface* pSurface, const char* filename) {
   return 0;
 }
 
+// Writes the surface (rows stored bottom to top) to filename as an 8-bit PNG
+// with SDL3_image: RGB, RGBA, or for an alpha-only surface a grey palette.
+// Returns 0, or -1 on failure.
 int nebu_Surface_SavePNG(const nebu_Surface* pSurface, const char* filename) {
-  png_structp png_ptr;
-  png_infop info_ptr;
-  png_byte** row_ptrs;
-  int i;
-  int png_format, bitdepth;
-
+  SDL_PixelFormat format = SDL_PIXELFORMAT_UNKNOWN;
   switch (pSurface->format) {
     case NEBU_SURFACE_FMT_RGB:
-      png_format = PNG_COLOR_TYPE_RGB;
-      bitdepth = 8;
+      format = SDL_PIXELFORMAT_RGB24;
       break;
     case NEBU_SURFACE_FMT_RGBA:
-      png_format = PNG_COLOR_TYPE_RGBA;
-      bitdepth = 8;
+      format = SDL_PIXELFORMAT_RGBA32;
       break;
     case NEBU_SURFACE_FMT_ALPHA:
-      png_format = PNG_COLOR_TYPE_GRAY;
-      bitdepth = 8;
+      format = SDL_PIXELFORMAT_INDEX8;
       break;
     default:
       fprintf(stderr, "[savepng] unsupported format\n");
       return -1;
   }
 
-  if (!(fp = fopen(filename, "wb"))) {
-    fprintf(stderr, "[savepng] can't open %s for writing\n", filename);
+  SDL_Surface* const temp = SDL_CreateSurface(pSurface->w, pSurface->h, format);
+  if (temp == nullptr) return -1;
+  if (format == SDL_PIXELFORMAT_INDEX8) {
+    SDL_Palette* const palette = SDL_CreateSurfacePalette(temp);
+    if (palette == nullptr) {
+      SDL_DestroySurface(temp);
+      return -1;
+    }
+    for (int i = 0; i < palette->ncolors; i++) {
+      palette->colors[i] = (SDL_Color){(Uint8)i, (Uint8)i, (Uint8)i, 255};
+    }
+  }
+
+  const size_t row_size =
+      (size_t)pSurface->w * (size_t)nebu_Surface_FormatSize[pSurface->format];
+  for (int row = 0; row < pSurface->h; row++) {
+    memcpy((unsigned char*)temp->pixels + (size_t)temp->pitch * (size_t)row,
+           pSurface->data + row_size * (size_t)(pSurface->h - row - 1),
+           row_size);
+  }
+
+  const bool saved = IMG_SavePNG(temp, filename);
+  SDL_DestroySurface(temp);
+  if (!saved) {
+    fprintf(stderr, "[savepng] can't write %s: %s\n", filename, SDL_GetError());
     return -1;
   }
-
-  if (!(png_ptr = png_create_write_struct(PNG_LIBPNG_VER_STRING,
-                                          nullptr,
-                                          nullptr,
-                                          nullptr))) {
-    return -1;
-  }
-
-  if (!(info_ptr = png_create_info_struct(png_ptr))) {
-    png_destroy_write_struct(&png_ptr, (png_infopp) nullptr);
-    return -1;
-  }
-
-  png_set_write_fn(png_ptr, nullptr, user_write_data, user_flush_data);
-  /* png_init_io(png_ptr, fp); */
-
-  png_set_IHDR(png_ptr,
-               info_ptr,
-               (png_uint_32)pSurface->w,
-               (png_uint_32)pSurface->h,
-               bitdepth,
-               png_format,
-               PNG_INTERLACE_NONE,
-               PNG_COMPRESSION_TYPE_DEFAULT,
-               PNG_FILTER_TYPE_DEFAULT);
-  png_write_info(png_ptr, info_ptr);
-
-  /* get pointers */
-  if (!(row_ptrs =
-            (png_byte**)malloc((size_t)pSurface->h * sizeof(png_byte*)))) {
-    png_destroy_write_struct(&png_ptr, &info_ptr);
-    return -1;
-  }
-
-  for (i = 0; i < pSurface->h; i++) {
-    row_ptrs[i] = pSurface->data +
-                  (pSurface->h - i - 1) *
-                      nebu_Surface_FormatSize[pSurface->format] * pSurface->w;
-  }
-
-  png_write_image(png_ptr, row_ptrs);
-  png_write_end(png_ptr, info_ptr);
-  png_destroy_write_struct(&png_ptr, &info_ptr);
-
-  free(row_ptrs);
-  fclose(fp);
   return 0;
 }
 
