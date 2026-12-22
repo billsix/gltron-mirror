@@ -4,4 +4,7 @@
 # that running ./AppRun from an extracted AppDir also works.
 HERE="${APPDIR:-$(dirname "$(readlink -f "$0")")}"
 cd "$HERE" || exit 1
+# The bundled SDL3, SDL3_image and SDL3_sound come before the host's copies.
+LD_LIBRARY_PATH="$HERE/usr/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export LD_LIBRARY_PATH
 exec ./usr/bin/gltron "$@"
