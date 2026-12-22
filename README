@@ -8,7 +8,7 @@ pipeline is preserved on purpose.
 ## Status
 
 - Ported SDL 1.2 → SDL2 → **SDL3**; audio via **SDL3_sound**; linear algebra via
-  vendored **HandmadeMath**; menus, HUD, levels and settings are plain C. Written in **C11**.
+  vendored **HandmadeMath**; menus, HUD, levels and settings are plain C. Written in **C23** (GCC 13+, Clang 16+).
 - Runs on Linux and Windows; macOS builds, but the SDL3 path hasn't been retested.
 - Build system: **CMake ≥ 3.21** (Ninja recommended), out-of-tree only.
 

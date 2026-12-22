@@ -2,7 +2,8 @@ GLtron - Installation from source
 
 Requirements:
 
-  - A C11 / C++ compiler (gcc, clang)
+  - A C23 compiler (GCC 13 or later, Clang 16 or later) and a C++
+    compiler
   - CMake >= 3.21 and a build tool (Ninja or GNU Make)
   - pkg-config
   - SDL3 >= 3.2 (libsdl3-dev / SDL3-devel)

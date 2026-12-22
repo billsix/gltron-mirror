@@ -3,7 +3,6 @@
 
 #include <SDL3/SDL.h>
 #include <stdio.h>
-#include <string.h>
 
 Callbacks* current = nullptr;
 Callbacks default_callbacks;
@@ -15,7 +14,7 @@ static int fps_last = 0;
 static int fps_dt = 1;
 
 void nebu_Init(void) {
-  memset(&default_callbacks, 0, sizeof(Callbacks));
+  default_callbacks = (Callbacks){};
   current = &default_callbacks;
 }
 

@@ -47,7 +47,7 @@ static setting_entry* table_Insert(setting_table* table, const char* name) {
     assert(table->entries != nullptr);
   }
   entry = &table->entries[table->count++];
-  memset(entry, 0, sizeof *entry);
+  *entry = (setting_entry){};
   snprintf(entry->name, sizeof entry->name, "%s", name);
   return entry;
 }

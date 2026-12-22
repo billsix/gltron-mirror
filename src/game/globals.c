@@ -21,7 +21,7 @@ int viewport_content[4]; /* max. 4 individual viewports on the screen */
 
 // nebu_Font *gameFtx = nullptr;
 int gTokenGameFont = 0;
-int gpTokenHUD[eHUDElementCount] = {0, 0, 0, 0, 0, 0, 0, 0, 0};
+int gpTokenHUD[eHUDElementCount] = {};
 int gTokenRecognizer = 0;
 int gTokenRecognizerQuad = 0;
 int gpTokenLightcycles[LC_LOD];

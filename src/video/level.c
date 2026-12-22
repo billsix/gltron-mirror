@@ -8,8 +8,6 @@
 #include "game/level_data.h"
 #include "video/nebu_renderer_gl.h"
 
-#include <string.h>
-
 #include "base/nebu_debug_memory.h"
 
 nebu_Mesh* loadMesh(const level_mesh* mesh);
@@ -93,7 +91,7 @@ nebu_Mesh* loadMesh(const level_mesh* mesh) {
   int i, j;
 
   pMesh = (nebu_Mesh*)malloc(sizeof(nebu_Mesh));
-  memset(pMesh, 0, sizeof(nebu_Mesh));
+  *pMesh = (nebu_Mesh){};
 
   pMesh->vertexformat = mesh->vertexformat;
   pMesh->nVertices = mesh->nVertices;

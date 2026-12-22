@@ -12,7 +12,6 @@
 
 #include "base/nebu_math.h"
 #include <assert.h>
-#include <string.h>
 
 #include "base/nebu_debug_memory.h"
 
@@ -62,9 +61,7 @@ void game_CreatePlayers(int players, Game** ppGame, Game2** ppGame2) {
   }
   // Game2
   *ppGame2 = (Game2*)malloc(sizeof(Game2));
-  // TODO: proper member initialization
-  memset(*ppGame2, 0, sizeof(Game2));
-  (*ppGame2)->mode = GAME_SINGLE;
+  **ppGame2 = (Game2){.mode = GAME_SINGLE};
 }
 
 void game_FreePlayers(Game* pGame, Game2* pGame2) {
