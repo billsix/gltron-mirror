@@ -88,6 +88,9 @@ Active:
   the static-analysis counterpart to the compiler `-Werror` gate the modernization sweep
   landed. First decision: which checks to enforce vs disable (teaching-artifact churn
   risk).
+- [Verify the Windows build under C23](tasks/verify-c23-build-on-windows.md) —
+  **proposed, needs go-ahead**; document a MinGW-w64 GCC 13+ / clang 16+ build or
+  correct the README's Windows claim (one open question: which Windows build).
 - [OpenGL fixed-function → 3.3 core profile port](tasks/opengl-core-profile-port.md) —
   **not started**, surface at session start and ask Bill before beginning.
 - [Verify the SDL3 build on macOS](tasks/verify-sdl3-build-on-macos.md) — **blocked** on
@@ -157,6 +160,11 @@ alternatives, deletions) live in the archived task docs:
 - Top-level `const` on the 4 file-scope pointer tables and 41 never-repointed locals;
   the finder is `tools/check_toplevel_const.py` (advisory, not a gate) —
   `tasks/archive/2026/12/22/toplevel-const-pointers.md`
+- C23 adoption, clarity then safety then modernization (`bool` returns, `static_assert`
+  table sizes, `[[nodiscard]]` on owning returns, the `displayMessage` `va_list` fix,
+  `{}` initializers; GCC 13+ / Clang 16+) — the decision record is
+  `tasks/archive/2026/12/22/c23-port-investigation.md` (follow-up:
+  `tasks/verify-c23-build-on-windows.md`)
 
 When starting a new task, add a one-line entry under "Active" here pointing at a
 `tasks/<slug>.md` file, and keep the task file updated with status, approach, and open

@@ -36,7 +36,7 @@ needed is committed (or written up here).
   `cmake`, `ninja`.
 - The C is `-std=gnu23` (`CMAKE_C_STANDARD 23`): Apple clang must accept `nullptr` and
   the standard attributes (Apple clang 15 / Xcode 15 or later); see
-  `tasks/c23-port-investigation.md` or its archived copy for the compiler baseline.
+  `tasks/archive/2026/12/22/c23-port-investigation.md` for the compiler baseline.
 
 ## Steps for the maintainer
 
