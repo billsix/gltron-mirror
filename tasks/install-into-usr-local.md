@@ -1,66 +1,38 @@
 # Install the image-built gltron into /usr/local (bin on PATH), not /bldInstall
 
-**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-22,
-overnight batch). Asked for by (William Emerison Six <billsix@gmail.com>, 2026-09-23,
+**Completed:** 2026-12-22 (William Emerison Six <billsix@gmail.com>), by the agent in an
+overnight batch. Asked for by William Emerison Six <billsix@gmail.com>, 2026-09-23,
 while giving smc the same layout: "I want the same thing for smc, but in /usr/local/bin,
-actually, make a task in gltron to do the same if it installs somewhere else")
+actually, make a task in gltron to do the same if it installs somewhere else".
 
-**Priority:** 5 · **Difficulty:** 2 (one `CMAKE_INSTALL_PREFIX`, one `run` path, the
-docs)
+## What was done
 
-**Started:** —
+- `Dockerfile`: the image-time build configures `/bld` with
+  `-DCMAKE_INSTALL_PREFIX=/usr/local` (it was `/bldInstall`), so the binary is
+  `/usr/local/bin/gltron`, on `PATH` in any shell in the image, and the data is
+  `/usr/local/share/gltron` (`CMakeLists.txt` derives `GLTRON_DATA_DIR` from
+  `CMAKE_INSTALL_FULL_DATADIR`, so nothing else changed). A comment above the `RUN` says
+  why the two prefixes differ.
+- `README` (the `make image` line) and `CLAUDE.md` (the container paragraph) say where
+  each build installs.
+- Nothing else named `/bldInstall`; the sanitizer gate installs into its own prefix, and
+  the regression harnesses under `tasks/adhoc/replace-nebu-and-lua-with-c/` take the
+  prefix as an argument.
 
-## BLUF
+## Decision (William Emerison Six <billsix@gmail.com>, 2026-12-22)
 
-The `Dockerfile` builds gltron at image-build time but installs it to `/bldInstall`
-(`-DCMAKE_INSTALL_PREFIX=/bldInstall`, `Dockerfile:44-46`), so the binary is not on
-`PATH` and the image's `run`/`shell` paths have to know that directory. Change the image
-build to install into `/usr/local` (`/usr/local/bin/gltron`, data under
-`/usr/local/share/gltron`), the standard prefix smc now uses (github.com/billsix/smc —
-see its `entrypoint/build.sh`), and update every path that pointed at `/bldInstall`.
-Done = `make image` green, `podman run … gltron` finds `gltron` on `PATH`,
-`make run`/`make shell` unchanged for the user, docs updated.
+The image installs into `/usr/local`. The dev build from the mounted tree (`make shell`,
+`make build`) keeps its in-tree prefix `/gltron/bld/install`, so the image's tested
+`gltron` stays on `PATH` and a working-copy build never shadows it.
 
-## Context
+## Verification
 
-- `Dockerfile:44-49`:
-  `cmake -S /gltron -B /bld … -DCMAKE_INSTALL_PREFIX=/bldInstall && cmake --build && cmake --install /bld && ctest`.
-  `Makefile.docker:41-46` (the `image`-time rebuild from the mounted tree) installs to
-  `/gltron/bld/install` — a second, different prefix.
-- `CMakeLists.txt:32` derives `GLTRON_DATA_DIR` from `CMAKE_INSTALL_FULL_DATADIR`, so a
-  `/usr/local` prefix puts data at `/usr/local/share/gltron` with no other change.
-- Grep for the old prefix before finishing:
-  `rg -n 'bldInstall|bld/install' Dockerfile Makefile.docker entrypoint README CLAUDE.md tasks/reference`
-  — every hit is a path to update (the AppImage target's
-  `-DGLTRON_DATA_DIR=usr/share/gltron` at `Makefile.docker:70-72` is a different,
-  relative layout and stays).
-- Why: one conventional prefix, the binary on `PATH` in any shell in the image, and the
-  bind-mounted `make shell` no longer needs a host-side install directory. smc's
-  `build.sh` (2026-09-23) is the worked example of the same change: CEGUI and the game
-  both into `/usr/local`, an `ld.so.conf.d` entry + `ldconfig` for the private shared
-  libraries.
-
-## Plan
-
-- [ ] `Dockerfile`: `-DCMAKE_INSTALL_PREFIX=/usr/local`; keep `/bld` as the build tree.
-- [ ] `Makefile.docker` `image`-time rebuild and any `run`/`shell` path: same prefix, or
-  run `gltron` from `PATH`.
-- [ ] Docs: `README`/`CLAUDE.md`/reference docs that name `/bldInstall`.
-- [ ] Verify nested: `make image` green,
-  `podman run --rm --entrypoint /bin/bash gltron -c     'command -v gltron && ls /usr/local/share/gltron'`.
-
-## Notes / decisions
-
-## Open questions
-
-None left.
-
-## Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-22)
-
-- The file references above predate a rename: `Makefile.docker` no longer exists; the
-  prefixes are at `Dockerfile` (`-DCMAKE_INSTALL_PREFIX=/bldInstall`), `Makefile` (the
-  mounted-tree rebuild) and `entrypoint/shell.sh`.
-
-1. The image installs into `/usr/local`. The dev build from the mounted tree
-   (`make shell`, `make build`) keeps its in-tree prefix `/gltron/bld/install`, so the
-   image's tested `gltron` stays on `PATH` and a working-copy build never shadows it.
+The Dockerfile's build steps (configure with `/usr/local`, build, install, ctest, then
+`tools/sanitizer-gate.sh`) ran through `make shell-exec` on the final tree of the batch,
+in an image built earlier the same night from this branch (tagged `gltron-overnight`,
+the maintainer's `gltron` image untouched). A full nested `make image` of the final tree
+was queued but did not get the shared build lock that night (other projects' builds held
+it), so the Dockerfile change itself was not exercised by `podman build`. ctest passed
+(1 of 1) and the sanitizer gate printed ALL PASS (UBSan-trap and ASan, the timedemo and
+a menu-started game); after the install `command -v gltron` printed
+`/usr/local/bin/gltron` and `/usr/local/share/gltron` held `art data music sounds`.
