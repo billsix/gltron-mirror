@@ -101,8 +101,6 @@ Active:
 - [Verify HandmadeMath audio pitch](tasks/verify-handmademath-audio-pitch.md) —
   **blocked** on Bill's host listen-test of the SourceEngine pitch effect (the Phase-2
   `Vector3 *` → `HMM_DotV3` rewrite).
-- [Replace nebu's PNG and filesystem modules with SDL3](tasks/nebu-replace-with-sdl3.md)
-  — **done 2026-12-22**, archive owed.
 - [Replace nebu's audio mixer with SDL3_mixer](tasks/nebu-audio-to-sdl3-mixer.md) —
   **blocked** on the maintainer's listen-test of today's sound; step 3 of the nebu
   replacement (PNG and filesystem were done 2026-12-22).
@@ -147,6 +145,9 @@ alternatives, deletions) live in the archived task docs:
   the sanitizer gate also runs a menu-started game, gcc and clang Release build —
   `tasks/archive/2026/12/22/fix-two-bugs-found-in-lua-removal.md` (one maintainer
   play-test pending)
+- nebu's PNG load/save on SDL3_image (libpng gone) and filesystem platform code on SDL3
+  — `tasks/archive/2026/12/22/nebu-replace-with-sdl3.md` (its audio step is
+  `tasks/nebu-audio-to-sdl3-mixer.md`; a maintainer play-test pending)
 
 When starting a new task, add a one-line entry under "Active" here pointing at a
 `tasks/<slug>.md` file, and keep the task file updated with status, approach, and open
