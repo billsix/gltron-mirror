@@ -12,7 +12,7 @@ abstraction unless explicitly asked.**
 - Runs on **Linux** and **Windows**. macOS builds and runs as of `21113968`, with a
   known hack around SDL2 sound (see commit message). The macOS path has not been
   re-tested on SDL3 yet.
-- Audio uses **SDL3_sound**.
+- Audio uses **SDL3_sound**; PNG textures and screenshots use **SDL3_image**.
 - No scripting language: the menus, HUD, main loop, levels, art-pack settings and the
   `~/.gltronrc` reader/writer are C (Lua was removed; see
   `tasks/archive/2026/12/21/replace-nebu-and-lua-with-c.md`).
@@ -34,9 +34,11 @@ abstraction unless explicitly asked.**
   (`third_party/HandmadeMath/.clang-format` holds `DisableFormat: true`).
 - **Sanitizer gate** at image-build time: `make image` (`RUN_SANITIZERS=1`, the default;
   `RUN_SANITIZERS=0` skips) also compiles gltron under **UBSan-trap** and **ASan** and
-  runs it headless (Xvfb + Mesa llvmpipe, in timedemo mode, which `GLTRON_TIMEDEMO=1` in
-  the environment selects), failing the image on any UB or memory error. Needs
-  `USE_GRAPHICS=1`. Script: `tools/sanitizer-gate.sh`; headless-GL recipe + rationale in
+  runs it headless (Xvfb + Mesa llvmpipe), failing the image on any UB or memory error:
+  once in timedemo mode (which `GLTRON_TIMEDEMO=1` in the environment selects), and once
+  as a game started from the menu (keys pressed by `tools/xkey.c` through XTEST), which
+  reaches the sound-source removal timedemo never does. Needs `USE_GRAPHICS=1`. Script:
+  `tools/sanitizer-gate.sh`; headless-GL recipe + rationale in
   `tasks/archive/2026/10/17/add-sanitizer-gate.md`.
 
 ## Layout
@@ -54,7 +56,8 @@ abstraction unless explicitly asked.**
   `src/game/level_data.c`, converted once from the old `levels/*.lua`; the C is the
   source now.
 - `tools/` — dev/build helper scripts (asset/texture/font conversion: `crash-tex.pl`,
-  `font-tex.pl`, `artpack-conversion/`).
+  `font-tex.pl`, `artpack-conversion/`), the sanitizer gate and its key presser
+  `xkey.c`.
 
 ## Runtime config
 
@@ -98,12 +101,9 @@ Active:
 - [Verify HandmadeMath audio pitch](tasks/verify-handmademath-audio-pitch.md) —
   **blocked** on Bill's host listen-test of the SourceEngine pitch effect (the Phase-2
   `Vector3 *` → `HMM_DotV3` rewrite).
-- [Replace three nebu modules with SDL3](tasks/nebu-replace-with-sdl3.md) — **proposed,
-  needs go-ahead**; PNG (SDL3_image), filesystem (SDL3), then audio (SDL3_mixer, after a
-  listen-test), from `tasks/reference/nebu-replacements.md`.
-- [Two bugs found in the Lua removal](tasks/fix-two-bugs-found-in-lua-removal.md) —
-  **proposed, needs go-ahead**; the gcc Release build (`findpath.c` `strncpy`) and an
-  ASan alloc-dealloc mismatch in the sound system when a game starts from the menu.
+- [Replace nebu's audio mixer with SDL3_mixer](tasks/nebu-audio-to-sdl3-mixer.md) —
+  **blocked** on the maintainer's listen-test of today's sound; step 3 of the nebu
+  replacement (PNG and filesystem were done 2026-12-22).
 
 Completed — one-line pointers; the full post-mortems (rationale, phases, rejected
 alternatives, deletions) live in the archived task docs:
@@ -141,6 +141,13 @@ alternatives, deletions) live in the archived task docs:
 - Lua removed: menus, main loop, HUD, levels, art packs and the `~/.gltronrc`
   reader/writer in C — `tasks/archive/2026/12/21/replace-nebu-and-lua-with-c.md` (a
   maintainer play-test list on a real display is pending)
+- Two bugs found in the Lua removal: the sound system's alloc-dealloc mismatch fixed,
+  the sanitizer gate also runs a menu-started game, gcc and clang Release build —
+  `tasks/archive/2026/12/22/fix-two-bugs-found-in-lua-removal.md` (one maintainer
+  play-test pending)
+- nebu's PNG load/save on SDL3_image (libpng gone) and filesystem platform code on SDL3
+  — `tasks/archive/2026/12/22/nebu-replace-with-sdl3.md` (its audio step is
+  `tasks/nebu-audio-to-sdl3-mixer.md`; a maintainer play-test pending)
 
 When starting a new task, add a one-line entry under "Active" here pointing at a
 `tasks/<slug>.md` file, and keep the task file updated with status, approach, and open

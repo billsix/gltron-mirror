@@ -3,5 +3,5 @@ add_library(nebu_base STATIC
   random.c util.c system.c surface.c png_texture.c
   debug_memory.c)
 target_link_libraries(nebu_base
-  PUBLIC nebu_includes PNG::PNG ZLIB::ZLIB PkgConfig::SDL3
+  PUBLIC nebu_includes PkgConfig::SDL3 PkgConfig::SDL3_IMAGE
   PRIVATE gltron_warnings)

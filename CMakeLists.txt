@@ -16,7 +16,7 @@ endif()
 set(CMAKE_C_STANDARD 23)
 set(CMAKE_C_STANDARD_REQUIRED ON)
 # GNU/POSIX extensions enabled to match the autotools default (no -std flag),
-# which is what code like nebu/filesystem/findpath.c relies on for realpath();
+# which is what the POSIX calls in the tree (chdir in nebu/filesystem/directory.c) rely on;
 # with the C23 pin the effective flag is gnu23. C11-or-later is also needed for
 # HandmadeMath's _Generic shorthand (see docs/plans/handmademath-port.md). The
 # CXX standard is intentionally left unpinned here (C-only pin).
@@ -37,10 +37,10 @@ set(GLTRON_DATA_DIR "${CMAKE_INSTALL_FULL_DATADIR}/gltron"
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(SDL3 REQUIRED IMPORTED_TARGET sdl3>=3.2.0)
 pkg_check_modules(SDL3_SOUND REQUIRED IMPORTED_TARGET sdl3-sound)
+pkg_check_modules(SDL3_IMAGE REQUIRED IMPORTED_TARGET sdl3-image)
 
 find_package(OpenGL REQUIRED)
 find_package(GLEW REQUIRED)
-find_package(PNG REQUIRED)
 find_package(ZLIB REQUIRED)
 
 # Vendored single-header math library. See third_party/HandmadeMath/ and
@@ -78,7 +78,7 @@ endif()
 #
 # Deliberately NOT the -Wconversion umbrella: the sweep keeps sign/narrowing
 # conversions but drops int->float (intentional int-coord->float graphics/audio
-# math). -Wno-unused-parameter: callback signatures (libpng/SDL) are
+# math). -Wno-unused-parameter: callback signatures (SDL) are
 # externally dictated. -Wshorten-64-to-32 / -Wimplicit-int-conversion are
 # clang-only; -Wstrict-prototypes / -Wold-style-definition are C-only.
 add_library(gltron_warnings INTERFACE)

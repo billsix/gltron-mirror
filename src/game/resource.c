@@ -127,7 +127,8 @@ void* resource_Get(int token, int type) {
   return pToken->data;
 }
 
-static Token* findIdenticalToken(const char* filename, int type) {
+[[maybe_unused]] static Token* findIdenticalToken(const char* filename,
+                                                  int type) {
   const nebu_List* p;
   if (!pTokenList) return nullptr;
   for (p = pTokenList; p->next; p = p->next) {

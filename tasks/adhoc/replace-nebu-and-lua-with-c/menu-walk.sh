@@ -21,7 +21,7 @@ prefix="$(realpath "$1")"
 out="$(mkdir -p "$2" && realpath "$2")"
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 xkey="${out}/xkey"
-cc -o "${xkey}" "${here}/xkey.c" -lX11 /usr/lib64/libXtst.so.6 || exit 1
+cc -o "${xkey}" "${here}/../../../tools/xkey.c" -lX11 /usr/lib64/libXtst.so.6 || exit 1
 
 display="${WALK_DISPLAY:-:77}"
 Xvfb "${display}" -screen 0 1024x768x24 >/dev/null 2>&1 &

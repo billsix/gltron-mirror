@@ -18,7 +18,7 @@ int nebu_FS_Test(const char* path);
 extern nebu_List* readDirectoryContents(const char* dirname,
                                         const char* prefix);
 
-/* findpath.c, GPL'd code */
+/* directory.c, over SDL3's filesystem calls */
 extern void goto_installpath(const char* executable);
 
 extern void makeDirectory(const char* name);

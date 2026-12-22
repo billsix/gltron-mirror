@@ -1,118 +1,51 @@
 #include "base/nebu_png_texture.h"
 
 #include <stdio.h>
-#include <errno.h>
 #include <string.h>
 
-#if !defined(WIN32) && !defined(macintosh)
-#include <unistd.h>
-#endif
-
-#include <png.h>
+#include <SDL3/SDL.h>
+#include <SDL3_image/SDL_image.h>
 
 #include "base/nebu_debug_memory.h"
 
 #define ERR_PREFIX "[load_png_texture] "
 
-FILE* f;
-
-void user_read_data(png_structp png_ptr, png_bytep data, png_size_t length) {
-  fread(data, 1, length, f);
-}
-
+// Loads an image file with SDL3_image as 8-bit RGB (3 channels) or, when the
+// file has alpha, RGBA (4 channels), rows stored bottom to top as glTexImage2D
+// wants them. Caller frees with unload_png_texture; nullptr on failure.
 png_texture* load_png_texture(const char* filename) {
-  unsigned int i;
-  int bpc, color_type, zsize;
-
-  /* the following is defined in <png.h> */
-  png_uint_32 x, y;
-  png_structp png_ptr;
-  png_infop info_ptr;
-
-  f = fopen(filename, "rb");
-  // fprintf(stderr, "[load_png_texture] opening %s\n", filename);
-  if (f == nullptr) {
-    fprintf(stderr, ERR_PREFIX "can't open file %s\n", filename);
-    fprintf(stderr, ERR_PREFIX "errno: %d - %s", errno, strerror(errno));
-
+  SDL_Surface* const loaded = IMG_Load(filename);
+  if (loaded == nullptr) {
+    fprintf(stderr, ERR_PREFIX "can't load %s: %s\n", filename, SDL_GetError());
     return nullptr;
   }
-
-  png_ptr =
-      png_create_read_struct(PNG_LIBPNG_VER_STRING, nullptr, nullptr, nullptr);
-
-  if (!png_ptr) return nullptr;
-
-  info_ptr = png_create_info_struct(png_ptr);
-  if (!info_ptr) {
-    png_destroy_read_struct(&png_ptr,
-                            (png_infopp) nullptr,
-                            (png_infopp) nullptr);
+  const bool has_alpha = SDL_ISPIXELFORMAT_ALPHA(loaded->format);
+  // byte order R, G, B (, A) in memory, as glTexImage2D reads GL_RGB / GL_RGBA
+  SDL_Surface* const converted = SDL_ConvertSurface(
+      loaded,
+      has_alpha ? SDL_PIXELFORMAT_RGBA32 : SDL_PIXELFORMAT_RGB24);
+  SDL_DestroySurface(loaded);
+  if (converted == nullptr) {
+    fprintf(stderr,
+            ERR_PREFIX "can't convert %s: %s\n",
+            filename,
+            SDL_GetError());
     return nullptr;
-  }
-
-  /*  png_init_io(png_ptr, f);
-          fprintf(stderr, "png, after init io \n");  */
-
-  /* I need to do this, otherwise it crashes on win32 */
-  png_set_read_fn(png_ptr, nullptr, user_read_data);
-  /* fprintf(stderr, "png, after init user_read_data\n"); */
-
-  png_read_info(png_ptr, info_ptr);
-  /* fprintf(stderr, "png, after read info \n"); */
-  png_get_IHDR(png_ptr,
-               info_ptr,
-               &x,
-               &y,
-               &bpc,
-               &color_type,
-               nullptr,
-               nullptr,
-               nullptr);
-
-  if (color_type != PNG_COLOR_TYPE_RGB &&
-      color_type != PNG_COLOR_TYPE_RGB_ALPHA) {
-    png_destroy_read_struct(&png_ptr, &info_ptr, nullptr);
-    fprintf(stderr, ERR_PREFIX "wrong png_color_type\n");
-    fclose(f);
-    return nullptr;
-  }
-
-  if (bpc != 8) {
-    png_destroy_read_struct(&png_ptr, &info_ptr, nullptr);
-    fprintf(stderr, ERR_PREFIX "wrong bitdepth: %d\n", bpc);
-    fclose(f);
-    return nullptr;
-  }
-
-  switch (color_type) {
-    case PNG_COLOR_TYPE_RGB:
-      zsize = 3;
-      break;
-    case PNG_COLOR_TYPE_RGB_ALPHA:
-      zsize = 4;
-      break;
-    default:
-      fprintf(stderr, "unknown png color type\n");
-      return nullptr;
   }
 
   png_texture* const tex = (png_texture*)malloc(sizeof(png_texture));
-  tex->data = malloc(x * y * (png_uint_32)zsize);
-  tex->width = (int)x;
-  tex->height = (int)y;
-  tex->channels = zsize;
-
-  /* get pointers */
-  png_byte** const row_pointers = (png_byte**)malloc(y * sizeof(png_byte*));
-  for (i = 0; i < y; i++)
-    row_pointers[i] = tex->data + (y - i - 1) * (unsigned int)zsize * x;
-
-  png_read_image(png_ptr, row_pointers);
-  png_destroy_read_struct(&png_ptr, &info_ptr, nullptr);
-
-  free(row_pointers);
-  fclose(f);
+  tex->width = converted->w;
+  tex->height = converted->h;
+  tex->channels = has_alpha ? 4 : 3;
+  const size_t row_size = (size_t)tex->width * (size_t)tex->channels;
+  tex->data = malloc(row_size * (size_t)tex->height);
+  for (int row = 0; row < tex->height; row++) {
+    memcpy(tex->data + row_size * (size_t)(tex->height - row - 1),
+           (const unsigned char*)converted->pixels +
+               (size_t)converted->pitch * (size_t)row,
+           row_size);
+  }
+  SDL_DestroySurface(converted);
   return tex;
 }
 

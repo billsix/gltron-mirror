@@ -25,14 +25,14 @@ SourceMusic::SourceMusic(System* system) {
 
 SourceMusic::~SourceMusic() {
   SDL_WaitSemaphore(_sem);
-  if (_buffer) delete _buffer;
+  if (_buffer) delete[] _buffer;
 
   if (_sample) {
     Sound_FreeSample(_sample);
     _sample = nullptr;
   }
 
-  if (_filename) delete _filename;
+  if (_filename) delete[] _filename;
 
   SDL_SignalSemaphore(_sem);
 }
