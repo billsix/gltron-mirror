@@ -1,6 +1,7 @@
 # Apply the naming and scope rules, per language (C++, C, bash)
 
-**Status:** proposed — needs go-ahead
+**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-22,
+overnight batch)
 
 **Priority:** 7 (a readability sweep with no deadline)
 
@@ -87,7 +88,13 @@ This task keeps the repository's other shell scripts.
   type-check or build, tests), and record the result.
 - [ ] Write the done-record: what changed, what was left alone and why, per language.
 
-## Open questions
+## Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-22)
 
-None recorded. Scope (the first plan step) is the executor's call under the whose-code
-rule; ask only if a tree's authorship is unclear.
+1. Scope: `src/`, `nebu/` and `tools/` are in scope, though `src/` and `nebu/` began as
+   Andreas Umbach's code: the maintainer's conventions list gltron as his for
+   formatting. Out: `nebu/audio/` (replaced by the SDL3_mixer port,
+   `tasks/nebu-audio-to-sdl3-mixer.md`) and `third_party/`. Applied conservatively, per
+   this repository's "minimal, surgical" rule: a change only where the result clearly
+   reads better; the rest is recorded as left alone.
+2. Run after `tasks/toplevel-const-pointers.md` and `tasks/c23-port-investigation.md`,
+   which touch the same files.

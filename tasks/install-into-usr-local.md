@@ -1,9 +1,9 @@
 # Install the image-built gltron into /usr/local (bin on PATH), not /bldInstall
 
-**Status:** proposed — needs go-ahead (William Emerison Six <billsix@gmail.com>,
-2026-09-23, while giving smc the same layout: "I want the same thing for smc, but in
-/usr/local/bin, actually, make a task in gltron to do the same if it installs somewhere
-else")
+**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-22,
+overnight batch). Asked for by (William Emerison Six <billsix@gmail.com>, 2026-09-23,
+while giving smc the same layout: "I want the same thing for smc, but in /usr/local/bin,
+actually, make a task in gltron to do the same if it installs somewhere else")
 
 **Priority:** 5 · **Difficulty:** 2 (one `CMAKE_INSTALL_PREFIX`, one `run` path, the
 docs)
@@ -53,4 +53,14 @@ Done = `make image` green, `podman run … gltron` finds `gltron` on `PATH`,
 
 ## Open questions
 
-None.
+None left.
+
+## Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-22)
+
+- The file references above predate a rename: `Makefile.docker` no longer exists; the
+  prefixes are at `Dockerfile` (`-DCMAKE_INSTALL_PREFIX=/bldInstall`), `Makefile` (the
+  mounted-tree rebuild) and `entrypoint/shell.sh`.
+
+1. The image installs into `/usr/local`. The dev build from the mounted tree
+   (`make shell`, `make build`) keeps its in-tree prefix `/gltron/bld/install`, so the
+   image's tested `gltron` stays on `PATH` and a working-copy build never shadows it.
