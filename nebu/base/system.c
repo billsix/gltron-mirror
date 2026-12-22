@@ -57,15 +57,15 @@ void nebu_Time_FrameDelay(unsigned int delay) {
 
 /* The keys that toggle fullscreen in other programs: F11, Alt+Enter (Linux
    and Windows), and Cmd+Ctrl+F (macOS). */
-static int isFullscreenKey(const SDL_KeyboardEvent* key) {
-  if (key->key == SDLK_F11) return 1;
+static bool isFullscreenKey(const SDL_KeyboardEvent* key) {
+  if (key->key == SDLK_F11) return true;
   if ((key->key == SDLK_RETURN || key->key == SDLK_KP_ENTER) &&
       (key->mod & SDL_KMOD_ALT))
-    return 1;
+    return true;
   if (key->key == SDLK_F && (key->mod & SDL_KMOD_GUI) &&
       (key->mod & SDL_KMOD_CTRL))
-    return 1;
-  return 0;
+    return true;
+  return false;
 }
 
 int nebu_System_MainLoop() {

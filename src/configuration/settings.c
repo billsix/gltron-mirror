@@ -446,7 +446,7 @@ double getSettingd(const char* name) {
   return entry->number;
 }
 
-int isSetting(const char* name) {
+bool isSetting(const char* name) {
   return table_Find(&settings, name) != nullptr;
 }
 
