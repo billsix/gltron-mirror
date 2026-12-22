@@ -1,5 +1,0 @@
-Makefile:161:	@grep --extended-regexp '^[a-zA-Z0-9_-]+:.*?## .*$$' $(MAKEFILE_LIST) | sort | awk 'BEGIN {FS = ":.*?## "}; {printf "\033[36m%-30s\033[0m %s\n", $$1, $$2}'
-tasks/adhoc/c-modernization-sweep/discover.sh:35:grep -E 'warning:' "$LOG" | grep -E "$ROOT/(src|nebu)/" | grep -vE 'third_party|HandmadeMath' \
-tasks/adhoc/c-modernization-sweep/discover.sh:36:  | sed -E "s|$ROOT/||" | sort > "$DATA/warnings-first-party.txt"
-tasks/adhoc/c-modernization-sweep/discover.sh:37:grep -E 'warning:' "$LOG" | grep -oE '\[-W[a-z0-9-]+\]' | sort | uniq -c | sort -rn > "$DATA/by-class.txt"
-tasks/adhoc/c-modernization-sweep/discover.sh:38:grep -E 'warning:' "$LOG" | grep -oE "$ROOT/(src|nebu)/[^:]+" | sed "s|$ROOT/||" \
