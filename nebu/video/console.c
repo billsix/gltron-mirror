@@ -1,30 +1,47 @@
 #include "video/nebu_console.h"
-#include "scripting/nebu_scripting.h"
 
 #include <stdarg.h>
+#include <stdbool.h>
 #include <stdio.h>
 #include <string.h>
 
 #define CONSOLE_WIDTH 60
 #define BUFSIZE 100
-char buf[BUFSIZE];
+
+/* The console is a ring buffer of the last CONSOLE_LINES messages; the HUD
+   draws the newest few (console_GetLine). */
+#define CONSOLE_LINES 10
+
+static char console_lines[CONSOLE_LINES][BUFSIZE];
+static bool console_line_set[CONSOLE_LINES];
+static int console_cur = 0;  /* where the next line goes */
+static int console_fill = 0; /* lines added since the last clear */
 
 void consoleAddLine(const char* text) {
-#define BUFSIZE 100
-  char local_buf[BUFSIZE];
   if (strlen(text) > BUFSIZE - 20) return;
 
-  // FIXME: get rid of hard limit
-  // FIXME: escape "" properly
-  // TODO: push string onto stack, and call lua function
-  //       directly
-  snprintf(local_buf, sizeof local_buf, "console_AddLine(\"%s\")", text);
-  scripting_Run(local_buf);
+  snprintf(console_lines[console_cur], BUFSIZE, "%s", text);
+  console_line_set[console_cur] = true;
+  console_cur++;
+  console_fill++;
+  // wrap around the buffer to throw the oldest line away
+  if (console_cur == CONSOLE_LINES) console_cur = 0;
+}
+
+void console_Clear(void) {
+  console_cur = 0;
+  console_fill = 0;
+}
+
+const char* console_GetLine(int offset) {
+  if (offset > console_fill - 1) return "";
+  int index = console_cur - 1 - offset;
+  if (index < 0) index += CONSOLE_LINES;
+  return console_line_set[index] ? console_lines[index] : "<invalid>";
 }
 
 void console_Seek(int range) {
-  snprintf(buf, sizeof buf, "console_SeekRelative(%d)", range);
-  scripting_Run(buf);
+  // TODO: implement scrolling through the console
 }
 
 /*

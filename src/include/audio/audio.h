@@ -14,6 +14,8 @@ void Sound_setMusicVolume(float volume);
 void Sound_setFxVolume(float volume);
 void Sound_reloadTrack(void);
 void Sound_initTracks(void);
+void Sound_nextTrack(void);
+void Sound_previousTrack(void);
 void Sound_setup(void);
 
 #endif

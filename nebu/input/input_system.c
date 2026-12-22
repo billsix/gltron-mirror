@@ -2,7 +2,6 @@
 #include "input/nebu_system_keynames.h"
 #include "base/nebu_system.h"
 #include "video/nebu_video_system.h"
-#include "scripting/nebu_scripting.h"
 
 #include <SDL3/SDL.h>
 #include <errno.h>

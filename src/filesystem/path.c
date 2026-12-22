@@ -20,8 +20,6 @@ static char snapshots_dir[PATH_MAX];
 static char data_dir[PATH_MAX];
 static char art_dir[PATH_MAX];
 static char music_dir[PATH_MAX];
-static char scripts_dir[PATH_MAX];
-static char level_dir[PATH_MAX];
 
 void initDirectories(void) {
   // PREF_DIR/SNAP_DIR are compile-time macros; the leading '~' means "under the
@@ -51,19 +49,7 @@ void initDirectories(void) {
            DATA_DIR,
            SEPARATOR,
            "art/default");
-  snprintf(scripts_dir,
-           sizeof scripts_dir,
-           "%s%c%s",
-           DATA_DIR,
-           SEPARATOR,
-           "scripts");
   snprintf(music_dir, sizeof music_dir, "%s%c%s", DATA_DIR, SEPARATOR, "music");
-  snprintf(level_dir,
-           sizeof level_dir,
-           "%s%c%s",
-           DATA_DIR,
-           SEPARATOR,
-           "levels");
 
   /*
 printf("directories:\n"
@@ -71,10 +57,9 @@ printf("directories:\n"
    "\tsnaps: %s\n"
    "\tdata:  %s\n"
    "\tart:   %s\n"
-   "\tscripts:   %s\n"
    "\tmusic: %s\n",
    preferences_dir, snapshots_dir,
-   data_dir, art_dir, scripts_dir,
+   data_dir, art_dir,
    music_dir);
   */
 
@@ -124,17 +109,11 @@ const char* getDirectory(ePathLocation eLocation) {
     case PATH_DATA:
       return data_dir;
       break;
-    case PATH_SCRIPTS:
-      return scripts_dir;
-      break;
     case PATH_MUSIC:
       return music_dir;
       break;
     case PATH_ART:
       return art_dir;
-      break;
-    case PATH_LEVEL:
-      return level_dir;
       break;
     default:
       fprintf(stderr, "invalid path type\n");

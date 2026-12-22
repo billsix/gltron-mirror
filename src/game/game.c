@@ -10,25 +10,20 @@
 #include "video/video.h"
 #include "audio/audio.h"
 #include "video/nebu_video_system.h"
-#include "scripting/nebu_scripting.h"
 #include "audio/sound_glue.h"
 #include "configuration/settings.h"
 #include "configuration/configuration.h"
+#include "game/level_data.h"
+
+const level_data* gCurrentLevel = nullptr;
 
 void loadLevel(void) {
-  char *path, *level;
-
-  scripting_GetGlobal("settings", "current_level", nullptr);
-  scripting_GetStringResult(&level);
+  const char* const level = getSettings("current_level");
   fprintf(stderr, "[status] loading level '%s'\n", level);
 
-  path = getPath(PATH_LEVEL, level);
-  free(level);
-  if (path) {
-    scripting_RunFile(path);
-    free(path);
-  } else {
-    printf("[fatal] can't get valid path for level\n");
+  gCurrentLevel = level_Find(level);
+  if (gCurrentLevel == nullptr) {
+    printf("[fatal] unknown level '%s'\n", level);
     exit(1);  // fatal
   }
 }
@@ -40,7 +35,6 @@ void GameMode_Idle(void) {
   Game_Idle();
   Video_Idle();
   Input_Idle();
-  Scripting_Idle();
   nebu_Time_FrameDelay(5);
   nebu_System_PostRedisplay();
 }

@@ -3,10 +3,12 @@
 #include "game/resource.h"
 #include "filesystem/path.h"
 #include "configuration/settings.h"
+#include "game/menus.h"
 
 #include "Nebu_video.h"
 #include "Nebu_input.h"
-#include "Nebu_scripting.h"
+
+#include <string.h>
 
 #include "base/nebu_debug_memory.h"
 
@@ -39,8 +41,7 @@ int initWindow(void) {
     int r, g, b, a;
     nebu_Video_GetDisplayDepth(&r, &g, &b, &a);
     if (a == 0) {
-      scripting_Run("gui_hide_background = 1");
-      scripting_Run("Menu = WarningMenu");
+      menu_UseWarningMenu();
     }
   }
 
@@ -206,18 +207,15 @@ void video_ResetData(void) {
 
   for (i = 0; i < game->players; i++) {
     PlayerVisual* pV = gPlayerVisuals + i;
-    {
-      char name[32];
-      snprintf(name, sizeof name, "model_diffuse_%d", i);
-      scripting_GetGlobal(name, nullptr);
-      scripting_GetFloatArrayResult(pV->pColorDiffuse, 4);
-      snprintf(name, sizeof name, "model_specular_%d", i);
-      scripting_GetGlobal(name, nullptr);
-      scripting_GetFloatArrayResult(pV->pColorSpecular, 4);
-      snprintf(name, sizeof name, "trail_diffuse_%d", i);
-      scripting_GetGlobal(name, nullptr);
-      scripting_GetFloatArrayResult(pV->pColorAlpha, 4);
-    }
+    memcpy(pV->pColorDiffuse,
+           gArtpackColors.model_diffuse[i],
+           sizeof pV->pColorDiffuse);
+    memcpy(pV->pColorSpecular,
+           gArtpackColors.model_specular[i],
+           sizeof pV->pColorSpecular);
+    memcpy(pV->pColorAlpha,
+           gArtpackColors.trail_diffuse[i],
+           sizeof pV->pColorAlpha);
   }
 }
 

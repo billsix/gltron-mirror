@@ -8,7 +8,6 @@
 #include "video/nebu_console.h"
 #include "configuration/settings.h"
 #include "configuration/configuration.h"
-#include "scripting/nebu_scripting.h"
 #include "input/nebu_input_system.h"
 #include "audio/audio.h"
 #include "base/nebu_random.h"
@@ -63,7 +62,6 @@ void idleTimedemo(void) {
   doCameraMovement();
   nebu_Input_Mouse_WarpToOrigin();
   doRecognizerMovement();
-  scripting_RunGC();
   nebu_System_PostRedisplay();
   frames++;
   game2->time.lastFrame += 20;
@@ -79,8 +77,6 @@ struct saveRules {
   float speed;
   int eraseCrashed, grid_size;
 } saveRules;
-
-extern int c_resetCamera();
 
 void initTimedemo(void) {
   int i = 0;
@@ -113,6 +109,7 @@ void initTimedemo(void) {
 
   game2->mode = GAME_SINGLE;
   game_ResetData();
+  video_ResetData();
   changeDisplay(-1);
 
   for (i = 0; i < game->players; i++) {

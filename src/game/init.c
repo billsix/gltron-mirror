@@ -6,8 +6,6 @@
 #include "game/game.h"
 #include "game/resource.h"
 #include "input/input.h"
-#include "base/util.h"
-#include "scripting/scripting.h"
 #include "base/nebu_system.h"
 #include "audio/audio.h"
 #include "audio/nebu_audio_system.h"
@@ -15,9 +13,9 @@
 #include "configuration/configuration.h"
 #include "video/nebu_video_system.h"
 #include "filesystem/nebu_filesystem.h"
-#include "scripting/nebu_scripting.h"
 #include "input/nebu_input_system.h"
 #include "video/video.h"
+#include "game/menus.h"
 
 #include <assert.h>
 
@@ -28,7 +26,6 @@ void exitSubsystems(void) {
   freeVideoData();
   if (gWorld) video_FreeLevel(gWorld);
   game_FreePlayers(game, game2);
-  scripting_Quit();
   nebu_FS_ClearAllPaths();
   resource_FreeAll();
   nebu_System_Shutdown();
@@ -38,9 +35,6 @@ void initSubsystems(int argc, const char* argv[]) {
   nebu_Init();
 
   initFilesystem(argc, argv);
-  scripting_Init();
-  init_c_interface();
-  initScripting();
 
   initConfiguration(argc, argv);
 
@@ -57,25 +51,13 @@ void initFilesystem(int argc, const char* argv[]) {
   assert(argc == 1);
 }
 
-void initScripting(void) {
-  /* load basic scripting services */
-  runScript(PATH_SCRIPTS, "basics.lua");
-  runScript(PATH_SCRIPTS, "joystick.lua");
-  runScript(PATH_SCRIPTS, "path.lua");
-
-  runScript(PATH_SCRIPTS, "video.lua");
-
-  /* not so basic scripting stuff */
-  runScript(PATH_SCRIPTS, "console.lua");
-  runScript(PATH_SCRIPTS, "hud-config.lua");
-  runScript(PATH_SCRIPTS, "hud.lua");
-  runScript(PATH_SCRIPTS, "gauge.lua");
-}
+/* the version of the settings; an older RC_NAME is replaced by the
+   defaults */
+static const float app_version = 0.714f;
 
 void initConfiguration(int argc, const char* argv[]) {
-  /* load some more defaults from config file */
-  runScript(PATH_SCRIPTS, "config.lua");
-  runScript(PATH_SCRIPTS, "artpack.lua");
+  loadDefaultSettings();
+  artpack_LoadDefaults();
 
   /* go for .gltronrc (or whatever is defined in RC_NAME) */
   {
@@ -84,7 +66,7 @@ void initConfiguration(int argc, const char* argv[]) {
     if (path != nullptr) {
       if (nebu_FS_Test(path)) {
         printf("[status] loading settings from %s\n", path);
-        scripting_RunFile(path);
+        loadSettingsFile(path);
       } else {
         printf("[error] cannot load %s from %s\n", RC_NAME, path);
       }
@@ -96,14 +78,11 @@ void initConfiguration(int argc, const char* argv[]) {
   }
 
   {
-    float ini_version = 0, app_version;
+    float ini_version = 0;
     if (isSetting("version")) ini_version = getSettingf("version");
-    scripting_GetGlobal("app_version", nullptr);
-    scripting_GetFloatResult(&app_version);
     if (ini_version < app_version) {
-      /* load some more defaults from config file */
-      runScript(PATH_SCRIPTS, "config.lua");
-      runScript(PATH_SCRIPTS, "artpack.lua");
+      loadDefaultSettings();
+      artpack_LoadDefaults();
       printf(
           "[warning] old config file version %f found, app version is %f, "
           "overriding using defaults\n",
@@ -111,26 +90,12 @@ void initConfiguration(int argc, const char* argv[]) {
           app_version);
       setSettingf("version", app_version);
     }
-    // check if config is valid
   }
-  {
-    int isValid = 1;
-    scripting_GetGlobal("save_completed", nullptr);
-    if (scripting_IsNil()) {
-      isValid = 0;
-    }
-    scripting_Pop();
-    scripting_GetGlobal("settings", "keys", nullptr);
-    if (!scripting_IsTable()) {
-      isValid = 0;
-    }
-    scripting_Pop();
-    if (!isValid) {
-      printf(
-          "[warning] defunct config file found, overriding using defaults\n");
-      runScript(PATH_SCRIPTS, "config.lua");
-      runScript(PATH_SCRIPTS, "artpack.lua");
-    }
+  // check if config is valid
+  if (!settingsFileIsComplete()) {
+    printf("[warning] defunct config file found, overriding using defaults\n");
+    loadDefaultSettings();
+    artpack_LoadDefaults();
   }
 
   /* parse any comandline switches overrinding the loaded settings */
@@ -139,8 +104,8 @@ void initConfiguration(int argc, const char* argv[]) {
   /* sanity check some settings */
   checkSettings();
 
-  scripting_Run("setupArtpacks()");
-  scripting_Run("setupLevels()");
+  setupArtpacks();
+  setupLevels();
 
   /* intialize the settings cache, remember to do that everytime you
      change something */
@@ -153,14 +118,11 @@ void initVideo(void) {
   initVideoData();
   initArtpacks();
 
-  runScript(PATH_SCRIPTS, "menu_functions.lua");
-  runScript(PATH_SCRIPTS, "menu.lua");
   setupDisplay();
 }
 
 void initAudio(void) {
   nebu_Audio_Init();
-  runScript(PATH_SCRIPTS, "audio.lua");
   /* probe for artpacks & songs */
   Sound_initTracks();
   Sound_setup();

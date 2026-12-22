@@ -43,6 +43,23 @@ extern TextureInfo textures[];
 
 /* artpack stuff */
 
+/* the colors an art pack sets: the menu text (an item, and the active item
+   pulsing between two colors), each player's lightcycle and trail, and the
+   background */
+typedef struct ArtpackColors {
+  float menu_item[4];
+  float menu_item_active1[4];
+  float menu_item_active2[4];
+  float model_diffuse[4][4];
+  float model_specular[4][4];
+  float trail_diffuse[4][4];
+  float clear_color[4];
+} ArtpackColors;
+
+extern ArtpackColors gArtpackColors;
+
+void artpack_LoadDefaults(void);
+void artpack_LoadSettings(const char* name);
 void initArtpacks(void);
 void loadArt(void);
 void reloadArt(void);

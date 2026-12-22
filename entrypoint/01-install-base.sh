@@ -42,7 +42,6 @@ dnf install -y \
               libpng \
               libpng-devel \
               libvorbis-devel \
-              lua-devel \
               lldb \
               man \
               man-db \

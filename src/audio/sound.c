@@ -2,10 +2,10 @@
 #include "filesystem/path.h"
 #include "Nebu_filesystem.h"
 #include "audio/audio.h"
-#include "scripting/nebu_scripting.h"
 #include "audio/sound_glue.h"
 #include "configuration/settings.h"
 #include <stdlib.h>
+#include <string.h>
 
 #define NUM_GAME_FX 3
 
@@ -41,12 +41,9 @@ void Sound_loadFX(void) {
 }
 
 void Sound_reloadTrack(void) {
-  char* song;
-  scripting_GetGlobal("settings", "current_track", nullptr);
-  scripting_GetStringResult(&song);
+  const char* const song = getSettings("current_track");
   fprintf(stderr, "[sound] loading song %s\n", song);
   char* const path = getPath(PATH_MUSIC, song);
-  free(song);
   if (path == nullptr) {
     fprintf(stderr, "[sound] can't find song...exiting\n");
     exit(1);  // FIXME: handle missing song somewhere else
@@ -83,6 +80,35 @@ void Sound_setFxVolume(float volume) {
   Audio_SetFxVolume(volume);
 }
 
+/* the music files, and the one current_track names */
+static char** tracks = nullptr;
+static int track_count = 0;
+static int current_track_index = 0;
+
+static void setupSoundTrack(void) {
+  for (int i = 0; i < track_count; i++) {
+    printf("[sound] found track '%s'\n", tracks[i]);
+    if (strcmp(tracks[i], getSettings("current_track")) == 0) {
+      current_track_index = i;
+      return;
+    }
+  }
+  setSettings("current_track", tracks[0]);
+  current_track_index = 0;
+}
+
+void Sound_nextTrack(void) {
+  current_track_index = (current_track_index + 1) % track_count;
+  setSettings("current_track", tracks[current_track_index]);
+  Sound_reloadTrack();
+}
+
+void Sound_previousTrack(void) {
+  current_track_index = (current_track_index + track_count - 1) % track_count;
+  setSettings("current_track", tracks[current_track_index]);
+  Sound_reloadTrack();
+}
+
 void Sound_initTracks(void) {
   const nebu_List* p;
   int i;
@@ -94,19 +120,22 @@ void Sound_initTracks(void) {
     exit(1);  // FIXME: handle missing songs somewhere else
   }
 
-  i = 1;
+  i = 0;
+  for (p = soundList; p->next != nullptr; p = p->next) i++;
+  tracks = malloc((size_t)i * sizeof(char*));
+  track_count = 0;
   for (p = soundList; p->next != nullptr; p = p->next) {
     // bugfix: filter track list to readable files (and without directories)
     char* const path = getPossiblePath(PATH_MUSIC, (char*)p->data);
     if (path != nullptr && nebu_FS_Test(path)) {
-      scripting_RunFormat("tracks[%d] = \"%s\"", i, (char*)p->data);
-      i++;
-      free(path);
+      tracks[track_count++] = p->data;
+    } else {
+      free(p->data);
     }
-    free(p->data);
+    free(path);
   }
   nebu_List_Free(soundList);
-  scripting_Run("setupSoundTrack()");
+  setupSoundTrack();
 }
 
 void Sound_setup(void) {

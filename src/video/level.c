@@ -5,14 +5,14 @@
 #include "video/video_level.h"
 #include "video/video.h"
 
-#include "Nebu_scripting.h"
+#include "game/level_data.h"
 #include "video/nebu_renderer_gl.h"
 
 #include <string.h>
 
 #include "base/nebu_debug_memory.h"
 
-nebu_Mesh* loadMesh(void);
+nebu_Mesh* loadMesh(const level_mesh* mesh);
 
 void video_FreeLevel(video_level* l) {
   nebu_Mesh_Free(l->floor);
@@ -37,15 +37,13 @@ void video_Shader_Cleanup(const video_level_shader* shader) {
   glDisable(GL_TEXTURE_2D);
 }
 
-int level_LoadTexture() {
+int level_LoadTexture(const level_texture* diffuse) {
   int id;
-  char* filename;
   int filter[] = {GL_NEAREST,
                   GL_LINEAR,
                   GL_LINEAR_MIPMAP_NEAREST,
                   GL_LINEAR_MIPMAP_LINEAR};
   int wrap[] = {GL_CLAMP, GL_CLAMP_TO_EDGE, GL_REPEAT};
-  int result;
 
   // FIXME: error checking
 
@@ -53,89 +51,52 @@ int level_LoadTexture() {
   glBindTexture(GL_TEXTURE_2D, (GLuint)id);
   // printf("binding texture %d\n", id);
 
-  scripting_GetValue("file");
-  scripting_GetStringResult(&filename);
-  loadTexture(filename, GL_RGBA);
-  free(filename);
+  loadTexture(diffuse->file, GL_RGBA);
 
-  scripting_GetValue("min_filter");
-  scripting_GetIntegerResult(&result);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter[result]);
-
-  scripting_GetValue("mag_filter");
-  scripting_GetIntegerResult(&result);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter[result]);
-
-  scripting_GetValue("wrap_s");
-  scripting_GetIntegerResult(&result);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap[result]);
-
-  scripting_GetValue("wrap_t");
-  scripting_GetIntegerResult(&result);
-  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap[result]);
+  glTexParameteri(GL_TEXTURE_2D,
+                  GL_TEXTURE_MIN_FILTER,
+                  filter[diffuse->min_filter]);
+  glTexParameteri(GL_TEXTURE_2D,
+                  GL_TEXTURE_MAG_FILTER,
+                  filter[diffuse->mag_filter]);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, wrap[diffuse->wrap_s]);
+  glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, wrap[diffuse->wrap_t]);
 
   return id;
 }
 
-void level_LoadShader(video_level_shader* shader) {
-  scripting_GetValue("shading");
-  scripting_GetValue("lit");
-  scripting_GetIntegerResult(&shader->lit);
-  scripting_GetValue("textures");
-  scripting_GetValue("diffuse");
-
-  shader->diffuse_texture_id = level_LoadTexture();
-
-  scripting_Pop();  // diffuse
-  scripting_Pop();  // textures
-  scripting_Pop();  // shading
+void level_LoadShader(video_level_shader* shader, const level_mesh* mesh) {
+  shader->lit = mesh->lit;
+  shader->diffuse_texture_id = level_LoadTexture(&mesh->diffuse);
 }
 
 video_level* video_CreateLevel(void) {
   video_level* l;
+  const level_data* const data = gCurrentLevel;
 
   l = malloc(sizeof(video_level));
 
-  scripting_GetGlobal("level", nullptr);
-  // get scalability flag
-  scripting_GetValue("scalable");
-  scripting_GetIntegerResult(&l->scalable);
-
-  scripting_GetValue("geometry");
+  l->scalable = data->scalable;
 
   // get floor & arena meshes
-  scripting_GetValue("floor");
-  l->floor = loadMesh();
-  level_LoadShader(&l->floor_shader);
-  scripting_Pop();  // floor
+  l->floor = loadMesh(&data->floor);
+  level_LoadShader(&l->floor_shader, &data->floor);
 
-  scripting_GetValue("arena");
-  l->arena = loadMesh();
-  level_LoadShader(&l->arena_shader);
-  scripting_Pop();  // arena
-
-  scripting_Pop();  // geometry
-
-  scripting_Pop();  // level;
+  l->arena = loadMesh(&data->arena);
+  level_LoadShader(&l->arena_shader, &data->arena);
 
   return l;
 }
 
-enum { MESH_POSITION = 1, MESH_NORMAL = 2, MESH_TEXCOORD0 = 4 };
-
-enum { V_POS = 0, V_NORMAL, V_TEXCOORD0 };
-
-nebu_Mesh* loadMesh(void) {
+nebu_Mesh* loadMesh(const level_mesh* mesh) {
   nebu_Mesh* pMesh;
   int i, j;
 
   pMesh = (nebu_Mesh*)malloc(sizeof(nebu_Mesh));
   memset(pMesh, 0, sizeof(nebu_Mesh));
 
-  scripting_GetValue("vertexformat");
-  scripting_GetIntegerResult(&pMesh->vertexformat);
-  scripting_GetValue("vertices");
-  scripting_GetArraySize(&pMesh->nVertices);
+  pMesh->vertexformat = mesh->vertexformat;
+  pMesh->nVertices = mesh->nVertices;
 
   if (pMesh->vertexformat & NEBU_MESH_POSITION)
     pMesh->pVertices = malloc((size_t)(pMesh->nVertices * 3) * sizeof(float));
@@ -146,51 +107,25 @@ nebu_Mesh* loadMesh(void) {
         malloc((size_t)(pMesh->nVertices * 2) * sizeof(float));
 
   for (i = 0; i < pMesh->nVertices; i++) {
-    scripting_GetArrayIndex(i + 1);
+    const level_vertex* const v = &mesh->vertices[i];
     if (pMesh->vertexformat & NEBU_MESH_POSITION) {
-      scripting_GetValue("pos");
-      scripting_GetValue("x");
-      scripting_GetFloatResult(&pMesh->pVertices[3 * i + 0]);
-      scripting_GetValue("y");
-      scripting_GetFloatResult(&pMesh->pVertices[3 * i + 1]);
-      scripting_GetValue("z");
-      scripting_GetFloatResult(&pMesh->pVertices[3 * i + 2]);
-      scripting_Pop();  // pos
+      for (j = 0; j < 3; j++) pMesh->pVertices[3 * i + j] = v->pos[j];
     }
     if (pMesh->vertexformat & NEBU_MESH_NORMAL) {
-      scripting_GetValue("normal");
-      scripting_GetValue("x");
-      scripting_GetFloatResult(&pMesh->pNormals[3 * i + 0]);
-      scripting_GetValue("y");
-      scripting_GetFloatResult(&pMesh->pNormals[3 * i + 1]);
-      scripting_GetValue("z");
-      scripting_GetFloatResult(&pMesh->pNormals[3 * i + 2]);
-      scripting_Pop();  // pos
+      for (j = 0; j < 3; j++) pMesh->pNormals[3 * i + j] = v->normal[j];
     }
     if (pMesh->vertexformat & NEBU_MESH_TEXCOORD0) {
-      scripting_GetValue("uv");
-      scripting_GetValue("u");
-      scripting_GetFloatResult(&pMesh->pTexCoords[0][2 * i + 0]);
-      scripting_GetValue("v");
-      scripting_GetFloatResult(&pMesh->pTexCoords[0][2 * i + 1]);
-      scripting_Pop();  // uv
+      for (j = 0; j < 2; j++) pMesh->pTexCoords[0][2 * i + j] = v->uv[j];
     }
-    scripting_Pop();  // index i
   }
-  scripting_Pop();  // vertices
 
-  scripting_GetValue("indices");
-  scripting_GetArraySize(&pMesh->nTriangles);
+  pMesh->nTriangles = mesh->nTriangles;
   pMesh->pTriangles = malloc((size_t)(pMesh->nTriangles * 3) * sizeof(int));
   for (i = 0; i < pMesh->nTriangles; i++) {
-    scripting_GetArrayIndex(i + 1);
     for (j = 0; j < 3; j++) {
-      scripting_GetArrayIndex(j + 1);
-      scripting_GetIntegerResult(&pMesh->pTriangles[3 * i + j]);
+      pMesh->pTriangles[3 * i + j] = mesh->triangles[i][j];
     }
-    scripting_Pop();  // index i;
   }
-  scripting_Pop();  // indices
 
   return pMesh;
 }
