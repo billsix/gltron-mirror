@@ -155,6 +155,8 @@ alternatives, deletions) live in the archived task docs:
 - nebu's PNG load/save on SDL3_image (libpng gone) and filesystem platform code on SDL3
   — `tasks/archive/2026/12/22/nebu-replace-with-sdl3.md` (its audio step is
   `tasks/nebu-audio-to-sdl3-mixer.md`; a maintainer play-test pending)
+- The image installs gltron into `/usr/local` (on `PATH`) —
+  `tasks/archive/2026/12/22/install-into-usr-local.md`
 
 When starting a new task, add a one-line entry under "Active" here pointing at a
 `tasks/<slug>.md` file, and keep the task file updated with status, approach, and open
