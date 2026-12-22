@@ -1,6 +1,7 @@
 # Finish top-level `const` on pointers: the 4 file-scope tables and the 37 missed locals
 
-**Status:** proposed — needs go-ahead (open questions 1 and 2)
+**Status:** in progress (go-ahead: William Emerison Six <billsix@gmail.com>, 2026-12-22,
+overnight batch)
 
 **Priority:** 6
 
@@ -108,16 +109,13 @@ clang, and the sanitizer gate passes.
 4. Per open question 3, either promote the finder to `tools/` or `git rm` it at archive
    time.
 
-## Open questions
+## Decisions (William Emerison Six <billsix@gmail.com>, 2026-12-22)
 
-1. Also do the 50 "declared, then assigned once" locals? This means moving each
-   declaration down to its assignment, which is restructuring rather than adding a
-   qualifier. Recommendation: no, except where the move is a trivial adjacent-line
-   merge. gltron's churn rule argues against the rest.
-2. Parameters (359): skip, per the shared standard (top-level `const` on a parameter is
-   a definition-only detail that clutters signatures) and the earlier sweep's explicit
-   choice? Recommendation: skip.
-3. Promote the finder to `tools/check_toplevel_const.py` as an advisory check (later
-   made fatal by `tasks/lint-fatal-gate.md`), or delete it after this task?
-   Recommendation: promote it to `tools/` but wire it in only when the lint-fatal-gate
-   task runs, since clang-tidy can't cover C here.
+The counts above are from 2026-11-05, before the Lua removal and the SDL3 PNG and
+filesystem changes; the finder is re-run first and the current counts are recorded.
+
+1. The "declared, then assigned once" locals: no, except where the move merges two
+   adjacent lines.
+2. Parameters: skipped.
+3. The finder is promoted to `tools/check_toplevel_const.py` as an advisory check, wired
+   in only when `tasks/lint-fatal-gate.md` runs.
