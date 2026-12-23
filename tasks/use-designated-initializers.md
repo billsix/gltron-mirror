@@ -1,78 +1,40 @@
 # Name the fields in every struct initializer
 
-**Status:** proposed — needs go-ahead
+**Done:** 2026-12-23. Requested by William Emerison Six <billsix@gmail.com>, 2026-12-22.
 
-**Priority:** 3
+Every positional struct and union initializer in `src/` and `nebu/`
+(`{SYSTEM_JOY_LEFT, "joy0 left"}`) became a designated one
+(`{.key = ..., .name = ...}`), as github.com/billsix/runClaudeInContainer
+`tasks/reference/c-coding-standard.md`, "Structs, constants, and the preprocessor",
+requires. Many had come from the port of the Lua data to C
+(`tasks/archive/2026/12/21/replace-nebu-and-lua-with-c.md`). The checker had reported
+447 rows on 374 lines in 17 files; it now reports none.
 
-**Difficulty:** 4
+## How
 
-**Created:** 2026-12-22 (William Emerison Six <billsix@gmail.com>)
-
-## BLUF
-
-Rewrite gltron's positional struct and union initializers
-(`{SYSTEM_JOY_LEFT, "joy0 left"}`) as designated ones (`{.key = ..., .name = ...}`), as
-the C standard requires, and add the checker that keeps them so. Done means the checker
-reports nothing in `src/` and `nebu/`, and the game's data is unchanged.
-
-## Context (read first)
-
-- **The rule:** github.com/billsix/runClaudeInContainer
-  `tasks/reference/c-coding-standard.md`, "Structs, constants, and the preprocessor". It
-  covers static tables row by row.
-- **The checker already exists**, so this task is not blocked on writing one:
-  `tasks/reference/c_designated_init_check.py` in that repo, a shared tool to copy into
-  `tools/` byte-identical. It does not see initializers that come from a macro; closing
-  that gap is step 1 of that repo's `tasks/coding-standard-checkers-in-python.md` and
-  need not hold this up.
-- **How they got here:** much of it is data ported from Lua to C
-  (`tasks/archive/2026/12/21/replace-nebu-and-lua-with-c.md`).
-
-**What the checker reported on 2026-12-22, at `55e5366`:** 447 rows on 374 lines in 17
-files. A nested initializer gives a row for each struct, and HandmadeMath's vector types
-give two each (the union and its anonymous struct).
-
-| File | Rows |
-| -- | -: |
-| `src/game/level_data.c` | 131 |
-| `nebu/input/system_keynames.c` | 97 |
-| `src/configuration/settings.c` | 94 |
-| `src/video/graphics_hud.c` | 45 |
-| `src/video/explosion.c` | 44 |
-| `src/video/artpack.c` | 14 |
-| `src/game/globals.c` | 9 |
-| 10 other files | 13 |
-
-To reproduce it, configure with `-DCMAKE_EXPORT_COMPILE_COMMANDS=ON` in the project's
-container and run `python3 tools/c_designated_init_check.py BUILDDIR src nebu`.
-
-## Plan
-
-- [ ] Copy the checker into `tools/`, and add this repo to the list of vendored copies
-  in runClaudeInContainer's `CLAUDE.md`.
-- [ ] Before editing, keep each changed file's object code, or a dump of its tables, to
-  compare with afterwards.
-- [ ] Convert the big tables with a script under
-  `tasks/adhoc/use-designated-initializers/` that takes the field names from the struct
-  definitions; convert the rest by hand.
-- [ ] `src/audio/sound_glue.cpp` (one row) is C++, where this syntax needs C++20. Check
-  the project's C++ standard; accept the site with a reason if it is older.
-- [ ] Run `make format` and read the diff: clang-format may lay the longer rows out
-  badly.
-- [ ] Run the checker in the project's gate so that a new positional initializer fails.
-
-## Verification
-
-The checker exits 0; the tables compare equal before and after; the image builds and its
-gate passes.
+- `tools/c_designated_init_check.py` is a byte-identical copy of the shared checker in
+  runClaudeInContainer `tasks/reference/`. `make image` runs it after the build and
+  fails on a positional initializer.
+- `tasks/adhoc/use-designated-initializers/name_the_fields.py` (removed when this task
+  was archived) rewrote the 16 C files. It took the field names and the element
+  positions from clang's AST, so nothing was guessed from the text. A second run changed
+  nothing.
+- clang-format then laid the rows out. Longer rows, such as the texture tables in
+  `src/game/globals.c`, now take one line for each field.
 
 ## Decisions
 
-- **Every field is named, small structs included** (`vec3`, `level_point`, `hud_color`):
-  `{.x = 0.4f, .y = 0.4f}` (William Emerison Six <billsix@gmail.com>, 2026-12-22). No
-  exception goes into the checker. Arrays stay positional, so `level_vertex` becomes
-  `{.pos = {0.4f, 0.4f, 0.0f}, .normal = ..., .uv = ...}`.
+- **Every field is named, small structs included** (`vec3`, `level_point`, `hud_color`),
+  and no exception went into the checker (William Emerison Six <billsix@gmail.com>,
+  2026-12-22). Arrays stay positional.
+- HandmadeMath's vector types are a union around an anonymous struct, so `{{0, 0, 1}}`
+  became `{.X = 0, .Y = 0, .Z = 1}`.
+- `src/audio/sound_glue.cpp` has one site. The project's C++ is C++17, which lacks the
+  syntax, so the site is accepted with a comment that says so.
 
-## Open questions
+## Verification
 
-None.
+- All 66 object files were byte-identical to a build of the commit before the change
+  (clang, Release, same flags).
+- `make image` passed with its defaults: the build, the test, the new check, and the
+  UBSan and ASan runs.
