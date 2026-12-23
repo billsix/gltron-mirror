@@ -42,7 +42,7 @@ static SDL_EnumerationResult SDLCALL appendEntry(void* userdata,
                                                const char* prefix) {
   nebu_List* const l = (nebu_List*)malloc(sizeof(nebu_List));
   l->next = nullptr;
-  DirectoryListing listing = {prefix, l};
+  DirectoryListing listing = {.prefix = prefix, .tail = l};
   if (!SDL_EnumerateDirectory(dirname, appendEntry, &listing)) {
     fprintf(stderr, "warning: cannot open directory '%s'\n", dirname);
   }

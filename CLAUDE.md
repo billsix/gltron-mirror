@@ -61,6 +61,12 @@ abstraction unless explicitly asked.**
 - `tools/` — dev/build helper scripts (asset/texture/font conversion: `crash-tex.pl`,
   `font-tex.pl`, `artpack-conversion/`), the sanitizer gate and its key presser
   `xkey.c`.
+- **Struct initializers name every field** (`{.x = 0.4f, .y = 0.4f}`), small structs
+  included; arrays stay positional. `make image` fails on a positional one:
+  `tools/c_designated_init_check.py`, a byte-identical copy of
+  github.com/billsix/runClaudeInContainer `tasks/reference/c_designated_init_check.py`.
+  `src/audio/sound_glue.cpp` is C++17, which lacks the syntax, so its one site is
+  accepted in a comment.
 
 ## Runtime config
 

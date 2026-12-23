@@ -725,8 +725,12 @@ typedef struct menu_tree {
   int active; /* the highlighted item of current, from 0 */
 } menu_tree;
 
-static menu_tree main_tree = {&root_menu, &root_menu, 0};
-static menu_tree warning_tree = {&warning_root_menu, &warning_root_menu, 0};
+static menu_tree main_tree = {.root = &root_menu,
+                              .current = &root_menu,
+                              .active = 0};
+static menu_tree warning_tree = {.root = &warning_root_menu,
+                                 .current = &warning_root_menu,
+                                 .active = 0};
 static menu_tree* tree = &main_tree;
 static bool hide_background = false;
 

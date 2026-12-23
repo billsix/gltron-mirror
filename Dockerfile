@@ -46,6 +46,10 @@ RUN cmake -S /gltron -B /bld -G Ninja \
     && cmake --install /bld \
     && (cd /bld && ctest --output-on-failure)
 
+# Every struct initializer names its fields (tools/c_designated_init_check.py, a shared
+# tool: github.com/billsix/runClaudeInContainer tasks/reference/c-coding-standard.md).
+RUN cd /gltron && python3 tools/c_designated_init_check.py /bld src nebu
+
 # Sanitizer gate: compile under UBSan(trap) + ASan and exercise gltron headless,
 # failing the image on any UB/memory error. No-op unless RUN_SANITIZERS=1.
 RUN if [ "$RUN_SANITIZERS" = "1" ]; then \

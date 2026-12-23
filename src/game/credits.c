@@ -90,11 +90,11 @@ void displayCredits(void) {
 
 void initCredits(void) { coffset = (int)nebu_Time_GetElapsed(); }
 
-Callbacks creditsCallbacks = {displayCredits,
-                              idleCredits,
-                              keyCredits,
-                              initCredits,
-                              nullptr /* exit */,
-                              mouseCredits,
-                              nullptr /* mouse motion */,
-                              "credits"};
+Callbacks creditsCallbacks = {.display = displayCredits,
+                              .idle = idleCredits,
+                              .keyboard = keyCredits,
+                              .init = initCredits,
+                              .exit = nullptr /* exit */,
+                              .mouse = mouseCredits,
+                              .mouseMotion = nullptr /* mouse motion */,
+                              .name = "credits"};

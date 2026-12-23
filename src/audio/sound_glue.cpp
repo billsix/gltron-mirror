@@ -107,6 +107,7 @@ typedef struct {
 static Modifiers source_Modifiers(const Source3D* source) {
   if (HMM_LenV3(source->location - listener.location) < EPSILON) {
     // centred, full volume, unshifted
+    // designated-init-check: ok -- C++17 has no designated initializers
     return Modifiers{0.0f, 1.0f, 1.0f};
   }
 

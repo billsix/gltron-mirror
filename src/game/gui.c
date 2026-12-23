@@ -344,20 +344,20 @@ void drawMenu(const Visual* d) {
   glDisable(GL_BLEND);
 }
 
-Callbacks configureCallbacks = {displayConfigure,
-                                idleGui,
-                                keyboardConfigure,
-                                initGui,
-                                nullptr /* exit */,
-                                nullptr /* mouse button */,
-                                nullptr /* mouse motion */,
-                                "configure"};
+Callbacks configureCallbacks = {.display = displayConfigure,
+                                .idle = idleGui,
+                                .keyboard = keyboardConfigure,
+                                .init = initGui,
+                                .exit = nullptr /* exit */,
+                                .mouse = nullptr /* mouse button */,
+                                .mouseMotion = nullptr /* mouse motion */,
+                                .name = "configure"};
 
-Callbacks guiCallbacks = {displayGui,
-                          idleGui,
-                          keyboardGui,
-                          initGui,
-                          exitGui,
-                          guiMouse,
-                          guiMouseMotion,
-                          "gui"};
+Callbacks guiCallbacks = {.display = displayGui,
+                          .idle = idleGui,
+                          .keyboard = keyboardGui,
+                          .init = initGui,
+                          .exit = exitGui,
+                          .mouse = guiMouse,
+                          .mouseMotion = guiMouseMotion,
+                          .name = "gui"};
