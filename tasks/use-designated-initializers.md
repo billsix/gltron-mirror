@@ -1,6 +1,6 @@
 # Name the fields in every struct initializer
 
-**Status:** proposed — needs go-ahead (and an answer to the Open question)
+**Status:** proposed — needs go-ahead
 
 **Priority:** 3
 
@@ -66,11 +66,13 @@ container and run `python3 tools/c_designated_init_check.py BUILDDIR src nebu`.
 The checker exits 0; the tables compare equal before and after; the image builds and its
 gate passes.
 
-## Open question
+## Decisions
 
-1. For the small structs whose field order is obvious (`vec3` and `level_point`, x y z;
-   `hud_color`, r g b), which form: (a) name every field, `{.x = 0.4f, .y = 0.4f}`, or
-   (b) leave these few types positional, by teaching the checker an allowed-types list?
-   Recommendation: (a); it is what the standard says, and it needs no exception. The
-   largest table, `level_vertex`, hardly changes either way: its coordinates are arrays,
-   which stay positional (`{.pos = {0.4f, 0.4f, 0.0f}, .normal = ..., .uv = ...}`).
+- **Every field is named, small structs included** (`vec3`, `level_point`, `hud_color`):
+  `{.x = 0.4f, .y = 0.4f}` (William Emerison Six <billsix@gmail.com>, 2026-12-22). No
+  exception goes into the checker. Arrays stay positional, so `level_vertex` becomes
+  `{.pos = {0.4f, 0.4f, 0.0f}, .normal = ..., .uv = ...}`.
+
+## Open questions
+
+None.
