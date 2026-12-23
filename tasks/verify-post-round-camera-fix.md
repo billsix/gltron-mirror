@@ -40,8 +40,8 @@ report reads as happening *every round*. So:
   RAM — a real build is needed here.
 - Or on Bill's host: play a round, crash without glancing, eyeball the playback camera;
   then crash mid-glance and confirm it is no longer rotated 90° off.
-- Gold reference for "correct": the pre-port build `8e019b5e` (post-round camera
-  framing).
+- Gold reference for "correct": the pre-port build `6edb5e9^`, the parent of the
+  squashed HandmadeMath port (post-round camera framing).
 
 ## Notes / decisions
 

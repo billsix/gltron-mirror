@@ -126,7 +126,7 @@ picked up alignment padding it wouldn't, but the sizeof check at the start of Ph
 already verified packing matches. Worth re-confirming for this specific pointer cast.
 
 **Investigation:** print `pMesh->BBox.vSize` and `pMesh->BBox.vMin` once at startup;
-compare to known-good values (or to a checkout at `8e019b5e` running the same way).
+compare to known-good values (or to a checkout at `6edb5e9^` running the same way).
 Also: this only affects the recognizer's `max` computation, which feeds `rec_boundry`.
 If `BBox.vSize.X` is way off, the recognizer flies wildly.
 
@@ -173,7 +173,7 @@ When picking this up:
    `cam->target`, and `cam->bIsGlancing`, gated on
    `game->player[0].data->speed == SPEED_GONE`. Run a round, let it end, capture the
    prints. Compare to the same prints on a pre-Phase-4 build
-   (`git checkout 8e019b5e -- src/`, build, run, diff the prints).
+   (`git checkout 6edb5e9^ -- src/`, build, run, diff the prints).
 3. **If the values match but the picture is still wrong**, the bug is in the rendering
    of the matrix, not the values. Re-check `doLookAt` against an HMM-native
    `HMM_LookAt_RH(cam, target, up)` call (substitute and see if behaviour changes).
@@ -266,7 +266,7 @@ live/Xvfb run, especially the crash-without-glancing case.
 
 The bug is identified when there's a reproducible, single-line root cause and a fix that
 restores the post-round camera to the same position + orientation as the pre-port build
-(`8e019b5e`). At that point either:
+(`6edb5e9^`). At that point either:
 
 - it's a Phase-4 regression and gets fixed in `src/` (then a follow-up commit), or
 - it's a pre-existing bug exposed by the port, in which case fix it deliberately (with a
