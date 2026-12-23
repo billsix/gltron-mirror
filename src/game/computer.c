@@ -17,15 +17,15 @@
 
 AI_Parameters ai_params = {
     // minTurnTime, time to pass between turns, in milliseconds
-    {600, 400, 200, 100},
+    .minTurnTime = {600, 400, 200, 100},
     // maxSegLength
-    {0.6f, 0.3f, 0.3f, 0.3f},
+    .maxSegLength = {0.6f, 0.3f, 0.3f, 0.3f},
     // critical
-    {0.2f, 0.08037f, 0.08037f, 0.08037f},
+    .critical = {0.2f, 0.08037f, 0.08037f, 0.08037f},
     // spiral, turns until a spiral is detected
-    {10, 10, 10, 10},
+    .spiral = {10, 10, 10, 10},
     // rlDelta
-    {0, 10, 20, 30}};
+    .rlDelta = {0, 10, 20, 30}};
 
 float criticalDistance(void) { return 84.0f * game2->rules.speed; }
 

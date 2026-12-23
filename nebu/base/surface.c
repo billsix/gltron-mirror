@@ -109,7 +109,8 @@ int nebu_Surface_SavePNG(const nebu_Surface* pSurface, const char* filename) {
       return -1;
     }
     for (int i = 0; i < palette->ncolors; i++) {
-      palette->colors[i] = (SDL_Color){(Uint8)i, (Uint8)i, (Uint8)i, 255};
+      palette->colors[i] =
+          (SDL_Color){.r = (Uint8)i, .g = (Uint8)i, .b = (Uint8)i, .a = 255};
     }
   }
 

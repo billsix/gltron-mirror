@@ -111,14 +111,14 @@ void initPause(void) {
 
 void exitPause(void) {}
 
-Callbacks pauseCallbacks = {displayGame,
-                            idlePause,
-                            keyboardPause,
-                            initPause,
-                            exitPause,
-                            gameMouse,
-                            nullptr,
-                            "pause"};
+Callbacks pauseCallbacks = {.display = displayGame,
+                            .idle = idlePause,
+                            .keyboard = keyboardPause,
+                            .init = initPause,
+                            .exit = exitPause,
+                            .mouse = gameMouse,
+                            .mouseMotion = nullptr,
+                            .name = "pause"};
 
 void keyboardPrompt(int state, int key, int x, int y) {
   if (state == NEBU_INPUT_KEYSTATE_UP) return;
@@ -137,11 +137,11 @@ void keyboardPrompt(int state, int key, int x, int y) {
 void initPrompt(void) {}
 void exitPrompt(void) {}
 
-Callbacks promptCallbacks = {displayGame,
-                             idlePause,
-                             keyboardPrompt,
-                             initPrompt,
-                             exitPrompt,
-                             nullptr /* mouse button */,
-                             nullptr /* mouse motion */,
-                             "prompt"};
+Callbacks promptCallbacks = {.display = displayGame,
+                             .idle = idlePause,
+                             .keyboard = keyboardPrompt,
+                             .init = initPrompt,
+                             .exit = exitPrompt,
+                             .mouse = nullptr /* mouse button */,
+                             .mouseMotion = nullptr /* mouse motion */,
+                             .name = "prompt"};

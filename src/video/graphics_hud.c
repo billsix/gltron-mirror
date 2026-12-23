@@ -307,35 +307,41 @@ typedef struct hud_color {
 } hud_color;
 
 /* the speed dial graphic starts here */
-static const hud_element hud_speed = {776, 0, 0, 0, HUD_RIGHT, HUD_BOTTOM};
+static const hud_element hud_speed =
+    {.x = 776, .y = 0, .w = 0, .h = 0, .ax = HUD_RIGHT, .ay = HUD_BOTTOM};
 /* that's where the digital speed number gets written to */
-static const hud_rect hud_speed_text = {150, 60, 44, 28};
+static const hud_rect hud_speed_text = {.x = 150, .y = 60, .w = 44, .h = 28};
 /* the wall_buster status */
-static const hud_element hud_buster = {776, 41, 0, 0, HUD_RIGHT, HUD_BOTTOM};
+static const hud_element hud_buster =
+    {.x = 776, .y = 41, .w = 0, .h = 0, .ax = HUD_RIGHT, .ay = HUD_BOTTOM};
 /* the 2D map frame */
-static const hud_element hud_map_frame = {10, 10, 0, 0, HUD_LEFT, HUD_BOTTOM};
+static const hud_element hud_map_frame =
+    {.x = 10, .y = 10, .w = 0, .h = 0, .ax = HUD_LEFT, .ay = HUD_BOTTOM};
 /* the 2D map itself, relative to the frame */
-static const hud_rect hud_map = {14.5, 14, 187, 187};
+static const hud_rect hud_map = {.x = 14.5, .y = 14, .w = 187, .h = 187};
 /* the frame for the score */
 static const hud_element hud_score_frame =
-    {220, 10, 0, 0, HUD_LEFT, HUD_BOTTOM};
+    {.x = 220, .y = 10, .w = 0, .h = 0, .ax = HUD_LEFT, .ay = HUD_BOTTOM};
 /* the player's score number */
-static const hud_rect hud_score = {10, 4, 30, 24};
+static const hud_rect hud_score = {.x = 10, .y = 4, .w = 30, .h = 24};
 /* the 'AI' text when in splitscreen, using computer opponents */
 static const hud_element hud_ai_status =
-    {400, 728, 228, 30, HUD_CENTER, HUD_TOP};
+    {.x = 400, .y = 728, .w = 228, .h = 30, .ax = HUD_CENTER, .ay = HUD_TOP};
 /* the console (with win & crash messages, etc.) */
-static const hud_element hud_console = {10, 645, 0, 0, HUD_LEFT, HUD_TOP};
+static const hud_element hud_console =
+    {.x = 10, .y = 645, .w = 0, .h = 0, .ax = HUD_LEFT, .ay = HUD_TOP};
 enum { HUD_CONSOLE_LINES = 4 };
 /* the console text relative to the frame, line size & spacing */
-static const hud_rect hud_console_text = {20, 5, 200, 25};
+static const hud_rect hud_console_text = {.x = 20, .y = 5, .w = 200, .h = 25};
 static const double hud_console_text_space = 2;
 /* the FPS frame */
-static const hud_element hud_fps = {850, 692, 0, 0, HUD_RIGHT, HUD_TOP};
+static const hud_element hud_fps =
+    {.x = 850, .y = 692, .w = 0, .h = 0, .ax = HUD_RIGHT, .ay = HUD_TOP};
 /* the actual FPS number */
-static const hud_rect hud_fps_text = {30, 0, 80, 60};
+static const hud_rect hud_fps_text = {.x = 30, .y = 0, .w = 80, .h = 60};
 /* the pause message */
-static const hud_element hud_pause = {12, 600, 1000, 40, HUD_CENTER, HUD_TOP};
+static const hud_element hud_pause =
+    {.x = 12, .y = 600, .w = 1000, .h = 40, .ax = HUD_CENTER, .ay = HUD_TOP};
 
 /* the text colors of the speed, the score and the AI message; the FPS
    number is drawn in the color last set */
@@ -363,21 +369,43 @@ static const struct {
   double center_x, center_y;
   double inner_radius;
   double radius;
-} hud_speed_dial = {174, 75, 23, 66};
+} hud_speed_dial = {.center_x = 174,
+                    .center_y = 75,
+                    .inner_radius = 23,
+                    .radius = 66};
 
 static const hud_arc hud_speed_arcs[] = {
     /* green area */
-    {{HUD_CLOCK360(0), {0, .6, 0}, 0}, {HUD_CLOCK360(160), {0, 1, 0}, 0.5}},
+    {.start = {.angle = HUD_CLOCK360(0),
+               .color = {.r = 0, .g = .6, .b = 0},
+               .speed = 0},
+     .end = {.angle = HUD_CLOCK360(160),
+             .color = {.r = 0, .g = 1, .b = 0},
+             .speed = 0.5}},
     /* green to yellow fade */
-    {{HUD_CLOCK360(160), {0, 1, 0}, 0.5}, {HUD_CLOCK360(190), {0, 1, 0}, 0.7}},
+    {.start = {.angle = HUD_CLOCK360(160),
+               .color = {.r = 0, .g = 1, .b = 0},
+               .speed = 0.5},
+     .end = {.angle = HUD_CLOCK360(190),
+             .color = {.r = 0, .g = 1, .b = 0},
+             .speed = 0.7}},
     /* yellow area */
-    {{HUD_CLOCK360(190), {.7, .7, 0}, 0.7},
-     {HUD_CLOCK360(270), {1, 1, 0}, 0.8}},
+    {.start = {.angle = HUD_CLOCK360(190), .color = {.7, .7, 0}, .speed = 0.7},
+     .end = {.angle = HUD_CLOCK360(270),
+             .color = {.r = 1, .g = 1, .b = 0},
+             .speed = 0.8}},
     /* yellow to red fade */
-    {{HUD_CLOCK360(270), {1, 1, 0}, 0.8}, {HUD_CLOCK360(313), {1, 1, 0}, 0.9}},
+    {.start = {.angle = HUD_CLOCK360(270),
+               .color = {.r = 1, .g = 1, .b = 0},
+               .speed = 0.8},
+     .end = {.angle = HUD_CLOCK360(313),
+             .color = {.r = 1, .g = 1, .b = 0},
+             .speed = 0.9}},
     /* red area */
-    {{HUD_CLOCK360(313), {.6, .1, 0}, 0.9},
-     {HUD_CLOCK360(359), {1, .1, 0}, 1.0}},
+    {.start = {.angle = HUD_CLOCK360(313), .color = {.6, .1, 0}, .speed = 0.9},
+     .end = {.angle = HUD_CLOCK360(359),
+             .color = {.r = 1, .g = .1, .b = 0},
+             .speed = 1.0}},
 };
 
 /* The turbo booster bar: ranges of the charge (between 0 and 1), each
@@ -394,13 +422,15 @@ typedef struct hud_bar_range {
 
 static const struct {
   double top, left, right, bottom;
-} hud_turbo = {5, 5, 130, 45};
+} hud_turbo = {.top = 5, .left = 5, .right = 130, .bottom = 45};
 
 static const hud_bar_range hud_turbo_ranges[] = {
     /* red area */
-    {{{.3, 0, 0}, 0.0, 0.0}, {{.3, 0, 0}, 0.3, 0.3}},
+    {.start = {.color = {.3, 0, 0}, .charge = 0.0, .width = 0.0},
+     .end = {.color = {.3, 0, 0}, .charge = 0.3, .width = 0.3}},
     /* red fade */
-    {{{.3, 0, .0}, 0.3, 0.3}, {{1, 0, .0}, 1, 1}},
+    {.start = {.color = {.3, 0, .0}, .charge = 0.3, .width = 0.3},
+     .end = {.color = {.r = 1, .g = 0, .b = .0}, .charge = 1, .width = 1}},
 };
 
 static double hud_AnchorX(const hud_element* element, double width) {

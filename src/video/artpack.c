@@ -40,13 +40,13 @@ typedef struct artpack_setting {
 } artpack_setting;
 
 static const artpack_setting default_video_settings[] = {
-    {"show_floor_texture", 1},
-    {"show_wall", 1},
-    {"show_crash_texture", 1},
-    {"show_skybox", 1},
-    {"show_decals", 1},
-    {"stretch_textures", 1},
-    {"reflection", 0.0f}};
+    {.name = "show_floor_texture", .value = 1},
+    {.name = "show_wall", .value = 1},
+    {.name = "show_crash_texture", .value = 1},
+    {.name = "show_skybox", .value = 1},
+    {.name = "show_decals", .value = 1},
+    {.name = "stretch_textures", .value = 1},
+    {.name = "reflection", .value = 0.0f}};
 
 /* An art pack's changes to the defaults: to a saved setting or to a video
    setting. The art packs not listed (default, arcade_spots) change
@@ -63,12 +63,12 @@ typedef struct artpack_override {
 } artpack_override;
 
 static const artpack_override biohazard_overrides[] = {
-    {ARTPACK_SETTING, "show_gl_logo", 0}};
+    {.target = ARTPACK_SETTING, .name = "show_gl_logo", .value = 0}};
 static const artpack_override classic_overrides[] = {
-    {ARTPACK_SETTING, "show_gl_logo", 1},
-    {ARTPACK_VIDEO_SETTING, "reflection", .1f}};
+    {.target = ARTPACK_SETTING, .name = "show_gl_logo", .value = 1},
+    {.target = ARTPACK_VIDEO_SETTING, .name = "reflection", .value = .1f}};
 static const artpack_override metalTron_overrides[] = {
-    {ARTPACK_SETTING, "show_skybox", 1}};
+    {.target = ARTPACK_SETTING, .name = "show_skybox", .value = 1}};
 
 #define COUNT_OF(array) ((int)(sizeof(array) / sizeof((array)[0])))
 
@@ -76,10 +76,15 @@ static const struct {
   const char* name;
   int count;
   const artpack_override* overrides;
-} artpack_overrides[] = {
-    {"biohazard", COUNT_OF(biohazard_overrides), biohazard_overrides},
-    {"classic", COUNT_OF(classic_overrides), classic_overrides},
-    {"metalTron", COUNT_OF(metalTron_overrides), metalTron_overrides}};
+} artpack_overrides[] = {{.name = "biohazard",
+                          .count = COUNT_OF(biohazard_overrides),
+                          .overrides = biohazard_overrides},
+                         {.name = "classic",
+                          .count = COUNT_OF(classic_overrides),
+                          .overrides = classic_overrides},
+                         {.name = "metalTron",
+                          .count = COUNT_OF(metalTron_overrides),
+                          .overrides = metalTron_overrides}};
 
 void artpack_LoadDefaults(void) {
   gArtpackColors = default_colors;

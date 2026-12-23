@@ -140,11 +140,11 @@ void exitTimedemo(void) {
   setSettingi("grid_size", saveRules.grid_size);
 }
 
-Callbacks timedemoCallbacks = {displayGame,
-                               idleTimedemo,
-                               keyTimedemo,
-                               initTimedemo,
-                               exitTimedemo,
-                               nullptr /* mouse button */,
-                               nullptr /* mouse motion */,
-                               "timedemo"};
+Callbacks timedemoCallbacks = {.display = displayGame,
+                               .idle = idleTimedemo,
+                               .keyboard = keyTimedemo,
+                               .init = initTimedemo,
+                               .exit = exitTimedemo,
+                               .mouse = nullptr /* mouse button */,
+                               .mouseMotion = nullptr /* mouse motion */,
+                               .name = "timedemo"};
